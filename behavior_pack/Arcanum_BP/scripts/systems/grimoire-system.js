@@ -102,7 +102,7 @@ async function showRituals(player, world) {
 
 export function registerGrimoireSystem(systemApi, world) {
   systemApi.beforeEvents.startup.subscribe((startupEvent) => {
-    startupEvent.itemComponentRegistry.registerCustomComponent("arcanum:grimoire_use", {
+    startupEvent.itemComponentRegistry.registerCustomComponent("hero1230x_arcanum_of_the_dead:grimoire_use", {
       onUse(event) {
         const player = event.source;
         if (!isUsablePlayer(player)) return;
