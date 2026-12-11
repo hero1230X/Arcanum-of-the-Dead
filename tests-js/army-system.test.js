@@ -1,4 +1,5 @@
 import test from "node:test";
+import { readProfile } from "../behavior_pack/Arcanum_BP/scripts/core/player-profile.js";
 import assert from "node:assert/strict";
 import {
   MAX_UNDEAD_PER_PLAYER,
