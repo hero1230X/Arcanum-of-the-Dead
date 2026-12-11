@@ -41,6 +41,17 @@ These limits are currently hard capacity rules, not a spendable Command Capacity
 - No Soul Essence is charged for Raise Dead. A bounded earning source now exists: 1 Soul Essence for the top direct player damage contributor to an eligible naturally spawned hostile kill (minimum 3 player damage), capped at 10 rewards per player per Minecraft world day.
 - This source is not yet economy-balanced in retail Bedrock. Do not add summon costs, recruit fees, or other sinks until acquisition rates are measured and purchase transactions are tested.
 
+## Legion Memorial and resurrection
+
+- Dynamic property: `arcanum:army_memorial`, schema version `1`, bounded to 64 records and 32 KiB. The oldest record is discarded when the limit is exceeded. Records are filtered by the verified owner ID.
+- Only a registered Skeleton Warrior with a valid owner ID and validated progression record can create a memorial entry. Duplicate death callbacks cannot create duplicate records. Corrupt or unsupported memorial data fails closed.
+- The Grimoire displays each owner's fallen warriors and requires explicit confirmation before restoration.
+- Restoration costs 25 Necrotic Energy through the shared player resource ledger and does not spend Soul Essence. The warrior is recreated near the player, not teleported to its death site.
+- The restored entity receives the original base tier, Battle Merit, rank, permanent Champion path, pending rank notices, and name. The correct visual rank/evolution events are applied before registry registration.
+- Restoration enforces the existing 3-unit/player and 128-unit/world limits. The memorial record is consumed only after the new entity is registered.
+- If memorial cleanup fails after registration, the saved new-entity ID lets the next Grimoire attempt reconcile the existing unit instead of spawning or charging a second time. If a previous restoration cannot be reconciled because its entity is not loaded, the service fails closed and does not create a duplicate.
+- The death location is retained for the record and display only; it is not used as a spawn destination.
+
 ## Orders
 
 An order is accepted only when the target is a Skeleton Warrior in the player's view within 10 blocks, the engine tame-owner ID and custom owner ID match the player, the unit is present in the validated registry under that owner, and the requested order is exactly Follow, Guard, or Assault.
