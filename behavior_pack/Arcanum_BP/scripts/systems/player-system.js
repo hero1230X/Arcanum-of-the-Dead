@@ -1,6 +1,7 @@
 import { ItemStack } from "@minecraft/server";
 import { logger } from "../core/logger.js";
 import { readProfile } from "../core/player-profile.js";
+import { recoverPendingSoulEssenceRewards } from "../core/soul-essence-rewards.js";
 import { registerSystem } from "../core/registry.js";
 
 const GRIMOIRE_ISSUED_PROPERTY = "hero1230x_arcanum_of_the_dead:grimoire_issued";
@@ -53,6 +54,20 @@ export function registerPlayerSystem() {
           // A player may leave between event delivery and notification.
         }
         return;
+      }
+
+      const recovery = recoverPendingSoulEssenceRewards(event.player);
+      if (!recovery.ok) {
+        logger.error("Pending Soul Essence rewards could not be recovered; pending records were preserved where possible.", {
+          reason: recovery.error,
+          cause: recovery.cause,
+        });
+      } else if (recovery.recovered > 0) {
+        try {
+          event.player.sendMessage("§5Recovered " + recovery.recovered + " pending Soul Essence reward(s).");
+        } catch {
+          // The idempotent profile credit is already committed.
+        }
       }
 
       if (event.initialSpawn && result.created) {
