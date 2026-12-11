@@ -17,7 +17,8 @@ This roadmap distinguishes implemented code from design-only features and live-g
 - [x] Specify army ownership, registry limits, command authority, and initial cleanup behavior.
 - [x] Create the Skeleton Warrior design sheet before modeling and behavior implementation.
 - [x] Specify Skeleton Warrior Battle Merit thresholds, award caps, permanent Champion paths, branch abilities, and recovery bonuses.
-- [x] Define a provisional merit-based player-rank ladder with six ranks, mastery/lifetime milestones, and explicit one-rank promotions; retail balance remains pending.\n- [ ] Finalize player-rank costs/rewards, death/recovery rules, and the long-term Soul Essence economy.
+- [x] Define a provisional merit-based player-rank ladder with six ranks, mastery/lifetime milestones, and explicit one-rank promotions; retail balance remains pending.
+- [ ] Finalize player-rank costs/rewards, death/recovery rules, and the long-term Soul Essence economy.
 
 ## Stage 3 — player systems
 
@@ -58,7 +59,8 @@ This roadmap distinguishes implemented code from design-only features and live-g
 - [x] Add a Grimoire spellbook index with the six school actions, costs, effects, and a separate school-mastery page.
 - [x] Implement six independent school-mastery tracks, five tiers, and successful-action integration across the six school actions.
 - [x] Add Soul Mend, Sanguine Bolt, Withering Hex, and Legion Rally as castable focus-item services alongside Soul Drain.
-- [ ] Design mastery-gated spell unlocks and spell slots/loadouts after playtesting the current spell roster.
+- [x] Implement three persistent Grimoire spell slots, unique spell assignment, and server-side cast eligibility.
+- [ ] Design mastery-gated spell unlocks after playtesting the current spell roster.
 - [x] Implement the first bounded Soul Essence source: natural hostile kills, top direct player contributor, one reward per target, and a 10-per-player-per-world-day cap.
 - [ ] Playtest and balance Soul Essence acquisition before introducing costs or sinks.
 - [ ] Specify ritual tiers, interruption/cancellation behavior, and transaction guarantees.
@@ -79,7 +81,7 @@ This roadmap distinguishes implemented code from design-only features and live-g
 The next work must first reconcile documentation and close the design gaps. Then proceed in this order:
 
 1. Extend the read-only Dossier with accurate milestone/rank information as its underlying systems are implemented, and continue Grimoire integration without charging new resources.
-2. Playtest the provisional rank ladder and bounded Soul Essence source; only then design any resource sinks.
+2. Playtest the provisional rank ladder, spell loadout usability, and bounded Soul Essence source; only then design any resource sinks.
 3. Expand and balance the six-school spell roster and mastery rewards using the existing server-authoritative ledger.
 4. Ritual and workstation specifications, then one transactional station at a time.
 5. One structure family at a time, with bounded generation and discovery tracking.

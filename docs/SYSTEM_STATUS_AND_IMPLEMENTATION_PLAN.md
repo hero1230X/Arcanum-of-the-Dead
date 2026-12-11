@@ -1,6 +1,6 @@
 # Arcanum of the Dead — implementation status and next sequence
 
-**Baseline:** 0.1.8 merged at `c88b04a2525416167c980e0a1d3f82f5d6b3e05a`; this branch prepares 0.1.9 player-rank progression.  
+**Baseline:** 0.1.9 merged at `a5966f5c9828b431b38324d030e7f2d7e41f62cf`; this branch prepares 0.1.10 spell loadouts.  
 **Target:** Minecraft Bedrock 1.26.70; stable Script API dependencies only.  
 **Purpose:** prevent design proposals, merged code, and live-game acceptance from being confused.
 
@@ -19,7 +19,7 @@ A status of **implemented** means the feature exists in the repository and is co
 | Necrotic Energy loop | Implemented prototype | Starting balance 50, cap 100, passive 2 per 40 ticks for active players. No offline regeneration. Values remain playtest values. |
 | Soul Focus and Soul Drain | Implemented prototype | Soul Focus item and recipe; Soul Drain spell with server-side target validation, cost, damage, healing, cooldown, and refund/failure handling. Item icon remains a temporary vanilla texture. |
 | Six magic schools and mastery | Implemented foundation | Six independent v4 profile tracks, each 0–1,000, five mastery tiers, and successful-action hooks for Soulcraft, Necromancy, Death Magic, Blood Magic, Curses, and Dominion. Mastery does not yet unlock spells or grant combat bonuses. |
-| Grimoire | Expanded prototype | Working Legion pages, summon, inspection, branch selection, targeted and group Follow/Guard/Assault, Recall All (Follow), confirmed individual dismissal, six-school spellbook, and school-mastery page. Ritual execution and loadouts remain future work. |
+| Grimoire | Expanded prototype | Working Legion pages, summon, inspection, branch selection, targeted and group Follow/Guard/Assault, Recall All (Follow), confirmed individual dismissal, paginated Legion Memorial, resurrection, six-school spellbook, mastery page, rank progression, and three-slot spell loadout. Ritual execution remains future work. |
 | Army ownership and registry | Implemented | Server-owned identity checks, persistent registry, 3 units per player, 128 units per world, and death cleanup. |
 | Skeleton Warrior summon and orders | Implemented prototype | Raise Dead uses the Grimoire; no separate craftable summoning/command tokens. AI, home behavior, pathing, and animation still require live validation. |
 | Skeleton Warrior Battle Merit | Implemented | Per-unit progression record, thresholds, capped damage/kill/defense awards, notification persistence, and hostile-target exclusions. |
@@ -64,7 +64,7 @@ See `ARMY_SYSTEM_SPEC.md`, `UNDEAD_BATTLE_MERIT.md`, `UNDEAD_LEGION_BONUSES.md`,
 
 ### Step 1 — player-facing information and Grimoire integration
 
-Completed in 0.1.4: v2 profile migration, successful-action statistics, eight achievements, a 32-event Chronicle, and Dossier/Chronicle navigation. 0.1.5 adds v3 mastery migration, six school tracks, a five-tier mastery ladder, four additional craftable spell foci, and spellbook/mastery navigation. 0.1.6 adds multi-unit commands, Recall All (Follow), and confirmed individual dismissal. 0.1.7 upgrades profiles to v4 and adds recoverable, idempotent Soul Essence credits. 0.1.8 adds the persistent Legion Memorial and progression-preserving resurrection. The journal grants no player-rank XP and introduces no costs. 0.1.9 adds milestone-gated, free, explicitly confirmed player-rank promotions.
+Completed in 0.1.4: v2 profile migration, successful-action statistics, eight achievements, a 32-event Chronicle, and Dossier/Chronicle navigation. 0.1.5 adds v3 mastery migration, six school tracks, a five-tier mastery ladder, four additional craftable spell foci, and spellbook/mastery navigation. 0.1.6 adds multi-unit commands, Recall All (Follow), and confirmed individual dismissal. 0.1.7 upgrades profiles to v4 and adds recoverable, idempotent Soul Essence credits. 0.1.8 adds the persistent Legion Memorial and progression-preserving resurrection. 0.1.9 adds free, milestone-gated player-rank promotions. 0.1.10 adds persistent three-slot spell loadouts and cast-time enforcement. The Chronicle grants no player-rank XP and introduces no costs. Player-rank promotions use separate explicit milestone checks.
 
 The Dossier now exposes rank, Soul Essence, Necrotic Energy, registered army count, four lifetime counters, eight achievements, and the latest 12 events. Rank progress remains unavailable until its requirements and sources are balanced. Extend Grimoire navigation incrementally; preserve the working Legion flow and keep unavailable sections informational until functional.
 

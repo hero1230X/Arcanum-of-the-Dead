@@ -29,18 +29,29 @@ All player-targeting is excluded. Soul Mend is self-targeted. Sanguine Bolt and 
 
 ## School mastery
 
-School mastery is independent from player rank, undead Battle Merit, Soul Essence, and Necrotic Energy. It is stored in the same validated player profile; there is no second progression database.
+School mastery is independent from undead Battle Merit, Soul Essence, and Necrotic Energy. Its six tracks contribute to player-rank eligibility, but never cause automatic promotion. It is stored in the same validated player profile; there is no second progression database.
 
 - Each of the six tracks starts at 0 and caps at 1,000.
 - Successful school actions award 5 points: Soul Mend → Soulcraft; Raise Dead → Necromancy; eligible Soul Drain → Death Magic; Sanguine Bolt → Blood Magic; Withering Hex → Curses; successful Legion Rally → Dominion.
 - Failed, rejected, invalid, or cancelled actions award no mastery.
-- Mastery is not currently a spell-unlock gate and does not modify damage, health, cooldown, or cost. It is a progression record only.
+- Mastery is not currently a spell-unlock gate and does not modify damage, health, cooldown, or cost. It contributes to explicit player-rank requirements.
 - Tier thresholds: Novice 0; Adept 100; Expert 300; Master 600; Grandmaster 1,000.
 - Threshold-crossing notifications are sent only after the profile write succeeds. Points are capped and tier state is derived from the numeric score.
 
+## Grimoire spell loadout
+
+- Each player has three persistent spell slots stored in a separate, bounded dynamic property: `arcanum:spell_loadout`.
+- Schema v1 stores exactly three unique spell IDs or null values. The property is independent of player-profile schema v4 and does not require a profile migration.
+- New players receive a default in-memory loadout with Soul Drain in slot 1 and two empty slots. This default is persisted when the player changes a slot.
+- Supported focus spells: Soul Drain, Soul Mend, Sanguine Bolt, Withering Hex, and Legion Rally. Raise Dead remains a Grimoire Necromancy action, not a focus-item spell.
+- A spell may occupy only one slot. Players may replace or clear a slot through the Spellbook.
+- Every focus-item cast checks the server-side loadout before invoking the spell service. An unassigned focus cannot spend resources, trigger effects, award mastery, or start a spell-service cooldown.
+- Invalid, corrupt, oversized, or unreadable loadouts fail closed and are never silently replaced. Failed writes do not claim the slot was changed.
+- The loadout is a preparation limit, not a second spell progression or resource system. No Soul Essence cost is charged for changing slots.
+
 ## Profile persistence and migration
 
-Player profile schema is v3. A valid v1 profile migrates directly to v3 preserving Soul Essence, Necrotic Energy, and rank while initializing statistics, achievements, Chronicle, and school mastery. A valid v2 profile migrates to v3 preserving balances, rank, statistics, achievements, and Chronicle while initializing all six mastery tracks to zero. Malformed and unsupported profiles fail closed and are not replaced.
+Player profile schema is v4. Valid v1, v2, and v3 profiles migrate to v4 preserving supported balances, rank, statistics, achievements, Chronicle, and school mastery while initializing only fields introduced by later schemas. Malformed and unsupported profiles fail closed and are not replaced.
 
 School mastery values must be safe integers between 0 and 1,000, and the mastery object must contain exactly the six allow-listed schools. The profile retains its 2 KiB serialized-size limit. All profile writes pass shared shape/range validation.
 
@@ -60,6 +71,6 @@ Soul Essence remains a separate long-term progression/ritual resource. Its curre
 
 ## Visual/audio state and remaining work
 
-The four new foci currently use vanilla item texture placeholders in the Arcanum item atlas; dedicated original high-fantasy icons, spell particles, animations, sounds, and a richer HUD remain outstanding. The Grimoire has spellbook and school mastery pages. Ritual tiers, workstation services, spell loadouts/slots, player-rank progression criteria, additional spells, world structures, exploration records, relics, and titles remain future work.
+The four new foci currently use vanilla item texture placeholders in the Arcanum item atlas; dedicated original high-fantasy icons, spell particles, animations, sounds, and a richer HUD remain outstanding. The Grimoire has spellbook and school mastery pages. Three persistent Grimoire spell slots are implemented. Soul Drain is equipped by default; the other focus spells must be assigned through the Spellbook. Unassigned focus items cannot cast. Player-rank criteria and confirmed promotion are implemented as a provisional prototype. Ritual tiers, workstation services, mastery-gated spell unlocks, additional spells, world structures, exploration records, relics, and titles remain future work.
 
 No preview APIs, parallel resource stores, client-authoritative damage, unbounded cooldown maps, or unvalidated costs are permitted.

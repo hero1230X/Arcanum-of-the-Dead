@@ -1,5 +1,6 @@
 import { adjustResource, getPlayerProgress, RESOURCE_CAPS } from "../core/economy.js";
 import { registerSystem } from "../core/registry.js";
+import { isSpellEquipped } from "../core/spell-loadout.js";
 import { createSoulDrainService, SOUL_DRAIN_CONFIG } from "../spells/soul-drain.js";
 import { createSoulMendService, SOUL_MEND_CONFIG } from "../spells/soul-mend.js";
 import { createSanguineBoltService, SANGUINE_BOLT_CONFIG } from "../spells/sanguine-bolt.js";
@@ -25,6 +26,15 @@ function notify(player, result) {
   if (!result || result.error === "cooldown") return;
   let message;
   switch (result.error) {
+    case "spell_not_equipped":
+      message = "§7This focus is not equipped in your Grimoire spell loadout. Open the spellbook to assign it to a slot.";
+      break;
+    case "spell_loadout_invalid":
+    case "spell_loadout_storage_invalid":
+    case "spell_loadout_json_invalid":
+    case "spell_loadout_read_failed":
+      message = "§cYour saved spell loadout could not be read. It was not overwritten.";
+      break;
     case "insufficient_energy":
       message = "§cNot enough Necrotic Energy. Soul Drain costs " + SOUL_DRAIN_CONFIG.cost + ".";
       break;
@@ -82,12 +92,19 @@ export function registerMagicSystem(systemApi, world) {
     const registry = startupEvent.itemComponentRegistry;
     registry.registerCustomComponent("arcanum:soul_focus_use", {
       onUse(event) {
+        const equipped = isSpellEquipped(event.source, "soul_drain");
+        if (!equipped.ok || !equipped.equipped) {
+          notify(event.source, { error: equipped.ok ? "spell_not_equipped" : equipped.error });
+          return;
+        }
         const result = spells.soulDrain.cast(event.source, systemApi.currentTick);
         notify(event.source, result);
       },
     });
     registry.registerCustomComponent("arcanum:soul_mend_focus_use", {
       onUse(event) {
+        const equipped = isSpellEquipped(event.source, "soul_mend");
+        if (!equipped.ok || !equipped.equipped) { notify(event.source, { error: equipped.ok ? "spell_not_equipped" : equipped.error }); return; }
         const result = spells.soulMend.cast(event.source, systemApi.currentTick);
         notifySpell(event.source, result, "Soul Mend",
           (value) => "§bSoul Mend restored " + value.healed + " health.");
@@ -95,6 +112,8 @@ export function registerMagicSystem(systemApi, world) {
     });
     registry.registerCustomComponent("arcanum:sanguine_bolt_focus_use", {
       onUse(event) {
+        const equipped = isSpellEquipped(event.source, "sanguine_bolt");
+        if (!equipped.ok || !equipped.equipped) { notify(event.source, { error: equipped.ok ? "spell_not_equipped" : equipped.error }); return; }
         const result = spells.sanguineBolt.cast(event.source, systemApi.currentTick);
         notifySpell(event.source, result, "Sanguine Bolt",
           (value) => "§cSanguine Bolt dealt " + value.damage + " magic damage. §7You sacrificed " +
@@ -112,6 +131,8 @@ export function registerMagicSystem(systemApi, world) {
     });
     registry.registerCustomComponent("arcanum:withering_hex_focus_use", {
       onUse(event) {
+        const equipped = isSpellEquipped(event.source, "withering_hex");
+        if (!equipped.ok || !equipped.equipped) { notify(event.source, { error: equipped.ok ? "spell_not_equipped" : equipped.error }); return; }
         const result = spells.witheringHex.cast(event.source, systemApi.currentTick);
         notifySpell(event.source, result, "Withering Hex",
           (value) => "§5Withering Hex applied " + value.effectsApplied.join(" and ") + ".",
@@ -124,6 +145,8 @@ export function registerMagicSystem(systemApi, world) {
     });
     registry.registerCustomComponent("arcanum:legion_rally_focus_use", {
       onUse(event) {
+        const equipped = isSpellEquipped(event.source, "legion_rally");
+        if (!equipped.ok || !equipped.equipped) { notify(event.source, { error: equipped.ok ? "spell_not_equipped" : equipped.error }); return; }
         const result = spells.legionRally.cast(world, event.source, systemApi.currentTick);
         notifySpell(event.source, result, "Legion Rally",
           (value) => "§6Legion Rally strengthened " + value.buffedCount + " registered allies.",
