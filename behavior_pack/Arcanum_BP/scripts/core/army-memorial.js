@@ -1,3 +1,5 @@
+import { validateUndeadProgression } from "./undead-progression.js";
+
 const MEMORIAL_PROPERTY = "arcanum:army_memorial";
 const MEMORIAL_SCHEMA_VERSION = 1;
 const MAX_MEMORIAL_BYTES = 32768;
@@ -44,6 +46,15 @@ function validateMemorialRecord(record) {
         Math.abs(record.deathLocation[key]) <= 30000000)) {
     return { ok: false, error: "army_memorial_location_invalid" };
   }
+  const progressionValidation = validateUndeadProgression({
+    schemaVersion: 1,
+    baseTier: record.baseTier,
+    rank: record.rank,
+    battleMerit: record.battleMerit,
+    evolutionPath: record.evolutionPath,
+    pendingNotifications: record.pendingNotifications,
+  });
+  if (!progressionValidation.ok) return { ok: false, error: "army_memorial_progression_invalid" };
   if (record.rank === "legendary" && (record.battleMerit !== 1000 || record.evolutionPath === null)) {
     return { ok: false, error: "army_memorial_progression_invalid" };
   }
@@ -190,7 +201,6 @@ export function setArmyResurrectionEntity(world, ownerId, recordId, entityId) {
   if (loaded.record.resurrectionEntityId !== null && loaded.record.resurrectionEntityId !== entityId) {
     return { ok: false, error: "army_memorial_resurrection_already_reserved" };
   }
-  const records = loaded.memorial?.records;
   const current = readArmyMemorial(world);
   if (!current.ok) return current;
   const next = current.memorial.records.map((record) =>
