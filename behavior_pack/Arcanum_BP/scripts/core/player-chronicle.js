@@ -77,15 +77,26 @@ export function recordPlayerEvent(player, eventId) {
   return { ok: true, profile: result.profile, unlockedAchievements };
 }
 
-export function creditSoulEssenceReward(player) {
+export function creditSoulEssenceReward(player, rewardId) {
+  if (typeof rewardId !== "string" || rewardId.length === 0 || rewardId.length > 128) {
+    return { ok: false, error: "soul_essence_reward_id_invalid" };
+  }
+  const loaded = readProfile(player);
+  if (!loaded.ok) return loaded;
+  if (loaded.profile.soulEssenceReceipts.includes(rewardId)) {
+    return { ok: true, duplicate: true, profile: loaded.profile, unlockedAchievements: [] };
+  }
   let unlockedAchievements = [];
   const result = transactProfile(player, (draft) => {
+    if (draft.soulEssenceReceipts.includes(rewardId)) return;
     if (draft.soulEssence >= Number.MAX_SAFE_INTEGER ||
         draft.stats.soulEssenceEarned >= Number.MAX_SAFE_INTEGER) {
       return { ok: false, error: "soul_essence_overflow" };
     }
     draft.soulEssence += 1;
     draft.stats.soulEssenceEarned += 1;
+    draft.soulEssenceReceipts.push(rewardId);
+    if (draft.soulEssenceReceipts.length > 16) draft.soulEssenceReceipts.splice(0, draft.soulEssenceReceipts.length - 16);
     appendEvent(draft, "soul_essence_earned");
     unlockedAchievements = unlockAchievements(draft);
   });
