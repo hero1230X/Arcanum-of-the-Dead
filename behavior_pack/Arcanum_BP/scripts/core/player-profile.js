@@ -98,7 +98,10 @@ export function transactProfile(player, mutate) {
 
   const draft = { ...loaded.profile };
   try {
-    mutate(draft);
+    const outcome = mutate(draft);
+    if (outcome && outcome.ok === false && typeof outcome.error === "string") {
+      return outcome;
+    }
   } catch {
     return { ok: false, error: "mutation_failed" };
   }
