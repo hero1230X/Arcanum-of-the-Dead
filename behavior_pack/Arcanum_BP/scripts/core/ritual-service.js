@@ -1,5 +1,4 @@
 import { adjustResource, getPlayerProgress } from "./economy.js";
-import { createCooldownGate } from "./cooldown-gate.js";
 
 export const RITUAL_TABLE_ID = "minecraft:enchanting_table";
 export const RITUALS = Object.freeze({
@@ -23,10 +22,77 @@ export const RITUALS = Object.freeze({
   }),
 });
 
-const cooldowns = new Map(Object.values(RITUALS).map((ritual) => [
-  ritual.id,
-  createCooldownGate(ritual.cooldownTicks),
-]));
+const RITUAL_STATE_PROPERTY = "arcanum:ritual_state";
+const RITUAL_STATE_SCHEMA_VERSION = 1;
+const RITUAL_IDS = Object.keys(RITUALS);
+
+export function createDefaultRitualState() {
+  return {
+    schemaVersion: RITUAL_STATE_SCHEMA_VERSION,
+    cooldowns: { soul_convergence: 0, crypt_ward: 0 },
+  };
+}
+
+export function validateRitualState(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value) ||
+      Object.keys(value).sort().join(",") !== "cooldowns,schemaVersion" ||
+      value.schemaVersion !== RITUAL_STATE_SCHEMA_VERSION ||
+      !value.cooldowns || typeof value.cooldowns !== "object" || Array.isArray(value.cooldowns) ||
+      Object.keys(value.cooldowns).sort().join(",") !== [...RITUAL_IDS].sort().join(",")) {
+    return { ok: false, error: "ritual_state_invalid" };
+  }
+  for (const ritualId of RITUAL_IDS) {
+    const expiry = value.cooldowns[ritualId];
+    if (!Number.isSafeInteger(expiry) || expiry < 0) {
+      return { ok: false, error: "ritual_state_invalid" };
+    }
+  }
+  return { ok: true };
+}
+
+export function readRitualState(player) {
+  let stored;
+  try { stored = player.getDynamicProperty(RITUAL_STATE_PROPERTY); }
+  catch { return { ok: false, error: "ritual_state_read_failed" }; }
+  if (stored === undefined) return { ok: true, state: createDefaultRitualState(), created: true };
+  if (typeof stored !== "string" || stored.length > 512) return { ok: false, error: "ritual_state_storage_invalid" };
+  let parsed;
+  try { parsed = JSON.parse(stored); }
+  catch { return { ok: false, error: "ritual_state_json_invalid" }; }
+  const valid = validateRitualState(parsed);
+  return valid.ok ? { ok: true, state: parsed, created: false } : valid;
+}
+
+export function writeRitualState(player, state) {
+  const valid = validateRitualState(state);
+  if (!valid.ok) return valid;
+  try {
+    const serialized = JSON.stringify(state);
+    if (serialized.length > 512) return { ok: false, error: "ritual_state_size_invalid" };
+    player.setDynamicProperty(RITUAL_STATE_PROPERTY, serialized);
+  } catch {
+    return { ok: false, error: "ritual_state_write_failed" };
+  }
+  return { ok: true };
+}
+
+function reserveRitualCooldown(player, ritualId, currentTick) {
+  const loaded = readRitualState(player);
+  if (!loaded.ok) return loaded;
+  const previous = loaded.state;
+  if (previous.cooldowns[ritualId] > currentTick) return { ok: false, error: "ritual_cooldown" };
+  const next = {
+    schemaVersion: RITUAL_STATE_SCHEMA_VERSION,
+    cooldowns: { ...previous.cooldowns, [ritualId]: currentTick + RITUALS[ritualId].cooldownTicks },
+  };
+  const saved = writeRitualState(player, next);
+  return saved.ok ? { ok: true, previous, next } : saved;
+}
+
+function rollbackRitualCooldown(player, previous) {
+  return writeRitualState(player, previous);
+}
+
 
 export function isNearRitualTable(player, radius = 4) {
   if (!player || player.isValid === false || !player.dimension || !player.location ||
@@ -126,8 +192,10 @@ export function getRitualReadiness(player, ritualId, currentTick = -1) {
   const missingEnergyRoom = ritual.energyRestored
     ? Math.max(0, progress.progress.necroticEnergy + ritual.energyRestored - 100)
     : 0;
+  const state = readRitualState(player);
+  if (!state.ok) return state;
   const cooldown = Number.isSafeInteger(currentTick) && currentTick >= 0
-    ? cooldowns.get(ritualId).isCoolingDown(player.id, currentTick)
+    ? state.state.cooldowns[ritualId] > currentTick
     : false;
   return {
     ok: true,
@@ -137,6 +205,7 @@ export function getRitualReadiness(player, ritualId, currentTick = -1) {
     energy: progress.progress.necroticEnergy,
     energyAfter: ritual.energyRestored ? progress.progress.necroticEnergy + ritual.energyRestored : null,
     cooldown,
+    cooldownExpiresAt: state.state.cooldowns[ritualId],
   };
 }
 
@@ -148,8 +217,9 @@ export function performRitual(player, ritualId, currentTick) {
   }
   if (!Number.isSafeInteger(currentTick) || currentTick < 0) return { ok: false, error: "ritual_tick_invalid" };
   if (!isNearRitualTable(player)) return { ok: false, error: "ritual_table_required" };
-  const cooldown = cooldowns.get(ritualId);
-  if (cooldown.isCoolingDown(player.id, currentTick)) return { ok: false, error: "ritual_cooldown" };
+  const cooldownState = readRitualState(player);
+  if (!cooldownState.ok) return cooldownState;
+  if (cooldownState.state.cooldowns[ritualId] > currentTick) return { ok: false, error: "ritual_cooldown" };
 
   const inventory = inventoryContainer(player);
   if (!inventory.ok) return inventory;
@@ -161,16 +231,25 @@ export function performRitual(player, ritualId, currentTick) {
     return { ok: false, error: "ritual_energy_near_cap" };
   }
 
+  const reserved = reserveRitualCooldown(player, ritualId, currentTick);
+  if (!reserved.ok) return reserved;
   const consumed = consumeIngredients(inventory.container, plan.plan);
-  if (!consumed.ok) return consumed;
+  if (!consumed.ok) {
+    if (consumed.error === "ritual_inventory_commit_failed") {
+      const cooldownRollback = rollbackRitualCooldown(player, reserved.previous);
+      return cooldownRollback.ok ? consumed : { ok: false, error: "ritual_state_rollback_failed", cause: consumed.error };
+    }
+    return consumed;
+  }
 
   if (ritual.energyRestored) {
     const credit = adjustResource(player, "necrotic_energy", ritual.energyRestored, "credit");
     if (!credit.ok) {
       const restored = restoreInventory(inventory.container, plan.plan);
-      return restored
-        ? { ok: false, error: credit.error }
-        : { ok: false, error: "ritual_inventory_rollback_failed", cause: credit.error };
+      if (!restored) return { ok: false, error: "ritual_inventory_rollback_failed", cause: credit.error };
+      const cooldownRollback = rollbackRitualCooldown(player, reserved.previous);
+      return cooldownRollback.ok ? { ok: false, error: credit.error }
+        : { ok: false, error: "ritual_state_rollback_failed", cause: credit.error };
     }
   } else {
     try {
@@ -180,16 +259,15 @@ export function performRitual(player, ritualId, currentTick) {
       });
       if (accepted === false) {
         const restored = restoreInventory(inventory.container, plan.plan);
-        return restored
-          ? { ok: false, error: "ritual_effect_rejected" }
-          : { ok: false, error: "ritual_inventory_rollback_failed" };
+        if (!restored) return { ok: false, error: "ritual_inventory_rollback_failed" };
+        const cooldownRollback = rollbackRitualCooldown(player, reserved.previous);
+        return cooldownRollback.ok ? { ok: false, error: "ritual_effect_rejected" }
+          : { ok: false, error: "ritual_state_rollback_failed", cause: "ritual_effect_rejected" };
       }
     } catch {
-      return { ok: false, error: "ritual_effect_ambiguous", ingredientsSpent: true };
+      return { ok: false, error: "ritual_effect_ambiguous", ingredientsSpent: true, cooldownPersisted: true };
     }
   }
-
-  cooldown.commit(player.id, currentTick);
   return {
     ok: true,
     ritualId,
@@ -197,5 +275,6 @@ export function performRitual(player, ritualId, currentTick) {
     ingredientsConsumed: Object.entries(ritual.ingredients).map(([typeId, amount]) => ({ typeId, amount })),
     energyRestored: ritual.energyRestored || 0,
     effectApplied: ritual.effect || null,
+    cooldownPersisted: true,
   };
 }
