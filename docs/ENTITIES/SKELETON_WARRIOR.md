@@ -34,15 +34,16 @@ These are the authored baseline values. Final balance still requires gameplay te
 | **Standard** | Standard skeletal guard | Original baseline model with modest armor and simple sword/shield. |
 | **Advanced** | Reinforced graveguard | Layered breastplate and backplate, raised pauldrons, forearm vambraces, plated knees and greaves, a reinforced rune shield, broader soul-forged blade, and split burgundy mantle. |
 | **Elite** | Armoured skeletal knight | Full knight harness with multi-layer breastplate, heavy pauldrons, enclosed arm and leg plates, crowned open-faced helm, tower shield, broad soul-forged sword, and war mantle. The silhouette is deliberately much more armoured than the base skeleton. |
-| **Champion** | Soulbound Marshal | Raised crown, chest crest, reinforced mantle, and commanding shoulder silhouette. |
-| **Legendary — Oathbound Bulwark** | Legendary guardian | Enlarged tower shield, reinforced shoulders, and long war-banner mantle. |
-| **Legendary — Grave Reaver** | Legendary executioner | Horned skull crest, extended soul-blade, blade spurs, and sharper silhouette. |
+| **Champion — Oathbound Bulwark** | Oathbound Bulwark | Defensive Champion transformation with an enlarged shield, reinforced shoulder armour, and a guardian silhouette. |
+| **Champion — Grave Reaver** | Grave Reaver | Offensive Champion transformation with a horned skull crest, aggressive blade profile, and executioner silhouette. |
+| **Legendary — Oathbound Bulwark** | Sepulchral Warden | Final defensive form: an even larger ward-bearing shield, reinforced mantle, and a protective ward crest. |
+| **Legendary — Grave Reaver** | Soulrender Knight | Final offensive form: an extended soul-blade, pronounced horned crest, and reinforced executioner silhouette. |
 
-- Standard remains the original 14-cube geometry; Advanced contains 82 cubes; Elite contains 111 cubes; Champion and Oathbound Bulwark contain 119 cubes each; Grave Reaver contains 121 cubes.
-- Champion and both Legendary models currently reuse the Elite 128×128 atlas; dedicated branch-specific texture painting remains outstanding.
-- The extra armor meshes are parented to the same animated body/limb bones. The added rear mantle follows the torso bone.
-- A server-side rank event updates `minecraft:variant`; the render controller uses that variant to select the matching geometry and texture.
-- The saved progression rank is reapplied when the owner’s roster is scanned on player join.
+- Standard remains the original 14-cube geometry; Advanced contains 82 cubes; Elite contains 111 cubes. The two Champion branch models and their Legendary final forms are four separate meshes.
+- Champion and Legendary meshes currently reuse the Elite 128×128 atlas; dedicated branch-specific texture painting remains outstanding.
+- The Champion choice is permanent. Oathbound Bulwark always advances to Sepulchral Warden; Grave Reaver always advances to Soulrender Knight. There is no generic Champion model.
+- The branch-specific meshes preserve the shared animated body/limb/equipment bone names. Final Legendary forms add distinct geometry to their selected Champion branch.
+- A server-side rank event updates `minecraft:variant`; the render controller selects the matching geometry and texture.
 - Geometry and atlas variants do not modify health, melee damage, movement speed, collision dimensions, attack timing, or AI.
 
 ## Combat and hostile-player rules
@@ -79,6 +80,6 @@ These are the authored baseline values. Final balance still requires gameplay te
 - Automated validation checks JSON structure, model identifiers, bone names, UV bounds, render/behavior references, atlas PNG dimensions, and rank-to-visual dispatch.
 - Creator Tools validation is required for Bedrock resource/behavior-pack compatibility.
 - Minecraft runtime validation is still required for model rendering, texture appearance, attachment alignment, idle/walk/attack animation playback, multiple-unit performance, and rank changes in an actual world.
-- Champion and both Legendary branch geometries are now authored; dedicated textures, visual inspection, and animation refinement remain outstanding.
-- The progression core has a guarded evolution-selection function, but the Grimoire's two-choice selection screen and profile cards are not yet connected.
+- Both Champion branch geometries and both corresponding Legendary final-form geometries are authored; dedicated textures, visual inspection, and animation refinement remain outstanding.
+- The progression core locks one Champion branch and immediately applies its Champion model (or its Legendary final model if the unit has already reached 1,000 Merit). The Grimoire's two-choice profile screen remains to be connected.
 - Recall/dismiss, resurrection, evolution, equipment upgrades, formation orders, and multi-unit selection remain future army features.
