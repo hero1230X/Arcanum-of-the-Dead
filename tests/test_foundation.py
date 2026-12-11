@@ -36,7 +36,7 @@ class FoundationTests(unittest.TestCase):
         self.assertIn('.title("Necromancer Dossier")', source)
         self.assertIn('.button("Back to Grimoire")', source)
         self.assertIn('import { getPlayerRankProgress, promotePlayerByMerit } from "../core/player-rank.js";', source)
-        self.assertIn(' .button("Rank & Ascension")', source.replace('    .button("Rank & Ascension")', ' .button("Rank & Ascension")'))
+        self.assertIn('.button("Rank & Ascension")', source)
         self.assertIn("Promotion is free", source)
         self.assertIn("Confirm Ascension", source)
 
