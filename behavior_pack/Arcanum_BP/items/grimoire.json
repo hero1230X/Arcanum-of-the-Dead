@@ -1,0 +1,30 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "arcanum:grimoire",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:icon": "arcanum_grimoire",
+      "minecraft:display_name": {
+        "value": "item.arcanum:grimoire.name"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:hand_equipped": false,
+      "minecraft:use_animation": "none",
+      "minecraft:use_modifiers": {
+        "use_duration": 0.1,
+        "movement_modifier": 1.0
+      },
+      "minecraft:cooldown": {
+        "category": "arcanum:grimoire",
+        "duration": 0.5,
+        "type": "use"
+      },
+      "arcanum:grimoire_use": {}
+    }
+  }
+}
