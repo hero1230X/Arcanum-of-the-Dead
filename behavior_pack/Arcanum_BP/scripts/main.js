@@ -1,14 +1,16 @@
-import { system } from "@minecraft/server";
+import { system, world } from "@minecraft/server";
 import { PROJECT } from "./core/constants.js";
 import { logger } from "./core/logger.js";
 import { initializeSystems } from "./core/registry.js";
+import { registerPlayerSystem } from "./systems/player-system.js";
 
-// The entry point is intentionally minimal until the core gameplay specifications are approved.
+registerPlayerSystem();
+
 system.run(() => {
-  logger.info("Script entry loaded; no gameplay systems are registered yet.", {
+  logger.info("Script entry loaded; player profile persistence is active.", {
     project: PROJECT.name,
     target: PROJECT.targetMinecraftBedrock,
     scriptApi: PROJECT.scriptApiVersion,
   });
-  initializeSystems({ system });
+  initializeSystems({ system, world });
 });
