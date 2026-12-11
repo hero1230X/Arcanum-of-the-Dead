@@ -48,7 +48,8 @@ export function createLegionRallyService(config = LEGION_RALLY_CONFIG) {
 
       const owned = [];
       for (const unit of candidates) {
-        if (!unit || unit.isValid === false || !isUndeadOwnedBy(unit, player)) continue;
+        if (!unit || unit.isValid === false || unit.typeId !== "arcanum:skeleton_warrior" ||
+            !isUndeadOwnedBy(unit, player)) continue;
         const registered = isRegisteredArmyUnit(world, unit.id, player.id);
         if (!registered.ok) return registered;
         if (!registered.registered) continue;
