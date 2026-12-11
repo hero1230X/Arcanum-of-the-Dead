@@ -20,6 +20,7 @@ class FakePlayer {
       },
     };
     this.hits = [];
+    this.dimension = { getEntities: () => [] };
     this.messages = [];
   }
   getDynamicProperty(key) {
@@ -56,6 +57,8 @@ class FakeTarget {
   getComponent(id) {
     return id === "minecraft:health" ? this.health : undefined;
   }
+  matches(filter) { return filter.families.includes("monster") && this.typeId !== "arcanum:skeleton_warrior"; }
+  addEffect() { this.effectsApplied = (this.effectsApplied || 0) + 1; }
   applyDamage(amount, options) {
     this.damageCalls.push({ amount, options });
     if (this.throwDamage) throw new Error("simulated engine exception");
