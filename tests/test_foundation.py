@@ -35,7 +35,10 @@ class FoundationTests(unittest.TestCase):
         self.assertIn("progress.necroticEnergy", source)
         self.assertIn('.title("Necromancer Dossier")', source)
         self.assertIn('.button("Back to Grimoire")', source)
-        self.assertIn("no costs or rank changes are applied by this page", source)
+        self.assertIn('import { getPlayerRankProgress, promotePlayerByMerit } from "../core/player-rank.js";', source)
+        self.assertIn(' .button("Rank & Ascension")', source.replace('    .button("Rank & Ascension")', ' .button("Rank & Ascension")'))
+        self.assertIn("Promotion is free", source)
+        self.assertIn("Confirm Ascension", source)
 
     def test_resource_pack_localization_is_declared(self):
         base = ROOT / "resource_pack/Arcanum_RP/texts"
