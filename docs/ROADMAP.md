@@ -63,8 +63,8 @@ This roadmap distinguishes implemented code from design-only features and live-g
 - [ ] Design mastery-gated spell unlocks after playtesting the current spell roster.
 - [x] Implement the first bounded Soul Essence source: natural hostile kills, top direct player contributor, one reward per target, and a 10-per-player-per-world-day cap.
 - [ ] Playtest and balance Soul Essence acquisition before introducing costs or sinks.
-- [ ] Specify ritual tiers, interruption/cancellation behavior, and transaction guarantees.
-- [ ] Design original Arcanum workstations with distinct functions, recipes, progression gates, and mobile-safe UI.
+- [x] Implement the first Ritual Chamber at an Enchanting Table with Soul Convergence and Crypt Ward, ingredient validation, cooldowns, and in-session rollback.\n- [ ] Add persistent ritual cooldowns, crash-recovery journals, ritual tiers, interruption/cancellation behavior, and durable transaction guarantees.
+- [ ] Design original Arcanum workstation blocks with dedicated high-fantasy assets, distinct functions, recipes, progression gates, and mobile-safe UI.
 - [x] Implement player-facing resource status, lifetime statistics, achievements, and Chronicle navigation.
 - [x] Implement the first player-rank progress and promotion prototype; threshold balance remains open.
 
@@ -83,7 +83,7 @@ The next work must first reconcile documentation and close the design gaps. Then
 1. Playtest the current rank and title progression, then implement original ritual/workstation services and army equipment/formations.
 2. Playtest the provisional rank ladder, spell loadout usability, and bounded Soul Essence source; only then design any resource sinks.
 3. Expand and balance the six-school spell roster and mastery rewards using the existing server-authoritative ledger.
-4. Ritual and workstation specifications, then one transactional station at a time.
+4. Expand the ritual framework with persistent recovery, then replace the temporary vanilla station integration with original Arcanum workstation blocks.
 5. One structure family at a time, with bounded generation and discovery tracking.
 6. Relics, broader collection, balancing, and exact-artifact Android acceptance.
 
