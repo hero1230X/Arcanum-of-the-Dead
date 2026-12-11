@@ -3,7 +3,7 @@
   "animations": {
     "animation.hero1230x_arcanum_of_the_dead.skeleton_warrior.idle": {
       "loop": true,
-      "animation_length": 2.0,
+      "animation_length": 2,
       "bones": {
         "head": {
           "rotation": [
@@ -23,7 +23,7 @@
     },
     "animation.hero1230x_arcanum_of_the_dead.skeleton_warrior.walk": {
       "loop": true,
-      "animation_length": 1.0,
+      "animation_length": 1,
       "bones": {
         "left_leg": {
           "rotation": [
@@ -52,6 +52,75 @@
             0,
             0
           ]
+        }
+      }
+    },
+    "animation.hero1230x_arcanum_of_the_dead.skeleton_warrior.attack": {
+      "loop": false,
+      "animation_length": 1.2,
+      "bones": {
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.22": [
+              -6,
+              0,
+              0
+            ],
+            "0.50": [
+              12,
+              0,
+              0
+            ],
+            "0.78": [
+              -4,
+              0,
+              0
+            ],
+            "1.2": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "right_arm": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.16": [
+              -25,
+              0,
+              0
+            ],
+            "0.38": [
+              -115,
+              0,
+              0
+            ],
+            "0.58": [
+              30,
+              0,
+              0
+            ],
+            "0.82": [
+              8,
+              0,
+              0
+            ],
+            "1.2": [
+              0,
+              0,
+              0
+            ]
+          }
         }
       }
     }

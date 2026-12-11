@@ -10,6 +10,9 @@
           ],
           "transitions": [
             {
+              "attack": "query.is_delayed_attacking"
+            },
+            {
               "walk": "query.modified_move_speed > 0.01"
             }
           ]
@@ -20,7 +23,23 @@
           ],
           "transitions": [
             {
+              "attack": "query.is_delayed_attacking"
+            },
+            {
               "idle": "query.modified_move_speed <= 0.01"
+            }
+          ]
+        },
+        "attack": {
+          "animations": [
+            "attack"
+          ],
+          "transitions": [
+            {
+              "walk": "query.all_animations_finished && !query.is_delayed_attacking && query.modified_move_speed > 0.01"
+            },
+            {
+              "idle": "query.all_animations_finished && !query.is_delayed_attacking && query.modified_move_speed <= 0.01"
             }
           ]
         }
