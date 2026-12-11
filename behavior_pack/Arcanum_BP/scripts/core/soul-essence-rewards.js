@@ -137,7 +137,7 @@ function readPendingRewards(player) {
   try { rewards = JSON.parse(stored); }
   catch { return { ok: false, error: "soul_essence_pending_json_invalid" }; }
   if (!Array.isArray(rewards) || rewards.length > SOUL_ESSENCE_MAX_PENDING_REWARDS ||
-      rewards.some((id) => typeof id !== "string" || id.length === 0 || id.length > 128) ||
+      rewards.some((id) => typeof id !== "string" || id.length === 0 || id.length > 64) ||
       new Set(rewards).size !== rewards.length) {
     return { ok: false, error: "soul_essence_pending_record_invalid" };
   }
