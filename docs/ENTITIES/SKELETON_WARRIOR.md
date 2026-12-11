@@ -43,7 +43,7 @@ These values are first-pass balancing values; they are not final.
 - A crafted, reusable Bone Sigil summons one Skeleton Warrior at a safe point in front of the user.
 - The unit is tamed to the summoning player through the stable `EntityTameableComponent.tame(player)` API.
 - Ownership is checked using both the engine's tame-owner ID and the unit's own dynamic owner property.
-- A bounded world-level roster records entity IDs and owner IDs. The roster is capped at 512 units globally and 3 per player.
+- A bounded world-level roster records entity IDs and owner IDs. The roster is capped at 128 units globally and 3 per player.
 - Unit death removes the entity from the registry, even if its owner is offline.
 - Invalid/corrupt registry data fails closed; summoning and commands are rejected rather than replacing the data.
 
