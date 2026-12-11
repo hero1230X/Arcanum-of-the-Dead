@@ -1,3 +1,4 @@
+import { EntityDamageCause } from "@minecraft/server";
 import { logger } from "../core/logger.js";
 import { registerSystem } from "../core/registry.js";
 import { ARMY_OWNER_PROPERTY } from "../core/army-ownership.js";
@@ -15,6 +16,8 @@ const SKELETON_WARRIOR_ID = "arcanum:skeleton_warrior";
 const DIMENSIONS = ["overworld", "nether", "the_end"];
 const lastCombatTick = new Map();
 const lastRecoveryTick = new Map();
+const lastSweepTick = new Map();
+const sweepingWarriors = new Set();
 
 function ownerIdOf(entity) {
   try {
@@ -35,6 +38,57 @@ function isRegisteredOwnedWarrior(world, entity) {
 function markCombat(entity, tick) {
   if (entity?.typeId !== SKELETON_WARRIOR_ID || entity.isValid === false) return;
   lastCombatTick.set(entity.id, tick);
+}
+
+function matchesMonster(entity) {
+  try {
+    return Boolean(entity && entity.typeId !== "minecraft:player" &&
+      entity.matches({ families: ["monster"] }) &&
+      !entity.matches({ families: ["arcanum_undead"] }));
+  } catch {
+    return false;
+  }
+}
+
+function applySoulrenderSweep(world, attacker, primaryTarget, tick) {
+  if (!isRegisteredOwnedWarrior(world, attacker) || !matchesMonster(primaryTarget) ||
+      sweepingWarriors.has(attacker.id)) return;
+  const loaded = readUndeadProgression(attacker);
+  if (!loaded.ok || loaded.progression.rank !== "legendary" ||
+      loaded.progression.evolutionPath !== "grave_reaver") return;
+  const profile = getUndeadEvolutionProfile("legendary", "grave_reaver");
+  const ability = profile?.ability;
+  if (!ability || ability.kind !== "combat_surge") return;
+  const lastSweep = lastSweepTick.get(attacker.id) ?? Number.NEGATIVE_INFINITY;
+  if (tick - lastSweep < ability.sweepCooldownTicks) return;
+
+  lastSweepTick.set(attacker.id, tick);
+  sweepingWarriors.add(attacker.id);
+  try {
+    const secondaryTargets = attacker.dimension.getEntities({
+      location: attacker.location,
+      maxDistance: ability.sweepRadius,
+    }).filter((candidate) =>
+      candidate.id !== attacker.id &&
+      candidate.id !== primaryTarget.id &&
+      candidate.isValid !== false &&
+      matchesMonster(candidate)
+    ).slice(0, ability.sweepTargets);
+    for (const target of secondaryTargets) {
+      try {
+        target.applyDamage(profile.stats.attack * ability.sweepDamageMultiplier, {
+          cause: EntityDamageCause.entityAttack,
+          damagingEntity: attacker,
+        });
+      } catch {
+        // A target disappearing during the sweep must not abort the rest of the combat tick.
+      }
+    }
+  } catch {
+    // Sweep failure never interrupts ownership, Merit, or the primary melee attack.
+  } finally {
+    sweepingWarriors.delete(attacker.id);
+  }
 }
 
 function nearbyAllies(world, entity) {
@@ -161,6 +215,9 @@ function pruneTracking(liveIds) {
   for (const id of lastRecoveryTick.keys()) {
     if (!liveIds.has(id)) lastRecoveryTick.delete(id);
   }
+  for (const id of lastSweepTick.keys()) {
+    if (!liveIds.has(id)) lastSweepTick.delete(id);
+  }
 }
 
 export function registerUndeadLegionBonusSystem(_systemApi, _world) {
@@ -172,6 +229,7 @@ export function registerUndeadLegionBonusSystem(_systemApi, _world) {
       const tick = system.currentTick;
       markCombat(event?.hurtEntity, tick);
       markCombat(event?.damageSource?.damagingEntity, tick);
+      applySoulrenderSweep(world, event?.damageSource?.damagingEntity, event?.hurtEntity, tick);
     });
     system.runInterval(() => {
       const tick = system.currentTick;

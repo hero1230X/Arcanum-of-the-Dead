@@ -49,6 +49,10 @@ test("Grave Reaver develops into Soulrender Knight with stronger combat surges",
   assert.equal(legendary.stats.movementSpeed, 0.32);
   assert.equal(legendary.ability.strengthAmplifier, 1);
   assert.equal(legendary.ability.speedAmplifier, 1);
+  assert.equal(legendary.ability.sweepRadius, 3.5);
+  assert.equal(legendary.ability.sweepTargets, 2);
+  assert.equal(legendary.ability.sweepDamageMultiplier, 0.4);
+  assert.equal(legendary.ability.sweepCooldownTicks, 30);
   assert.equal(getLegendaryFormName("grave_reaver"), "Soulrender Knight");
 });
 

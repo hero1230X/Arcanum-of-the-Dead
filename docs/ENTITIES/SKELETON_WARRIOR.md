@@ -47,7 +47,7 @@ The Grimoire roster displays each loaded owned warrior's rank and Merit. Its Cha
 
 **Champion ability — Executioner's Rush:** after dealing or receiving damage, gains Strength I and Speed I for 4 seconds.
 
-**Legendary ability — Soulrender Surge:** after dealing or receiving damage, gains Strength II and Speed II for 5 seconds. Faster pursuit, heavier attacks, and a shorter attack cycle define its offensive role.
+**Legendary ability — Soulrender Surge:** after dealing or receiving damage, gains Strength II and Speed II for 5 seconds. Each sweeping strike also cleaves up to two additional hostile monsters within 3.5 blocks for 40% attack damage, with a 1.5-second cleave cooldown. Faster pursuit, heavier attacks, and a shorter attack cycle define its offensive role.
 
 ## Visual asset mapping
 

@@ -24,6 +24,7 @@ class RankVisualAssetsTests(unittest.TestCase):
         models = {m["description"]["identifier"]: m for m in self.models}
         self.assertEqual(len(models), 7)
         self.assertNotIn("geometry.hero1230x_arcanum_of_the_dead.skeleton_warrior_champion", models)
+        self.assertFalse(any("soulbound_marshal" in identifier for identifier in models))
         for rank in ("advanced", "elite"):
             desc = models[f"geometry.hero1230x_arcanum_of_the_dead.skeleton_warrior_{rank}"]["description"]
             self.assertEqual((desc["texture_width"], desc["texture_height"]), (128, 128))
@@ -71,6 +72,14 @@ class RankVisualAssetsTests(unittest.TestCase):
         for key in keys:
             self.assertIn(key, self.client["geometry"])
             self.assertIn(key, self.client["textures"])
+        branch_keys = [
+            "champion_oathbound_bulwark",
+            "champion_grave_reaver",
+            "legendary_sepulchral_warden",
+            "legendary_soulrender_knight",
+        ]
+        branch_paths = {self.client["textures"][key] for key in branch_keys}
+        self.assertEqual(len(branch_paths), 4, "Each branch form must point to its own texture atlas")
         expected = [f"Geometry.{key}" for key in keys]
         self.assertEqual(self.controller["arrays"]["geometries"]["Array.geometries"], expected)
         self.assertEqual(self.controller["arrays"]["textures"]["Array.textures"], [f"Texture.{key}" for key in keys])

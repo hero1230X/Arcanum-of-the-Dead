@@ -50,3 +50,8 @@ Unit tests cover resonance scaling and timing constants. Static tests cannot ver
 | Soulrender Knight | Soulrender Surge | Strength II and Speed II for 5 seconds after dealing or receiving damage |
 
 The defensive aura is refreshed while its summoner or registered allies remain within range. Offensive surges refresh only during the post-hit combat window. These abilities do not award or multiply Battle Merit.
+
+
+## Soulrender cleave
+
+The Legendary Soulrender Knight's sweeping strike is a bounded area attack: it can hit up to two additional hostile monsters within 3.5 blocks for 40% of its melee attack damage, with a 30-tick cooldown. Players and entities in the \`arcanum_undead\` family are excluded. The sweep has a recursion guard and does not trigger an unbounded chain of additional sweeps.
