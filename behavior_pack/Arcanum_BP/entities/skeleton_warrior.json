@@ -1,5 +1,4 @@
 {
-  "format_version": "1.26.70",
   "minecraft:entity": {
     "description": {
       "identifier": "arcanum:skeleton_warrior",
@@ -105,19 +104,24 @@
           "value": 2
         }
       },
-      "arcanum:visual_rank_champion": {
+      "arcanum:visual_rank_champion_oathbound_bulwark": {
         "minecraft:variant": {
           "value": 3
         }
       },
-      "arcanum:visual_rank_oathbound_bulwark": {
+      "arcanum:visual_rank_champion_grave_reaver": {
         "minecraft:variant": {
           "value": 4
         }
       },
-      "arcanum:visual_rank_grave_reaver": {
+      "arcanum:visual_rank_legendary_sepulchral_warden": {
         "minecraft:variant": {
           "value": 5
+        }
+      },
+      "arcanum:visual_rank_legendary_soulrender_knight": {
+        "minecraft:variant": {
+          "value": 6
         }
       }
     },
@@ -376,9 +380,10 @@
           "component_groups": [
             "arcanum:visual_rank_advanced",
             "arcanum:visual_rank_elite",
-            "arcanum:visual_rank_champion",
-            "arcanum:visual_rank_oathbound_bulwark",
-            "arcanum:visual_rank_grave_reaver"
+            "arcanum:visual_rank_champion_oathbound_bulwark",
+            "arcanum:visual_rank_champion_grave_reaver",
+            "arcanum:visual_rank_legendary_sepulchral_warden",
+            "arcanum:visual_rank_legendary_soulrender_knight"
           ]
         },
         "add": {
@@ -392,9 +397,10 @@
           "component_groups": [
             "arcanum:visual_rank_standard",
             "arcanum:visual_rank_elite",
-            "arcanum:visual_rank_champion",
-            "arcanum:visual_rank_oathbound_bulwark",
-            "arcanum:visual_rank_grave_reaver"
+            "arcanum:visual_rank_champion_oathbound_bulwark",
+            "arcanum:visual_rank_champion_grave_reaver",
+            "arcanum:visual_rank_legendary_sepulchral_warden",
+            "arcanum:visual_rank_legendary_soulrender_knight"
           ]
         },
         "add": {
@@ -408,9 +414,10 @@
           "component_groups": [
             "arcanum:visual_rank_standard",
             "arcanum:visual_rank_advanced",
-            "arcanum:visual_rank_champion",
-            "arcanum:visual_rank_oathbound_bulwark",
-            "arcanum:visual_rank_grave_reaver"
+            "arcanum:visual_rank_champion_oathbound_bulwark",
+            "arcanum:visual_rank_champion_grave_reaver",
+            "arcanum:visual_rank_legendary_sepulchral_warden",
+            "arcanum:visual_rank_legendary_soulrender_knight"
           ]
         },
         "add": {
@@ -419,51 +426,71 @@
           ]
         }
       },
-      "arcanum:visual_rank_champion": {
+      "arcanum:visual_rank_champion_oathbound_bulwark": {
         "remove": {
           "component_groups": [
             "arcanum:visual_rank_standard",
             "arcanum:visual_rank_advanced",
             "arcanum:visual_rank_elite",
-            "arcanum:visual_rank_oathbound_bulwark",
-            "arcanum:visual_rank_grave_reaver"
+            "arcanum:visual_rank_champion_grave_reaver",
+            "arcanum:visual_rank_legendary_sepulchral_warden",
+            "arcanum:visual_rank_legendary_soulrender_knight"
           ]
         },
         "add": {
           "component_groups": [
-            "arcanum:visual_rank_champion"
+            "arcanum:visual_rank_champion_oathbound_bulwark"
           ]
         }
       },
-      "arcanum:visual_rank_oathbound_bulwark": {
+      "arcanum:visual_rank_champion_grave_reaver": {
         "remove": {
           "component_groups": [
             "arcanum:visual_rank_standard",
             "arcanum:visual_rank_advanced",
             "arcanum:visual_rank_elite",
-            "arcanum:visual_rank_champion",
-            "arcanum:visual_rank_grave_reaver"
+            "arcanum:visual_rank_champion_oathbound_bulwark",
+            "arcanum:visual_rank_legendary_sepulchral_warden",
+            "arcanum:visual_rank_legendary_soulrender_knight"
           ]
         },
         "add": {
           "component_groups": [
-            "arcanum:visual_rank_oathbound_bulwark"
+            "arcanum:visual_rank_champion_grave_reaver"
           ]
         }
       },
-      "arcanum:visual_rank_grave_reaver": {
+      "arcanum:visual_rank_legendary_sepulchral_warden": {
         "remove": {
           "component_groups": [
             "arcanum:visual_rank_standard",
             "arcanum:visual_rank_advanced",
             "arcanum:visual_rank_elite",
-            "arcanum:visual_rank_champion",
-            "arcanum:visual_rank_oathbound_bulwark"
+            "arcanum:visual_rank_champion_oathbound_bulwark",
+            "arcanum:visual_rank_champion_grave_reaver",
+            "arcanum:visual_rank_legendary_soulrender_knight"
           ]
         },
         "add": {
           "component_groups": [
-            "arcanum:visual_rank_grave_reaver"
+            "arcanum:visual_rank_legendary_sepulchral_warden"
+          ]
+        }
+      },
+      "arcanum:visual_rank_legendary_soulrender_knight": {
+        "remove": {
+          "component_groups": [
+            "arcanum:visual_rank_standard",
+            "arcanum:visual_rank_advanced",
+            "arcanum:visual_rank_elite",
+            "arcanum:visual_rank_champion_oathbound_bulwark",
+            "arcanum:visual_rank_champion_grave_reaver",
+            "arcanum:visual_rank_legendary_sepulchral_warden"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "arcanum:visual_rank_legendary_soulrender_knight"
           ]
         }
       }
