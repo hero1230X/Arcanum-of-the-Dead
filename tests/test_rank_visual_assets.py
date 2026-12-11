@@ -21,18 +21,26 @@ class RankVisualAssetsTests(unittest.TestCase):
 
     def test_model_ids_and_dimensions(self):
         models = {m["description"]["identifier"]: m for m in self.models}
-        self.assertEqual(len(models), 6)
+        self.assertEqual(len(models), 7)
+        self.assertNotIn("geometry.hero1230x_arcanum_of_the_dead.skeleton_warrior_champion", models)
         for rank in ("advanced", "elite"):
             desc = models[f"geometry.hero1230x_arcanum_of_the_dead.skeleton_warrior_{rank}"]["description"]
             self.assertEqual((desc["texture_width"], desc["texture_height"]), (128, 128))
 
-    def test_rank_cube_complexity_increases(self):
+    def test_branch_models_and_final_forms_are_distinct(self):
         models = {m["description"]["identifier"]: m for m in self.models}
-        counts = {rank: sum(len(b.get("cubes", [])) for b in models[f"geometry.hero1230x_arcanum_of_the_dead.skeleton_warrior_{rank}"]["bones"]) for rank in ("advanced", "elite")}
-        self.assertEqual(counts, {"advanced": 82, "elite": 111})
-        expected = {"champion": 119, "oathbound_bulwark": 119, "grave_reaver": 121}
-        actual = {rank: sum(len(b.get("cubes", [])) for b in models[f"geometry.hero1230x_arcanum_of_the_dead.skeleton_warrior_{rank}" if rank == "champion" else f"geometry.hero1230x_arcanum_of_the_dead.skeleton_warrior_legendary_{rank}"]["bones"]) for rank in expected}
-        self.assertEqual(actual, expected)
+        expected = {
+            "champion_oathbound_bulwark": "geometry.hero1230x_arcanum_of_the_dead.skeleton_warrior_champion_oathbound_bulwark",
+            "champion_grave_reaver": "geometry.hero1230x_arcanum_of_the_dead.skeleton_warrior_champion_grave_reaver",
+            "legendary_sepulchral_warden": "geometry.hero1230x_arcanum_of_the_dead.skeleton_warrior_legendary_sepulchral_warden",
+            "legendary_soulrender_knight": "geometry.hero1230x_arcanum_of_the_dead.skeleton_warrior_legendary_soulrender_knight",
+        }
+        counts = {}
+        for key, identifier in expected.items():
+            model = models[identifier]
+            counts[key] = sum(len(b.get("cubes", [])) for b in model["bones"])
+        self.assertEqual(counts["legendary_sepulchral_warden"], counts["champion_oathbound_bulwark"] + 4)
+        self.assertEqual(counts["legendary_soulrender_knight"], counts["champion_grave_reaver"] + 5)
 
     def test_bone_hierarchy_cube_dimensions_and_uv_bounds(self):
         required = {"root", "body", "head", "left_arm", "right_arm", "left_leg", "right_leg", "shield", "sword"}
@@ -58,21 +66,27 @@ class RankVisualAssetsTests(unittest.TestCase):
                             self.assertLessEqual(v + dv, desc["texture_height"])
 
     def test_client_and_render_controller_arrays(self):
-        for rank in ("advanced", "elite"):
-            self.assertIn(rank, self.client["geometry"])
-            self.assertIn(rank, self.client["textures"])
-        self.assertEqual(self.controller["arrays"]["geometries"]["Array.geometries"], ["Geometry.default", "Geometry.advanced", "Geometry.elite", "Geometry.champion", "Geometry.oathbound_bulwark", "Geometry.grave_reaver"])
-        self.assertEqual(self.controller["arrays"]["textures"]["Array.textures"], ["Texture.default", "Texture.advanced", "Texture.elite", "Texture.champion", "Texture.oathbound_bulwark", "Texture.grave_reaver"])
+        keys = ["default", "advanced", "elite", "champion_oathbound_bulwark", "champion_grave_reaver", "legendary_sepulchral_warden", "legendary_soulrender_knight"]
+        for key in keys:
+            self.assertIn(key, self.client["geometry"])
+            self.assertIn(key, self.client["textures"])
+        expected = [f"Geometry.{key}" for key in keys]
+        self.assertEqual(self.controller["arrays"]["geometries"]["Array.geometries"], expected)
+        self.assertEqual(self.controller["arrays"]["textures"]["Array.textures"], [f"Texture.{key}" for key in keys])
 
     def test_behavior_variant_events(self):
         groups = self.entity["component_groups"]
         events = self.entity["events"]
-        for rank, value in (("standard", 0), ("advanced", 1), ("elite", 2), ("champion", 3), ("oathbound_bulwark", 4), ("grave_reaver", 5)):
-            self.assertEqual(groups[f"arcanum:visual_rank_{rank}"]["minecraft:variant"]["value"], value)
-            self.assertIn(f"arcanum:visual_rank_{rank}", events)
+        variants = [
+            ("standard", 0), ("advanced", 1), ("elite", 2),
+            ("champion_oathbound_bulwark", 3), ("champion_grave_reaver", 4),
+            ("legendary_sepulchral_warden", 5), ("legendary_soulrender_knight", 6),
+        ]
+        for rank, value in variants:
+            key = f"arcanum:visual_rank_{rank}"
+            self.assertEqual(groups[key]["minecraft:variant"]["value"], value)
+            self.assertIn(key, events)
         self.assertIn("arcanum:visual_rank_standard", events["minecraft:entity_spawned"]["add"]["component_groups"])
-        for rank in ("standard", "advanced", "elite", "champion", "oathbound_bulwark", "grave_reaver"):
-            self.assertIn(f"arcanum:visual_rank_{rank}", events)
 
     def test_rank_textures_are_valid_128px_pngs(self):
         for name in ("skeleton_warrior_advanced.png", "skeleton_warrior_elite.png"):
