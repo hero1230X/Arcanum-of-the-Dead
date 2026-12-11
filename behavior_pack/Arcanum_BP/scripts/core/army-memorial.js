@@ -114,16 +114,7 @@ function writeArmyMemorial(world, memorial) {
   return { ok: true };
 }
 
-export function recordArmyDeath(world, entity, ownerId, progression) {
-  if (!entity || typeof entity.id !== "string" || typeof ownerId !== "string" ||
-      !progression || !RANKS.has(progression.rank)) {
-    return { ok: false, error: "army_memorial_input_invalid" };
-  }
-  const loaded = readArmyMemorial(world);
-  if (!loaded.ok) return loaded;
-  if (loaded.memorial.records.some((record) => record.recordId === entity.id)) {
-    return { ok: true, recorded: false, duplicate: true };
-  }
+function createMemorialSnapshot(world, entity, ownerId, progression, recordId = entity.id) {
   let deathTick = 0;
   try {
     const tick = world.getAbsoluteTime();
@@ -131,7 +122,10 @@ export function recordArmyDeath(world, entity, ownerId, progression) {
   } catch { /* A zero timestamp preserves the record without inventing world time. */ }
   let dimension = "overworld";
   try {
-    if (DIMENSIONS.has(entity.dimension?.id)) dimension = entity.dimension.id;
+    const dimensionId = typeof entity.dimension?.id === "string"
+      ? entity.dimension.id.split(":").pop()
+      : undefined;
+    if (DIMENSIONS.has(dimensionId)) dimension = dimensionId;
   } catch { /* Keep the safe fallback dimension. */ }
   let location = { x: 0, y: 64, z: 0 };
   try {
@@ -144,8 +138,8 @@ export function recordArmyDeath(world, entity, ownerId, progression) {
   try {
     if (typeof entity.nameTag === "string" && entity.nameTag.trim()) name = entity.nameTag.trim().slice(0, 64);
   } catch { /* Keep the default name. */ }
-  const record = {
-    recordId: entity.id,
+  return {
+    recordId,
     ownerId,
     name,
     baseTier: progression.baseTier,
@@ -158,6 +152,19 @@ export function recordArmyDeath(world, entity, ownerId, progression) {
     deathTick,
     resurrectionEntityId: null,
   };
+}
+
+export function recordArmyDeath(world, entity, ownerId, progression) {
+  if (!entity || typeof entity.id !== "string" || typeof ownerId !== "string" ||
+      !progression || !RANKS.has(progression.rank)) {
+    return { ok: false, error: "army_memorial_input_invalid" };
+  }
+  const loaded = readArmyMemorial(world);
+  if (!loaded.ok) return loaded;
+  if (loaded.memorial.records.some((record) => record.recordId === entity.id)) {
+    return { ok: true, recorded: false, duplicate: true };
+  }
+  const record = createMemorialSnapshot(world, entity, ownerId, progression);
   const valid = validateMemorialRecord(record);
   if (!valid.ok) return valid;
   const records = [...loaded.memorial.records, record]
@@ -165,6 +172,26 @@ export function recordArmyDeath(world, entity, ownerId, progression) {
   while (records.length > MAX_MEMORIAL_RECORDS) records.shift();
   const saved = writeArmyMemorial(world, { schemaVersion: MEMORIAL_SCHEMA_VERSION, records });
   return saved.ok ? { ok: true, recorded: true, record } : saved;
+}
+
+export function refreshArmyMemorialRecord(world, ownerId, recordId, entity, progression) {
+  if (typeof ownerId !== "string" || typeof recordId !== "string" ||
+      !entity || typeof entity.id !== "string" || !progression) {
+    return { ok: false, error: "army_memorial_refresh_input_invalid" };
+  }
+  const loaded = readArmyMemorial(world);
+  if (!loaded.ok) return loaded;
+  const index = loaded.memorial.records.findIndex((record) =>
+    record.recordId === recordId && record.ownerId === ownerId
+  );
+  if (index < 0) return { ok: false, error: "army_memorial_record_not_found" };
+  const refreshed = createMemorialSnapshot(world, entity, ownerId, progression, recordId);
+  const valid = validateMemorialRecord(refreshed);
+  if (!valid.ok) return valid;
+  const records = [...loaded.memorial.records];
+  records[index] = refreshed;
+  const saved = writeArmyMemorial(world, { schemaVersion: MEMORIAL_SCHEMA_VERSION, records });
+  return saved.ok ? { ok: true, refreshed: true, record: refreshed } : saved;
 }
 
 export function listArmyMemorialRecords(world, ownerId) {
