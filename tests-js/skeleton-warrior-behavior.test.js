@@ -38,3 +38,15 @@ test("melee attack animation is registered and reachable from idle and walk stat
   assert.ok(controller.states.idle.transitions.some((entry) => Object.hasOwn(entry, "attack")));
   assert.ok(controller.states.walk.transitions.some((entry) => Object.hasOwn(entry, "attack")));
 });
+
+test("sword damage timing matches the authored attack animation", () => {
+  const attack = entity.components["minecraft:behavior.delayed_attack"];
+  const attackId = "animation.hero1230x_arcanum_of_the_dead.skeleton_warrior.attack";
+  assert.equal(attack.attack_duration, 1.2);
+  assert.equal(attack.hit_delay_pct, 0.42);
+  assert.equal(animations[attackId].animation_length, attack.attack_duration);
+  assert.equal(attack.sound_event, "attack.strong");
+  assert.equal(controller.states.idle.transitions[0].attack, "query.is_delayed_attacking");
+  assert.equal(controller.states.walk.transitions[0].attack, "query.is_delayed_attacking");
+  assert.ok(controller.states.attack.transitions.every((entry) => Object.values(entry)[0].includes("query.all_animations_finished")));
+});
