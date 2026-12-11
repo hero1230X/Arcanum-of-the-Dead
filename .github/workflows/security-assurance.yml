@@ -53,6 +53,13 @@ jobs:
           node --check tests-js/player-profile.test.js
       - name: Build and verify deterministic mcaddon archive
         run: python tools/package_addon.py
+      - name: Upload installable Bedrock add-on
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: arcanum-of-the-dead-mcaddon
+          path: dist/arcanum_of_the_dead.mcaddon
+          if-no-files-found: error
+          retention-days: 7
 
   creator-tools-validation:
     name: creator-tools-validation
