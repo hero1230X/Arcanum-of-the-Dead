@@ -50,3 +50,15 @@ test("sword damage timing matches the authored attack animation", () => {
   assert.equal(controller.states.walk.transitions[0].attack, "query.is_delayed_attacking");
   assert.ok(controller.states.attack.transitions.every((entry) => Object.values(entry)[0].includes("query.all_animations_finished")));
 });
+
+test("proactive Guard and Assault scans do not hunt nearby players", () => {
+  for (const groupId of ["arcanum:command_guard", "arcanum:command_assault"]) {
+    const target = entity.component_groups[groupId]["minecraft:behavior.nearest_attackable_target"];
+    const hasPlayerTarget = target.entity_types.some((entry) =>
+      entry.filters?.all_of?.some((filter) =>
+        filter.test === "is_family" && filter.subject === "other" && filter.value === "player"
+      )
+    );
+    assert.equal(hasPlayerTarget, false);
+  }
+});
