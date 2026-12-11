@@ -239,7 +239,7 @@ async function showLegion(player, world) {
       return;
     }
     if (response.selection === 8) {
-      await showLegionMemorial(player, world);
+      await showLegionMemorial(player, world, page);
       return;
     }
     if (response.selection >= 5 && response.selection <= 7) {
@@ -468,7 +468,7 @@ async function confirmEvolutionChoice(player, world, entity, path) {
   }
 }
 
-async function showLegionMemorial(player, world) {
+async function showLegionMemorial(player, world, page = 0) {
   if (!isUsablePlayer(player)) return;
   const memorial = listOwnedArmyMemorial(world, player);
   if (!memorial.ok) {
@@ -480,36 +480,65 @@ async function showLegionMemorial(player, world) {
     await showLegion(player, world);
     return;
   }
+  const pageSize = 8;
+  const pageCount = Math.ceil(memorial.records.length / pageSize);
+  const safePage = Math.max(0, Math.min(pageCount - 1, Number.isInteger(page) ? page : 0));
+  const startIndex = safePage * pageSize;
+  const entries = memorial.records.slice(startIndex, startIndex + pageSize);
   const form = new ActionFormData()
     .title("Legion Memorial")
     .body(
       "Fallen warriors are preserved here with their individual Battle Merit and permanent evolution path. " +
       "Restoration creates the warrior near you and costs " + SKELETON_WARRIOR_RESURRECTION_COST +
-      " Necrotic Energy. Soul Essence is not charged."
+      " Necrotic Energy. Soul Essence is not charged.\n\n" +
+      "Showing " + (startIndex + 1) + "–" + (startIndex + entries.length) + " of " + memorial.records.length + " records."
     );
-  for (const record of memorial.records) {
-    const path = getEvolutionPathLabel(record.evolutionPath);
+  for (const record of entries) {
+    const pathLabel = getEvolutionPathLabel(record.evolutionPath);
     form.button(
       record.name + "\n" + rankName(record.rank) + " — " + record.battleMerit + "/1000 Merit" +
-      (path ? "\n" + path : "")
+      (pathLabel ? "\n" + pathLabel : "")
     );
   }
+  let previousIndex = -1;
+  let nextIndex = -1;
+  let backIndex;
+  let buttonIndex = entries.length;
+  if (safePage > 0) {
+    previousIndex = buttonIndex;
+    form.button("Previous Page");
+    buttonIndex += 1;
+  }
+  if (safePage + 1 < pageCount) {
+    nextIndex = buttonIndex;
+    form.button("Next Page");
+    buttonIndex += 1;
+  }
+  backIndex = buttonIndex;
   form.button("Back to Legion");
   try {
     const response = await form.show(player);
     if (response.canceled || response.selection === undefined) return;
-    if (response.selection === memorial.records.length) {
-      await showLegion(player, world);
+    if (response.selection < entries.length) {
+      const selected = entries[response.selection];
+      if (selected) await confirmResurrection(player, world, selected, safePage);
       return;
     }
-    const selected = memorial.records[response.selection];
-    if (selected) await confirmResurrection(player, world, selected);
+    if (response.selection === previousIndex) {
+      await showLegionMemorial(player, world, safePage - 1);
+      return;
+    }
+    if (response.selection === nextIndex) {
+      await showLegionMemorial(player, world, safePage + 1);
+      return;
+    }
+    if (response.selection === backIndex) await showLegion(player, world);
   } catch {
     notify(player, "§7The Legion Memorial could not be opened. Try again.");
   }
 }
 
-async function confirmResurrection(player, world, record) {
+async function confirmResurrection(player, world, record, page = 0) {
   if (!isUsablePlayer(player)) return;
   const path = getEvolutionPathLabel(record.evolutionPath) || "No Champion branch selected";
   const form = new MessageFormData()
@@ -544,7 +573,7 @@ async function confirmResurrection(player, world, record) {
       army_resurrection_recovery_pending: "A previous restoration is still being reconciled. No second warrior was created.",
     };
     notify(player, "§c" + (messages[result.error] || "Restoration failed safely (" + String(result.error || "unknown_error") + ")."));
-    await showLegionMemorial(player, world);
+    await showLegionMemorial(player, world, page);
   } catch {
     notify(player, "§7The restoration confirmation failed. The memorial record was not intentionally consumed.");
   }
