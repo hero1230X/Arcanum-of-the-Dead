@@ -1,0 +1,36 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "arcanum:sanguine_bolt_focus"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ],
+    "pattern": [
+      " S ",
+      " R ",
+      " B "
+    ],
+    "key": {
+      "S": {
+        "item": "minecraft:spider_eye"
+      },
+      "R": {
+        "item": "minecraft:redstone"
+      },
+      "B": {
+        "item": "minecraft:bone"
+      }
+    },
+    "result": {
+      "item": "arcanum:sanguine_bolt_focus",
+      "count": 1
+    }
+  }
+}
