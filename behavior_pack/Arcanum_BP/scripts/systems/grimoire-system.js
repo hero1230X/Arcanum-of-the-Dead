@@ -2,6 +2,7 @@ import { ActionFormData, MessageFormData } from "@minecraft/server-ui";
 import { countOwnedUndead, isRegisteredArmyUnit } from "../core/army-registry.js";
 import { getPlayerProgress } from "../core/economy.js";
 import { getSchoolMasteries } from "../core/school-mastery.js";
+import { getPlayerRankProgress, promotePlayerByMerit } from "../core/player-rank.js";
 import { getPlayerChronicle, recordPlayerEvent } from "../core/player-chronicle.js";
 import { commandAllOwnedSkeletonWarriors, commandNearestSkeletonWarrior, dismissOwnedSkeletonWarrior, listOwnedArmyMemorial, recallOwnedSkeletonWarriors, resurrectSkeletonWarrior, SKELETON_WARRIOR_RESURRECTION_COST, summonSkeletonWarrior } from "../core/army-service.js";
 import { isUndeadOwnedBy } from "../core/army-ownership.js";
@@ -94,7 +95,6 @@ async function showDossier(player, world) {
     notify(player, "§cYour Dossier could not be loaded. Your saved profile was not changed.");
     return;
   }
-
   const progress = loaded.progress;
   const chronicle = getPlayerChronicle(player);
   if (!chronicle.ok) {
@@ -103,11 +103,19 @@ async function showDossier(player, world) {
   }
   const stats = chronicle.summary.stats;
   const army = countOwnedUndead(world, player.id);
-  const armyText = army.ok
-    ? army.count + "/3 registered units"
-    : "Unavailable — the army registry could not be read";
+  const armyText = army.ok ? army.count + "/3 registered units" : "Unavailable — the army registry could not be read";
+  const rank = getPlayerRankProgress(player);
+  if (!rank.ok) {
+    notify(player, "§cRank progress could not be loaded. Your saved profile was not changed.");
+    return;
+  }
+  const rankText = rank.maxRank
+    ? "Death Sovereign — highest rank attained."
+    : rank.eligible
+      ? "Next rank available: " + rank.nextRankName + ". Open Rank & Ascension to review and claim it."
+      : rank.nextRankName + " — " + rank.missing.length + " requirement(s) remain.";
   const body =
-    "NECROMANCER RANK\n" + displayPlayerRank(progress.rank) +
+    "NECROMANCER RANK\n" + displayPlayerRank(progress.rank) + "\n" + rankText +
     "\n\nSOUL ESSENCE\n" + progress.soulEssence +
     "\n\nNECROTIC ENERGY\n" + progress.necroticEnergy + "/100" +
     "\nRegeneration: 2 every 2 seconds while online. No offline regeneration." +
@@ -117,24 +125,74 @@ async function showDossier(player, world) {
     "\nSkeleton Warriors raised: " + stats.skeletonWarriorsRaised +
     "\nChampion paths chosen: " + stats.championPathsChosen +
     "\nAchievements: " + chronicle.summary.unlockedAchievementCount + "/" + chronicle.summary.totalAchievementCount +
-    "\n\nSOUL ESSENCE SOURCE\nEarn 1 from an eligible naturally spawned hostile monster when you are the top direct player damage contributor and deal at least 3 damage. Daily limit: 10. " +
-    "\n\nPROGRESSION\nPlayer-rank requirements and spending costs are not implemented. School mastery is tracked separately for all six schools. no costs or rank changes are applied by this page."
-
+    "\n\nSOUL ESSENCE SOURCE\nEarn 1 from an eligible naturally spawned hostile monster when you are the top direct player damage contributor and deal at least 3 damage. Daily limit: 10.";
   const form = new ActionFormData()
     .title("Necromancer Dossier")
     .body(body)
+    .button("Rank & Ascension")
     .button("Achievements & Chronicle")
     .button("Back to Grimoire");
   try {
     const response = await form.show(player);
     if (response.canceled || response.selection === undefined) return;
-    if (response.selection === 0) {
-      await showPlayerChronicle(player, world);
-      return;
-    }
-    showMain(player, world);
+    if (response.selection === 0) await showRankProgress(player, world);
+    else if (response.selection === 1) await showPlayerChronicle(player, world);
+    else showMain(player, world);
   } catch {
     notify(player, "§7The Dossier could not be opened. Try again when other screens are closed.");
+  }
+}
+
+async function showRankProgress(player, world) {
+  if (!isUsablePlayer(player)) return;
+  const progress = getPlayerRankProgress(player);
+  if (!progress.ok) {
+    notify(player, "§cRank progress could not be loaded. Your saved profile was not changed.");
+    return;
+  }
+  const body = progress.maxRank
+    ? "Death Sovereign is the final necromancer rank. Your standing is complete."
+    : [
+      "CURRENT RANK\n" + displayPlayerRank(progress.rank),
+      "NEXT RANK\n" + progress.nextRankName,
+      "COMBINED SCHOOL MASTERY\n" + progress.totalMastery + " points",
+      "SCHOOLS AT REQUIRED TIER\n" + progress.qualifiedSchools + " / " + progress.requirement.minimumSchools +
+        " at " + progress.schoolThreshold + " points each",
+      "",
+      "REQUIREMENTS",
+      ...progress.missing.map((item) => "§c" + item.label + ": " + item.current + " / " + item.needed +
+        " (" + item.remaining + " remaining)"),
+      ...(progress.missing.length === 0 ? ["§aAll requirements fulfilled."] : []),
+      "",
+      "Promotion is free. It does not spend Soul Essence or Necrotic Energy. Claiming advances exactly one rank."
+    ].join("\n");
+  const form = new ActionFormData()
+    .title("Rank & Ascension")
+    .body(body);
+  if (progress.eligible) form.button("Review Promotion");
+  form.button("Back to Dossier");
+  try {
+    const response = await form.show(player);
+    if (response.canceled || response.selection === undefined) return;
+    if (progress.eligible && response.selection === 0) {
+      const confirm = new MessageFormData()
+        .title("Confirm Ascension")
+        .body("Advance from " + displayPlayerRank(progress.rank) + " to " + progress.nextRankName +
+          "? This is a permanent one-rank promotion. No resources will be spent.")
+        .button1("Claim Promotion")
+        .button2("Not Yet");
+      const choice = await confirm.show(player);
+      if (!choice.canceled && choice.selection === 0) {
+        const result = promotePlayerByMerit(player);
+        if (result.ok) notify(player, "§5Ascension complete: §d" + result.rankName + "§5.");
+        else notify(player, "§cPromotion could not be completed (" + String(result.error) + ").");
+      }
+      await showRankProgress(player, world);
+      return;
+    }
+    await showDossier(player, world);
+  } catch {
+    notify(player, "§7Rank progress could not be opened. Try again.");
   }
 }
 
