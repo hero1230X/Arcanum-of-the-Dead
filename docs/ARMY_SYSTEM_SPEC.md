@@ -1,78 +1,149 @@
-# Grimoire-led legion and first frontline unit
+# Grimoire-led legion, ownership, and Skeleton Warrior progression
+
+## Current implementation boundary
+
+The Grimoire-led army service currently supports one recruit: Arcanum's original Tier 1 Skeleton Warrior (`arcanum:skeleton_warrior`). Individual Battle Merit, Champion branch selection, Legendary forms, rank notifications, passive recovery, and evolution abilities are implemented for this unit.
+
+Do not treat these Skeleton Warrior-specific mechanics as a completed universal undead framework. New units must be integrated through the shared ownership, registry, progression, and command services and require their own reviewed behavior and assets.
 
 ## Grimoire interface
 
-- The player receives one non-craftable `hero1230x_arcanum_of_the_dead:grimoire` starter artifact when their inventory has room.
-- Using the Grimoire opens two top-level sections: **Raise and Evolve Legion** and **Rituals, Schools & Spells**.
-- The Legion section lists only the currently unlocked recruit: Skeleton Warrior (Initiate).
-- The **Raise Dead** action performs the summon through the server-side army service. There are no per-undead crafting recipes or separate command items.
-- Follow, Guard, and Assault are explicit Grimoire orders. The player looks at an owned Skeleton Warrior within 10 blocks before selecting an order.
-- Future recruits, evolution, rituals, and mastery are intended to unlock through research, encounters, rank, and ritual progression. Locked recruits must not appear as selectable summons.
+- The player receives one non-craftable `hero1230x_arcanum_of_the_dead:grimoire` starter artifact when inventory space is available.
+- The Grimoire opens **Raise and Evolve Legion** and **Rituals, Schools & Spells**.
+- The Legion section supports Raise Dead, inspection/evolution of loaded owned Skeleton Warriors, and explicit Follow, Guard, and Assault orders.
+- Orders require the player to look at an owned Skeleton Warrior within 10 blocks.
+- The second section is currently an informational index: it lists Soul Drain and the six planned disciplines. It is not yet a functional school-mastery, spell-loadout, or ritual-crafting interface.
+- No per-undead crafting tokens or separate command items are used. Soul Focus remains the separate Soul Drain casting item.
 
 ## Ownership contract
 
 - Every summonable Arcanum unit has a unique engine entity ID.
-- The server tames the entity to its summoning player through the stable `minecraft:tameable` component API.
+- The server binds the entity to its summoning player through the stable `minecraft:tameable` component API.
 - The entity stores the owner's player ID in `arcanum:owner_id` and carries the `arcanum:summoned_undead` tag.
-- A unit is considered owned only if the custom owner ID, the engine tame-owner ID, and the Arcanum summoned tag all agree.
-- Display names are never used as owner identities.
-- Client-supplied entity IDs and player names are not treated as proof of ownership.
+- A unit is considered owned only if the custom owner ID, engine tame-owner ID, and Arcanum summoned tag agree.
+- Display names are never used as owner identities. Client-supplied entity IDs and player names are not proof of ownership.
 
-## Persistent world registry
+## Persistent world registry and capacity
 
-- Dynamic property: `arcanum:army_registry`.
-- Schema version: `1`.
-- Records contain only `entityId` and `ownerId`.
-- Registry size: at most 128 unit records; per-player capacity: 3.
-- The registry is bounded to 32 KiB and validates every record and duplicate entity ID before use.
-- Malformed, oversized, duplicate, or unsupported registry data fails closed. The code never resets corrupt data to an empty roster.
+- Dynamic property: `arcanum:army_registry`, schema version `1`.
+- Records contain `entityId` and `ownerId`.
+- Limits: 128 registered unit records per world and 3 owned units per player.
+- The registry is bounded to 32 KiB and validates records and duplicate entity IDs before use.
+- Malformed, oversized, duplicate, or unsupported registry data fails closed; it is never silently reset to an empty roster.
 - A dead Skeleton Warrior is removed from the registry on the server's entity-death event, freeing its slot even if its owner is offline.
-- An entity is removed from the world if owner binding or registry persistence fails during summoning.
+- If owner binding or registry persistence fails during summoning, the new entity is removed.
+
+These limits are currently hard capacity rules, not a spendable Command Capacity resource in the player profile.
 
 ## Summoning and resource policy
 
-- The introductory Raise Dead rite summons the unlocked Skeleton Warrior through the Grimoire.
-- No Soul Essence is charged yet. Player profiles start with zero Soul Essence and the project does not yet have a validated earning loop; charging it now would create an impossible progression gate.
-- The introductory rite is bounded by the three-unit per-player capacity and the 128-unit world registry cap.
-- Soul Essence costs will be added only alongside a real, tested source of Soul Essence and explicit transaction tests.
+- Raise Dead summons the currently unlocked Skeleton Warrior through the Grimoire's server-side army service.
+- No Soul Essence is charged. Profiles start at zero and there is no validated in-world Soul Essence earning loop yet.
+- Do not add Soul Essence costs until a real earning source, reward deduplication, and purchase transaction tests are implemented.
 
 ## Orders
 
-A Grimoire order is accepted only when:
+An order is accepted only when the target is a Skeleton Warrior in the player's view within 10 blocks, the engine tame-owner ID and custom owner ID match the player, the unit is present in the validated registry under that owner, and the requested order is exactly Follow, Guard, or Assault.
 
-1. The target is a Skeleton Warrior in the player's view within 10 blocks.
-2. Its engine tame-owner ID and custom owner ID both match the player.
-3. The target appears in the validated world registry under that same owner.
-4. The requested order is exactly Follow, Guard, or Assault.
+- **Follow:** follows the summoner and defends them against hostile monsters.
+- **Guard:** stays near its original summoning point and returns toward that home area when outside its radius; it still defends the summoner.
+- **Assault:** follows the summoner and proactively attacks nearby hostile monsters.
 
-- **Follow:** follow the summoner and defend them against hostile monsters.
-- **Guard:** keep random wandering close to the original summoning point and return toward that point when outside its home radius; still defend the summoner.
-- **Assault:** follow the summoner and proactively attack nearby hostile monsters.
+Unprovoked players are not generic targets. Hostile-player targeting is restricted to retaliation or summoner-initiated combat rules, with the owner explicitly excluded. Proactive Guard and Assault scans remain restricted to hostile monsters.
 
-Unprovoked players are not generic targets. Hostile-player targeting is limited to three cases: a player attacks the summoner (`owner_hurt_by_target`), the summoner attacks a player (`owner_hurt_target`), or a player attacks the undead unit (`hurt_by_target`). Every player filter excludes the unit's owner with `is_owner: false`. Assault and Guard's proactive target scans remain restricted to hostile monsters. Order requests and registry writes run in the server script.
+## Skeleton Warrior base form
 
-## Skeleton Warrior prototype
+| Attribute | Standard baseline |
+|---|---:|
+| Health | 32 |
+| Melee damage | 6 |
+| Movement speed | 0.25 |
+| Follow range | 28 blocks |
+| Base attack cycle | 1.2 seconds |
+| Player army limit | 3 |
 
-- Entity ID: `arcanum:skeleton_warrior`.
-- Health: 32 points.
-- Melee damage: 6 points.
-- Movement speed: 0.25.
-- Follow range: 28 blocks.
-- Three units per player; 128 units per world.
-- The Grimoire's Raise Dead rite summons one warrior at a point in front of the summoner.
+## Individual Battle Merit progression
+
+Each owned registered Skeleton Warrior has its own versioned progression record. This progression is separate from the player's rank and resources.
+
+| Rank | Cumulative Battle Merit |
+|---|---:|
+| Standard | 0 |
+| Advanced | 100 |
+| Elite | 300 |
+| Champion | 650 |
+| Legendary | 1,000 plus a selected Champion branch |
+
+Rank advancement is automatic at thresholds. A unit at 1,000 Merit with no selected branch remains Champion until the player makes the permanent Champion choice. If the branch is selected after the unit has already reached 1,000 Merit, the matching Legendary form is applied immediately.
+
+Merit awards are deliberately bounded:
+- 1 Merit per 3 actual damage, capped at 6 damage Merit per hostile target per undead.
+- +2 kill-participation Merit to the top damage contributor when the hostile target dies.
+- +2 summoner-defense Merit when the summoner is hurt by a hostile target that the same owned undead has already damaged; this is deduplicated.
+- Maximum total: 10 Merit per undead per hostile target.
+
+Passive mobs, PvP damage, unregistered undead, and undead-on-undead damage do not award Merit. Passive recovery, Resistance, Strength, and evolution abilities do not award or multiply Merit. Contribution tracking is transient, bounded, and cleaned up.
+
+Rank notifications are persisted per undead. Online owners receive notifications immediately; pending notices are delivered and acknowledged when the owner next joins and the owned unit is found. Legacy owned Skeleton Warriors receive an initial progression record; malformed or unsupported records are not overwritten.
+
+## Permanent Champion evolution
+
+At Champion, the owner chooses exactly one of two branches in the Grimoire. Selection has an explicit confirmation and permanently locks the path. The Legendary form is the final rank of that same branch; there is no second Legendary choice.
+
+| Champion path | Champion role | Legendary destination |
+|---|---|---|
+| Oathbound Bulwark | Defensive guardian | Sepulchral Warden |
+| Grave Reaver | Offensive executioner | Soulrender Knight |
+
+### Oathbound Bulwark → Sepulchral Warden
+
+| Form | Health | Attack | Speed | Follow range |
+|---|---:|---:|---:|---:|
+| Oathbound Bulwark | 48 | 7 | 0.22 | 28 |
+| Sepulchral Warden | 64 | 8 | 0.22 | 32 |
+
+- **Aegis Ward:** Resistance I to its summoner and same-owner registered allies within 6 blocks.
+- **Sepulchral Ward:** Resistance II to its summoner and same-owner registered allies within 8 blocks.
+
+### Grave Reaver → Soulrender Knight
+
+| Form | Health | Attack | Speed | Follow range |
+|---|---:|---:|---:|---:|
+| Grave Reaver | 40 | 9 | 0.30 | 32 |
+| Soulrender Knight | 48 | 12 | 0.32 | 40 |
+
+- **Executioner's Rush:** Strength I and Speed I for 4 seconds after the unit deals or receives damage.
+- **Soulrender Surge:** Strength II and Speed II for 5 seconds after the unit deals or receives damage.
+- **Soulrender sweep:** up to 2 additional hostile monsters within 3.5 blocks take 40% of the Legendary attack value; 30-tick cooldown. Players and entities in the `arcanum_undead` family are excluded. A recursion guard prevents chain sweeps.
+
+## Visual form mapping
+
+Seven render states are supported: Standard, Advanced, Elite, Champion Oathbound Bulwark, Champion Grave Reaver, Legendary Sepulchral Warden, and Legendary Soulrender Knight. Each of the four branch forms has its own geometry identifier and dedicated texture atlas.
+
+There is no generic Champion model. After reaching Champion but before choosing a branch, the warrior retains its Elite appearance and base Elite combat values. A Legendary form remains on the already selected Champion branch.
+
+## Legion Resonance and recovery
+
+- Recovery is processed every 200 ticks (10 seconds).
+- A unit must be out of combat for 100 ticks (5 seconds) before recovery begins.
+- Baseline recovery: 1 health per interval.
+- One same-owner registered ally within 8 blocks: 2 health per interval and Resistance I.
+- Two or more same-owner registered allies within 8 blocks: 3 health per interval, Resistance I, and Strength I.
+- At most two allies count toward the bonus. Effects refresh while the conditions hold.
+- Only registered allies with the same verified owner count; proximity alone is insufficient.
+- Recovery is capped at effective maximum health and grants no Merit.
 
 ## Persistence and failure handling
 
-- The entity is marked persistent so it does not despawn through normal distance rules.
-- The owner engine association and custom owner property are checked together.
-- A failed command transition does not silently update the stored command.
-- If the new command cannot be persisted, the previous entity event is restored where possible.
-- If the registry is unavailable, summon and command actions are rejected rather than bypassing the cap.
-- A new entity is removed if its owner or registry cannot be verified at spawn time.
+- The unit is marked persistent to avoid normal distance-based despawning.
+- Owner engine association, custom owner property, and registry membership are checked together.
+- Progression records are versioned and validated; malformed data is not reset.
+- A failed command transition does not silently change the stored command. If persistence fails, the previous event is restored where possible.
+- If the registry is unavailable, summon and command actions are rejected rather than bypassing capacity.
 
-## Not implemented yet
+## Not implemented / not yet runtime accepted
 
-- No recall/despawn, resurrection, evolution, equipment upgrade, multi-unit orders, or unlocked recruits beyond the Skeleton Warrior.
-- No Soul Essence earning loop or summon cost.
+- No recall/despawn, resurrection, equipment upgrade, multi-unit orders, or additional unlocked recruits.
+- No in-world Soul Essence source or summon cost.
 - Offline owner cleanup beyond unit death is not implemented.
-- The AI, home restrictions, named-event switching, pathing, form behavior, and animation playback still need in-game validation.
+- AI pathing, Guard home behavior, animation playback, visual fidelity, combat balance, aura effects, and live Bedrock event ordering still require in-game testing on the target retail version. Automated checks and Creator Tools validation do not replace that acceptance test.
