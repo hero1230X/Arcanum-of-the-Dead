@@ -29,7 +29,7 @@ function handleHurt(event) {
 function handleDeath(world, event) {
   const result = awardSoulEssenceForHostileDeath(world, event?.deadEntity);
   if (!result.ok) {
-    logger.error("Soul Essence reward could not be committed; no retry will be attempted automatically.", {
+    logger.error("Soul Essence reward could not be committed; a persisted pending credit will be retried on player join when available.", {
       reason: result.error,
     });
   }
