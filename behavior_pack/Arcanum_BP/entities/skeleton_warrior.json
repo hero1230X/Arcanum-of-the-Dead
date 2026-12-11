@@ -22,7 +22,34 @@
       "arcanum:command_guard": {
         "minecraft:behavior.move_towards_home_restriction": {
           "priority": 6,
-          "speed_multiplier": 1.0
+          "speed_multiplier": 1
+        },
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 3,
+          "must_see": true,
+          "reselect_targets": true,
+          "within_radius": 12,
+          "scan_interval": 10,
+          "entity_types": [
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "monster"
+                  },
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "operator": "!=",
+                    "value": "arcanum_undead"
+                  }
+                ]
+              },
+              "max_dist": 10
+            }
+          ]
         }
       },
       "arcanum:command_assault": {
@@ -113,7 +140,7 @@
         "is_pushable_by_piston": true
       },
       "minecraft:tameable": {
-        "probability": 1.0
+        "probability": 1
       },
       "minecraft:behavior.float": {
         "priority": 0
@@ -134,6 +161,24 @@
                   "subject": "other",
                   "operator": "!=",
                   "value": "arcanum_undead"
+                }
+              ]
+            },
+            "max_dist": 24,
+            "must_see": true
+          },
+          {
+            "filters": {
+              "all_of": [
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "player"
+                },
+                {
+                  "test": "is_owner",
+                  "subject": "other",
+                  "value": false
                 }
               ]
             },
@@ -163,6 +208,24 @@
             },
             "max_dist": 24,
             "must_see": true
+          },
+          {
+            "filters": {
+              "all_of": [
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "player"
+                },
+                {
+                  "test": "is_owner",
+                  "subject": "other",
+                  "value": false
+                }
+              ]
+            },
+            "max_dist": 24,
+            "must_see": true
           }
         ]
       },
@@ -185,7 +248,26 @@
                 }
               ]
             },
-            "max_dist": 16
+            "max_dist": 24,
+            "must_see": true
+          },
+          {
+            "filters": {
+              "all_of": [
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "player"
+                },
+                {
+                  "test": "is_owner",
+                  "subject": "other",
+                  "value": false
+                }
+              ]
+            },
+            "max_dist": 24,
+            "must_see": true
           }
         ]
       },
