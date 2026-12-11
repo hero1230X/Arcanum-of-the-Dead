@@ -238,8 +238,7 @@ export function awardSoulEssenceForHostileDeath(world, target) {
     return { ok: false, error: "soul_essence_claim_write_failed" };
   }
 
-  const pending = readPendingRewards(player);
-  if (!pending.ok) return pending;
+  const pending = remainingPending;
   if (!pending.rewards.includes(target.id)) {
     if (pending.rewards.length >= SOUL_ESSENCE_MAX_PENDING_REWARDS) {
       return { ok: false, error: "soul_essence_pending_capacity_reached" };
