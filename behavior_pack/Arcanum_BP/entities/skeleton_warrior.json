@@ -89,6 +89,21 @@
             }
           ]
         }
+      },
+      "arcanum:visual_rank_standard": {
+        "minecraft:variant": {
+          "value": 0
+        }
+      },
+      "arcanum:visual_rank_advanced": {
+        "minecraft:variant": {
+          "value": 1
+        }
+      },
+      "arcanum:visual_rank_elite": {
+        "minecraft:variant": {
+          "value": 2
+        }
       }
     },
     "components": {
@@ -297,7 +312,8 @@
       "minecraft:entity_spawned": {
         "add": {
           "component_groups": [
-            "arcanum:command_follow"
+            "arcanum:command_follow",
+            "arcanum:visual_rank_standard"
           ]
         }
       },
@@ -337,6 +353,45 @@
         "add": {
           "component_groups": [
             "arcanum:command_assault"
+          ]
+        }
+      },
+      "arcanum:visual_rank_standard": {
+        "remove": {
+          "component_groups": [
+            "arcanum:visual_rank_advanced",
+            "arcanum:visual_rank_elite"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "arcanum:visual_rank_standard"
+          ]
+        }
+      },
+      "arcanum:visual_rank_advanced": {
+        "remove": {
+          "component_groups": [
+            "arcanum:visual_rank_standard",
+            "arcanum:visual_rank_elite"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "arcanum:visual_rank_advanced"
+          ]
+        }
+      },
+      "arcanum:visual_rank_elite": {
+        "remove": {
+          "component_groups": [
+            "arcanum:visual_rank_standard",
+            "arcanum:visual_rank_advanced"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "arcanum:visual_rank_elite"
           ]
         }
       }

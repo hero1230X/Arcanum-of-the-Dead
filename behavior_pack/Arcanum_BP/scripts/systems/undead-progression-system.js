@@ -10,6 +10,7 @@ import {
 } from "../core/undead-battle-merit.js";
 import { ARMY_OWNER_PROPERTY } from "../core/army-ownership.js";
 import { initializeUndeadProgression } from "../core/undead-progression.js";
+import { applyUndeadVisualRank } from "../core/undead-visual-rank.js";
 
 const SKELETON_WARRIOR_ID = "arcanum:skeleton_warrior";
 const DIMENSIONS = ["overworld", "nether", "the_end"];
@@ -28,6 +29,8 @@ function deliverPendingForEntity(entity, player) {
   if (safeOwnerId(entity) !== player.id) return;
   const initialized = initializeUndeadProgression(entity, "tier_1");
   if (!initialized.ok) return;
+  const visualSync = applyUndeadVisualRank(entity, initialized.progression.rank);
+  if (!visualSync.ok) logger.warn("An undead rank visual could not be restored.", { rank: initialized.progression.rank, reason: visualSync.error });
   const loaded = getPendingRankNotifications(entity);
   if (!loaded.ok) return;
 

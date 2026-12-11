@@ -2,7 +2,7 @@
 
 **Identifier:** `arcanum:skeleton_warrior`  
 **Role:** frontline protector / first summonable undead  
-**Tier:** Initiate  
+**Base species tier:** Tier 1  
 **Visual direction:** high-fantasy rune-bound skeletal guard
 
 ## Baseline combat values
@@ -16,16 +16,32 @@
 | Melee attack cooldown | 1.2 seconds |
 | Per-player army limit | 3 |
 
-These are the authored baseline values. Final balance still requires real gameplay testing.
+These are the authored baseline values. Final balance still requires gameplay testing.
 
 ## Appearance and animation
 
 - Original humanoid skeletal model with a readable skull, rib/torso mass, arms, legs, sword, and shield.
-- Dedicated 64×64 texture atlas and Arcanum-specific geometry.
-- Weathered ivory bone, dark steel, aged bronze, teal soul-runes, and indigo cloth are the art direction.
-- Idle, walk, and melee attack animations are wired through the client animation controller.
-- The attack state is driven by the entity's attacking query; the animation swings the sword arm and moves the torso.
+- Standard model has a 64×64 texture atlas.
+- Advanced and Elite use separate high-fantasy geometry variants and 128×128 material atlases.
+- Art palette: weathered ivory bone, dark forged steel, antique bronze/gold trim, teal soul-runes, and deep burgundy cloth.
+- Idle, walk, and melee attack animations use the same named body/limb/equipment bones across Standard, Advanced, and Elite.
 - No Gravebound mesh, geometry, texture, animation, identifier, or other assets are used.
+
+## Rank-based visual models
+
+| Progression rank | Model | Visual treatment |
+|---|---|---|
+| **Standard** | Standard skeletal guard | Original baseline model with modest armor and simple sword/shield. |
+| **Advanced** | Reinforced graveguard | Layered breastplate and backplate, raised pauldrons, forearm vambraces, plated knees and greaves, a reinforced rune shield, broader soul-forged blade, and split burgundy mantle. |
+| **Elite** | Armoured skeletal knight | Full knight harness with multi-layer breastplate, heavy pauldrons, enclosed arm and leg plates, crowned open-faced helm, tower shield, broad soul-forged sword, and war mantle. The silhouette is deliberately much more armoured than the base skeleton. |
+| **Champion** | Elite visual fallback | Uses the Elite model until a bespoke Champion command silhouette is completed. |
+| **Legendary** | Elite visual fallback | Uses the Elite model until a branch-specific Legendary model is completed. |
+
+- Standard remains the original 14-cube geometry; Advanced contains 82 cubes; Elite contains 111 cubes.
+- The extra armor meshes are parented to the same animated body/limb bones. The added rear mantle follows the torso bone.
+- A server-side rank event updates `minecraft:variant`; the render controller uses that variant to select the matching geometry and texture.
+- The saved progression rank is reapplied when the owner’s roster is scanned on player join.
+- Geometry and atlas variants do not modify health, melee damage, movement speed, collision dimensions, attack timing, or AI.
 
 ## Combat and hostile-player rules
 
@@ -53,15 +69,10 @@ These are the authored baseline values. Final balance still requires real gamepl
 - Unit death removes the entity from the registry, freeing its capacity slot.
 - Invalid/corrupt registry data fails closed; summoning and commands are rejected rather than replacing the data.
 
-## Commands
-
-- Open the Grimoire's Raise and Evolve Legion section and look directly at an owned Skeleton Warrior within 10 blocks.
-- Select Follow, Guard, or Assault directly.
-- Only the verified owner can issue an order.
-- The selected mode is stored as an entity dynamic property and applied through named entity events/component groups.
-
 ## Remaining validation
 
-- Automated validation can verify JSON structure, references, filter contracts, and regression behavior.
-- Minecraft runtime validation is still required for actual target acquisition, player retaliation, guard positioning, navigation, melee timing, attack animation playback, multiplayer ownership, and performance.
-- Recall/dismiss, resurrection, evolution, equipment upgrades, formation orders, and multi-unit selection are future army features, not part of this unit's current combat baseline.
+- Automated validation checks JSON structure, model identifiers, bone names, UV bounds, render/behavior references, atlas PNG dimensions, and rank-to-visual dispatch.
+- Creator Tools validation is required for Bedrock resource/behavior-pack compatibility.
+- Minecraft runtime validation is still required for model rendering, texture appearance, attachment alignment, idle/walk/attack animation playback, multiple-unit performance, and rank changes in an actual world.
+- Champion's command look and both Legendary branches still need new model design, geometry, textures, and animation refinement.
+- Recall/dismiss, resurrection, evolution, equipment upgrades, formation orders, and multi-unit selection remain future army features.

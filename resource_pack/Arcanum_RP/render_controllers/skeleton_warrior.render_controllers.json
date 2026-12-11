@@ -2,14 +2,30 @@
   "format_version": "1.8.0",
   "render_controllers": {
     "controller.render.hero1230x_arcanum_of_the_dead.skeleton_warrior": {
-      "geometry": "Geometry.default",
+      "arrays": {
+        "geometries": {
+          "Array.geometries": [
+            "Geometry.default",
+            "Geometry.advanced",
+            "Geometry.elite"
+          ]
+        },
+        "textures": {
+          "Array.textures": [
+            "Texture.default",
+            "Texture.advanced",
+            "Texture.elite"
+          ]
+        }
+      },
+      "geometry": "Array.geometries[math.clamp(query.variant, 0, 2)]",
       "materials": [
         {
           "*": "Material.default"
         }
       ],
       "textures": [
-        "Texture.default"
+        "Array.textures[math.clamp(query.variant, 0, 2)]"
       ]
     }
   }

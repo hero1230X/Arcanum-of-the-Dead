@@ -7,10 +7,14 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/hero1230x/arcanum_of_the_dead/entities/skeleton_warrior"
+        "default": "textures/hero1230x/arcanum_of_the_dead/entities/skeleton_warrior",
+        "advanced": "textures/hero1230x/arcanum_of_the_dead/entities/skeleton_warrior_advanced",
+        "elite": "textures/hero1230x/arcanum_of_the_dead/entities/skeleton_warrior_elite"
       },
       "geometry": {
-        "default": "geometry.hero1230x_arcanum_of_the_dead.skeleton_warrior"
+        "default": "geometry.hero1230x_arcanum_of_the_dead.skeleton_warrior",
+        "advanced": "geometry.hero1230x_arcanum_of_the_dead.skeleton_warrior_advanced",
+        "elite": "geometry.hero1230x_arcanum_of_the_dead.skeleton_warrior_elite"
       },
       "animations": {
         "idle": "animation.hero1230x_arcanum_of_the_dead.skeleton_warrior.idle",

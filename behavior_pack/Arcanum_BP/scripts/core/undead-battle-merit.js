@@ -5,6 +5,7 @@ import {
 } from "./undead-progression.js";
 import { ARMY_OWNER_PROPERTY } from "./army-ownership.js";
 import { isRegisteredArmyUnit } from "./army-registry.js";
+import { applyUndeadVisualRank } from "./undead-visual-rank.js";
 
 export const DAMAGE_MERIT_PER_POINTS = 3;
 export const MAX_DAMAGE_MERIT_PER_TARGET = 6;
@@ -106,13 +107,10 @@ export function awardUndeadBattleMerit(entity, amount) {
   };
   const saved = writeUndeadProgression(entity, updated);
   if (!saved.ok) return saved;
+  const visualSync = nextRank !== previous.rank ? applyUndeadVisualRank(entity, nextRank) : { ok: true, changed: false };
   return {
-    ok: true,
-    awarded: nextMerit - previous.battleMerit,
-    progression: updated,
-    advanced: newIndex > oldIndex,
-    previousRank: previous.rank,
-    newRank: nextRank,
+    ok: true, awarded: nextMerit - previous.battleMerit, progression: updated,
+    advanced: newIndex > oldIndex, previousRank: previous.rank, newRank: nextRank, visualSync,
   };
 }
 
