@@ -76,7 +76,8 @@ test("resource credits and spends commit valid balances", () => {
 });
 
 test("insufficient funds and invalid operations do not mutate saved state", () => {
-  const player = new FakePlayer();
+  const emptyProfile = { ...createDefaultProfile(), necroticEnergy: 0 };
+  const player = new FakePlayer(JSON.stringify(emptyProfile));
   const before = readProfile(player).profile;
   assert.equal(adjustResource(player, "necrotic_energy", 1, "spend").error, "insufficient_resource");
   assert.equal(adjustResource(player, "necrotic_energy", 1, "grant").error, "operation_invalid");
