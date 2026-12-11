@@ -191,7 +191,7 @@ test("command transitions are authorized by both tame ownership and registry", (
   ]);
 });
 
-test("Bone Sigil summons a persistent owned unit and registers it", () => {
+test("Grimoire Raise Dead summons a persistent owned unit and registers it", () => {
   const world = new FakeWorld();
   const player = new FakePlayer("summoner-1");
   const result = summonSkeletonWarrior(world, player);
@@ -221,15 +221,15 @@ test("failed world registry write removes the newly spawned unregistered unit", 
   assert.equal(player.spawned.length, 1);
 });
 
-test("Command Seal cycles only the nearest visible registered unit owned by the player", () => {
+test("Grimoire orders only the nearest visible registered unit owned by the player", () => {
   const world = new FakeWorld();
   const owner = new FakePlayer("owner-3");
   const unit = new FakeUnit("guard-3");
   assert.equal(bindUndeadOwner(unit, owner).ok, true);
   assert.equal(registerArmyUnit(world, unit.id, owner.id).ok, true);
   owner.hits = [{ entity: unit, distance: 4 }];
-  assert.equal(commandNearestSkeletonWarrior(world, owner).command, "guard");
-  assert.equal(commandNearestSkeletonWarrior(world, owner).command, "assault");
+  assert.equal(commandNearestSkeletonWarrior(world, owner, "guard").command, "guard");
+  assert.equal(commandNearestSkeletonWarrior(world, owner, "assault").command, "assault");
 });
 
 test("entity death unregisters the unit so its capacity slot is freed", () => {
