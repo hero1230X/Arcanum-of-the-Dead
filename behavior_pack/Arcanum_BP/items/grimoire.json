@@ -2,15 +2,15 @@
   "format_version": "1.26.70",
   "minecraft:item": {
     "description": {
-      "identifier": "arcanum:grimoire",
+      "identifier": "hero1230x_arcanum_of_the_dead:grimoire",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "arcanum_grimoire",
+      "minecraft:icon": "hero1230x_arcanum_of_the_dead_grimoire",
       "minecraft:display_name": {
-        "value": "item.arcanum:grimoire.name"
+        "value": "item.hero1230x_arcanum_of_the_dead:grimoire.name"
       },
       "minecraft:max_stack_size": 1,
       "minecraft:hand_equipped": false,
@@ -20,11 +20,11 @@
         "movement_modifier": 1.0
       },
       "minecraft:cooldown": {
-        "category": "arcanum:grimoire",
+        "category": "hero1230x_arcanum_of_the_dead:grimoire",
         "duration": 0.5,
         "type": "use"
       },
-      "arcanum:grimoire_use": {}
+      "hero1230x_arcanum_of_the_dead:grimoire_use": {}
     }
   }
 }
