@@ -1,5 +1,7 @@
 import { adjustResource, getPlayerProgress } from "../core/economy.js";
 import { recordPlayerEvent } from "../core/player-chronicle.js";
+import { recordSchoolMastery } from "../core/school-mastery.js";
+import { isEligibleHostileMonster } from "./hostile-target.js";
 
 export const SOUL_DRAIN_CONFIG = Object.freeze({
   resource: "necrotic_energy",
@@ -76,6 +78,7 @@ export function createSoulDrainService(config = SOUL_DRAIN_CONFIG) {
       const selection = findTarget(player, config.range);
       if (!selection.ok) return selection;
 
+      const grantsMastery = isEligibleHostileMonster(selection.target);
       const payment = adjustResource(player, config.resource, config.cost, "spend");
       if (!payment.ok) return payment;
 
@@ -112,6 +115,9 @@ export function createSoulDrainService(config = SOUL_DRAIN_CONFIG) {
 
       lastCastByPlayer.set(player.id, currentTick);
       const chronicle = recordPlayerEvent(player, "soul_drain_cast");
+      const mastery = grantsMastery
+        ? recordSchoolMastery(player, "death_magic")
+        : { ok: false, error: "mastery_target_ineligible" };
       return {
         ok: true,
         damage: config.damage,
@@ -119,6 +125,8 @@ export function createSoulDrainService(config = SOUL_DRAIN_CONFIG) {
         targetId: selection.target.id,
         chronicleRecorded: chronicle.ok,
         unlockedAchievements: chronicle.ok ? chronicle.unlockedAchievements : [],
+        schoolMasteryRecorded: mastery.ok,
+        schoolMasteryPoints: mastery.ok ? mastery.points : undefined,
       };
     },
   });
