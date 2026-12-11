@@ -40,7 +40,7 @@ These values are first-pass balancing values; they are not final.
 
 ## Summoning and ownership
 
-- A crafted, reusable Bone Sigil summons one Skeleton Warrior at a safe point in front of the user.
+- The Grimoire's Raise Dead rite summons one unlocked Skeleton Warrior at a safe point in front of the user. No separate summoning item or crafting recipe is used.
 - The unit is tamed to the summoning player through the stable `EntityTameableComponent.tame(player)` API.
 - Ownership is checked using both the engine's tame-owner ID and the unit's own dynamic owner property.
 - A bounded world-level roster records entity IDs and owner IDs. The roster is capped at 128 units globally and 3 per player.
@@ -49,13 +49,13 @@ These values are first-pass balancing values; they are not final.
 
 ## Commands
 
-- Hold a Command Seal and use it while looking at a Skeleton Warrior within 10 blocks.
-- Each valid use cycles: Follow → Guard → Assault → Follow.
+- Open the Grimoire's Raise and Evolve Legion section and look at an owned Skeleton Warrior within 10 blocks.
+- Select Follow, Guard, or Assault directly; orders are explicit rather than cycling through an item use.
 - Only the verified owner can issue an order.
 - The selected mode is stored as an entity dynamic property and applied through the entity's named event/component groups.
 
 ## Prototype limitations
 
-- Summoning currently has no Soul Essence cost because the project does not yet have a Soul Essence earning loop. The per-player limit prevents unlimited summons while that source is being designed.
+- The introductory Grimoire rite currently has no Soul Essence cost because the project does not yet have a Soul Essence earning loop. The per-player limit prevents unlimited summons while that source is being designed.
 - No recall/despawn command, evolution, equipment upgrades, resurrection, formation orders, or multi-unit target selection yet.
 - A final in-game test is still required for component-group transitions, AI targeting, pathing, owner persistence, and animation playback.
