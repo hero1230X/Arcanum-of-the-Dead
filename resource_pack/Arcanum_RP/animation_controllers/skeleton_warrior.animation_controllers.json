@@ -1,44 +1,49 @@
 {
-  "initial_state": "idle",
-  "states": {
-    "idle": {
-      "animations": [
-        "idle"
-      ],
-      "transitions": [
-        {
-          "attack": "query.is_delayed_attacking"
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.hero1230x_arcanum_of_the_dead.skeleton_warrior": {
+      "initial_state": "idle",
+      "states": {
+        "idle": {
+          "animations": [
+            "idle"
+          ],
+          "transitions": [
+            {
+              "attack": "query.is_delayed_attacking"
+            },
+            {
+              "walk": "query.modified_move_speed > 0.01"
+            }
+          ]
         },
-        {
-          "walk": "query.modified_move_speed > 0.01"
-        }
-      ]
-    },
-    "walk": {
-      "animations": [
-        "walk"
-      ],
-      "transitions": [
-        {
-          "attack": "query.is_delayed_attacking"
+        "walk": {
+          "animations": [
+            "walk"
+          ],
+          "transitions": [
+            {
+              "attack": "query.is_delayed_attacking"
+            },
+            {
+              "idle": "query.modified_move_speed <= 0.01"
+            }
+          ]
         },
-        {
-          "idle": "query.modified_move_speed <= 0.01"
+        "attack": {
+          "animations": [
+            "attack"
+          ],
+          "transitions": [
+            {
+              "walk": "query.all_animations_finished && !query.is_delayed_attacking && query.modified_move_speed > 0.01"
+            },
+            {
+              "idle": "query.all_animations_finished && !query.is_delayed_attacking && query.modified_move_speed <= 0.01"
+            }
+          ]
         }
-      ]
-    },
-    "attack": {
-      "animations": [
-        "attack"
-      ],
-      "transitions": [
-        {
-          "walk": "query.all_animations_finished && !query.is_delayed_attacking && query.modified_move_speed > 0.01"
-        },
-        {
-          "idle": "query.all_animations_finished && !query.is_delayed_attacking && query.modified_move_speed <= 0.01"
-        }
-      ]
+      }
     }
   }
 }
