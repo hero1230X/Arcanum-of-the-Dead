@@ -4,6 +4,7 @@ import { getPlayerProgress } from "../core/economy.js";
 import { getSchoolMasteries } from "../core/school-mastery.js";
 import { getPlayerRankProgress, promotePlayerByMerit } from "../core/player-rank.js";
 import { EQUIPPABLE_SPELLS, readSpellLoadout, setSpellLoadoutSlot } from "../core/spell-loadout.js";
+import { getActivePlayerTitle, getPlayerTitles, setActivePlayerTitle } from "../core/player-titles.js";
 import { getPlayerChronicle, recordPlayerEvent } from "../core/player-chronicle.js";
 import { commandAllOwnedSkeletonWarriors, commandNearestSkeletonWarrior, dismissOwnedSkeletonWarrior, listOwnedArmyMemorial, recallOwnedSkeletonWarriors, resurrectSkeletonWarrior, SKELETON_WARRIOR_RESURRECTION_COST, summonSkeletonWarrior } from "../core/army-service.js";
 import { isUndeadOwnedBy } from "../core/army-ownership.js";
@@ -103,6 +104,11 @@ async function showDossier(player, world) {
     return;
   }
   const stats = chronicle.summary.stats;
+  const activeTitle = getActivePlayerTitle(player);
+  if (!activeTitle.ok) {
+    notify(player, "§cYour active title could not be read. Its saved value was not changed.");
+    return;
+  }
   const army = countOwnedUndead(world, player.id);
   const armyText = army.ok ? army.count + "/3 registered units" : "Unavailable — the army registry could not be read";
   const rank = getPlayerRankProgress(player);
@@ -116,7 +122,7 @@ async function showDossier(player, world) {
       ? "Next rank available: " + rank.nextRankName + ". Open Rank & Ascension to review and claim it."
       : rank.nextRankName + " — " + rank.missing.length + " requirement(s) remain.";
   const body =
-    "NECROMANCER RANK\n" + displayPlayerRank(progress.rank) + "\n" + rankText +
+    "ACTIVE TITLE\n" + activeTitle.title.name + "\n\nNECROMANCER RANK\n" + displayPlayerRank(progress.rank) + "\n" + rankText +
     "\n\nSOUL ESSENCE\n" + progress.soulEssence +
     "\n\nNECROTIC ENERGY\n" + progress.necroticEnergy + "/100" +
     "\nRegeneration: 2 every 2 seconds while online. No offline regeneration." +
@@ -132,17 +138,64 @@ async function showDossier(player, world) {
     .body(body)
     .button("Rank & Ascension")
     .button("Achievements & Chronicle")
+    .button("Titles & Legacy")
     .button("Back to Grimoire");
   try {
     const response = await form.show(player);
     if (response.canceled || response.selection === undefined) return;
     if (response.selection === 0) await showRankProgress(player, world);
     else if (response.selection === 1) await showPlayerChronicle(player, world);
+    else if (response.selection === 2) await showTitles(player, world);
     else showMain(player, world);
   } catch {
     notify(player, "§7The Dossier could not be opened. Try again when other screens are closed.");
   }
 }
+
+async function showTitles(player, world) {
+  if (!isUsablePlayer(player)) return;
+  const result = getPlayerTitles(player);
+  const active = getActivePlayerTitle(player);
+  if (!result.ok || !active.ok) {
+    notify(player, "§cTitles & Legacy could not be loaded. Your saved data was not changed.");
+    return;
+  }
+  const unlocked = result.titles.filter((title) => title.unlocked);
+  const locked = result.titles.filter((title) => !title.unlocked);
+  const body = "ACTIVE TITLE\n" + active.title.name + "\n" + active.title.description +
+    "\n\nUNLOCKED TITLES\n" +
+    unlocked.map((title) => (title.id === active.activeId ? "§a[ACTIVE] " : "§f[AVAILABLE] ") +
+      title.name + "\n§7" + title.description).join("\n\n") +
+    "\n\nLOCKED TITLES\n" +
+    locked.map((title) => "§8[LOCKED] " + title.name + "\n§7" + title.unlock).join("\n\n");
+  const form = new ActionFormData()
+    .title("Titles & Legacy")
+    .body(body);
+  for (const title of unlocked) {
+    form.button((title.id === active.activeId ? "§a" : "") + title.name);
+  }
+  form.button("Back to Dossier");
+  try {
+    const response = await form.show(player);
+    if (response.canceled || response.selection === undefined) return;
+    if (response.selection === unlocked.length) {
+      await showDossier(player, world);
+      return;
+    }
+    const selected = unlocked[response.selection];
+    if (!selected) return;
+    const changed = setActivePlayerTitle(player, selected.id);
+    if (!changed.ok) {
+      notify(player, "§cTitle selection failed safely (" + String(changed.error) + ").");
+    } else {
+      notify(player, "§5Your title is now §d" + changed.title.name + "§5.");
+    }
+    await showTitles(player, world);
+  } catch {
+    notify(player, "§7Titles & Legacy could not be opened. Try again.");
+  }
+}
+
 
 async function showRankProgress(player, world) {
   if (!isUsablePlayer(player)) return;
