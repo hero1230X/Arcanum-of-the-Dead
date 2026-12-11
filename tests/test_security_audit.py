@@ -1,4 +1,7 @@
+import json
+import shutil
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -7,6 +10,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 from security_audit import (  # noqa: E402
     DuplicateKeyError,
+    audit,
     is_action_sha,
     parse_json_strict,
     scan_javascript,
@@ -43,6 +47,29 @@ class SecurityAuditTests(unittest.TestCase):
 
     def test_known_secret_shapes_are_detected(self):
         self.assertTrue(secret_findings("test ghp_ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890"))
+
+    def test_full_audit_catches_dangerous_script_in_project_copy(self):
+        with tempfile.TemporaryDirectory() as temp:
+            copied = Path(temp) / "project"
+            shutil.copytree(ROOT, copied, ignore=shutil.ignore_patterns(".git", "__pycache__"))
+            target = copied / "behavior_pack/Arcanum_BP/scripts/main.js"
+            target.write_text(target.read_text(encoding="utf-8") + '\neval("unsafe");\n', encoding="utf-8")
+            findings = audit(copied)
+            self.assertIn("SEC-JS-001", {item.code for item in findings})
+
+    def test_full_audit_catches_mismatched_pack_dependency(self):
+        with tempfile.TemporaryDirectory() as temp:
+            copied = Path(temp) / "project"
+            shutil.copytree(ROOT, copied, ignore=shutil.ignore_patterns(".git", "__pycache__"))
+            manifest_path = copied / "behavior_pack/Arcanum_BP/manifest.json"
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            for dependency in manifest["dependencies"]:
+                if "uuid" in dependency:
+                    dependency["uuid"] = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+                    break
+            manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+            findings = audit(copied)
+            self.assertIn("MAN-011", {item.code for item in findings})
 
     def test_clean_pack_script_has_no_forbidden_pattern(self):
         source = 'import { system } from "@minecraft/server";\\nsystem.run(() => {});'
