@@ -2,6 +2,7 @@ import { MAX_ARMY_ENTRIES, registerArmyUnit, readArmyRegistry, countOwnedUndead,
 import { bindUndeadOwner, isUndeadOwnedBy } from "./army-ownership.js";
 import { setArmyCommand } from "./army-commands.js";
 import { initializeUndeadProgression } from "./undead-progression.js";
+import { recordPlayerEvent } from "./player-chronicle.js";
 
 export const SKELETON_WARRIOR_ID = "arcanum:skeleton_warrior";
 export const COMMAND_TARGET_RANGE = 10;
@@ -106,10 +107,13 @@ export function summonSkeletonWarrior(world, player) {
   } catch {
     // Name presentation is optional; ownership and registry are already committed.
   }
+  const chronicle = recordPlayerEvent(player, "skeleton_warrior_raised");
   return {
     ok: true,
     entityId: unit.id,
     ownedCount: registration.count,
+    chronicleRecorded: chronicle.ok,
+    unlockedAchievements: chronicle.ok ? chronicle.unlockedAchievements : [],
   };
 }
 
