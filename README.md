@@ -11,7 +11,7 @@ A high-fantasy Minecraft Bedrock necromancy add-on built around a hybrid Necroma
 - **Combat identity:** hybrid Necromancer (personal magic and undead command).
 - **Visual identity:** high fantasy, with clear visual hierarchy between common, elite, and legendary undead.
 - **Target baseline:** Minecraft Bedrock 26.70.
-- **Script API:** stable `@minecraft/server` 2.12.0; no preview/beta dependency is used by the foundation.
+- **Script APIs:** stable `@minecraft/server` 2.12.0 and `@minecraft/server-ui` 2.4.0; no preview/beta dependency is used by the foundation.
 
 ## Current playable prototype
 
