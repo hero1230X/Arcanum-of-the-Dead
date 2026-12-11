@@ -64,6 +64,9 @@ def validate() -> list[str]:
     server_dependencies = [dep for dep in bp_dependencies if dep.get("module_name") == "@minecraft/server"]
     if len(server_dependencies) != 1 or server_dependencies[0].get("version") != "2.12.0":
         raise ValueError("Behavior Pack must pin exactly one stable @minecraft/server 2.12.0 dependency")
+    ui_dependencies = [dep for dep in bp_dependencies if dep.get("module_name") == "@minecraft/server-ui"]
+    if len(ui_dependencies) != 1 or ui_dependencies[0].get("version") != "2.3.0":
+        raise ValueError("Behavior Pack must pin exactly one stable @minecraft/server-ui 2.3.0 dependency")
     if any("beta" in str(dep.get("version", "")).lower() or "preview" in str(dep.get("version", "")).lower() for dep in bp_dependencies):
         raise ValueError("Preview/beta dependencies are not allowed in the foundation")
 
@@ -92,7 +95,7 @@ def validate() -> list[str]:
     messages.append(f"Parsed {len(json_files)} JSON files")
     messages.append(f"Validated {len(all_uuids)} unique pack header/module UUIDs")
     messages.append("Verified reciprocal BP/RP dependency UUIDs and versions")
-    messages.append("Verified stable @minecraft/server 2.12.0 and script entry path")
+    messages.append("Verified stable @minecraft/server 2.12.0, @minecraft/server-ui 2.3.0, and script entry path")
     messages.append("Verified target baseline 1.26.70 and project configuration")
     return messages
 
