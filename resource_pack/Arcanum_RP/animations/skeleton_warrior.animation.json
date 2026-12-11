@@ -48,7 +48,7 @@
         },
         "right_arm": {
           "rotation": [
-            "math.cos(query.anim_time * 10) * 18,
+            "math.cos(query.anim_time * 10) * 18",
             0,
             0
           ]
