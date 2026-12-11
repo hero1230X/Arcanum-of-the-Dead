@@ -1,6 +1,6 @@
 # Arcanum of the Dead — implementation status and next sequence
 
-**Baseline:** 0.1.6 merged at `5dcb5fbf2847b1ff157c32e501da602d429854ce`; this branch prepares the 0.1.7 Soul Essence recovery release.  
+**Baseline:** 0.1.7 merged at `68410bb2d92849a3d908bdb62865cd356f167fc2`; this branch prepares the 0.1.8 Legion Memorial and resurrection release.  
 **Target:** Minecraft Bedrock 1.26.70; stable Script API dependencies only.  
 **Purpose:** prevent design proposals, merged code, and live-game acceptance from being confused.
 
@@ -29,7 +29,7 @@ A status of **implemented** means the feature exists in the repository and is co
 | Soulrender cleave | Implemented prototype | Bounded secondary-target sweep; excludes players and Arcanum undead; recursion guard and cooldown. |
 | Additional undead recruits | Not implemented | No ranged, caster, or defensive recruit beyond Skeleton Warrior. Do not revive or import the previous addon's roster. |
 | Recall, group orders, individual dismissal | Implemented prototype | Recall All is a server-validated Follow order; group commands affect only loaded registered same-owner Skeleton Warriors; individual dismissal confirms permanent loss and rolls back registry removal when entity removal fails. |
-| Resurrection and equipment upgrades | Not implemented | Future army-management systems; not yet represented as working UI options. |
+| Legion Memorial and resurrection | Implemented prototype | Up to 64 persistent owner-scoped death records; Grimoire restoration preserves the unit's progression and branch, costs 25 Necrotic Energy, and uses a recoverable memorial-to-registry commit. Live runtime testing remains outstanding. |\n| Equipment upgrades and formations | Not implemented | Future army-management systems; not yet represented as working UI options. |
 | Player HUD, Dossier, status/progression UI | Partial | The Grimoire displays rank, resources, army count, lifetime activity counters, eight achievements, and the latest 12 Chronicle events. No HUD or rank progress/requirements are active. |
 | Ritual tiers and ritual framework | Not implemented | Spell foci are direct cast items; the Grimoire exposes the spellbook. Transactional ritual stages/catalysts are not implemented. |
 | Workstations and expanded crafting | Not implemented | No dedicated forge/altar/crucible/spire station ecosystem. Soul Focus has one crafting recipe. |
@@ -63,7 +63,7 @@ See `ARMY_SYSTEM_SPEC.md`, `UNDEAD_BATTLE_MERIT.md`, `UNDEAD_LEGION_BONUSES.md`,
 
 ### Step 1 — player-facing information and Grimoire integration
 
-Completed in 0.1.4: v2 profile migration, successful-action statistics, eight achievements, a 32-event Chronicle, and Dossier/Chronicle navigation. 0.1.5 adds v3 mastery migration, six school tracks, a five-tier mastery ladder, four additional craftable spell foci, and spellbook/mastery navigation. 0.1.6 adds multi-unit commands, Recall All (Follow), and confirmed individual dismissal. 0.1.7 upgrades profiles to v4 and adds recoverable, idempotent Soul Essence credits. The journal grants no player-rank XP and introduces no costs.
+Completed in 0.1.4: v2 profile migration, successful-action statistics, eight achievements, a 32-event Chronicle, and Dossier/Chronicle navigation. 0.1.5 adds v3 mastery migration, six school tracks, a five-tier mastery ladder, four additional craftable spell foci, and spellbook/mastery navigation. 0.1.6 adds multi-unit commands, Recall All (Follow), and confirmed individual dismissal. 0.1.7 upgrades profiles to v4 and adds recoverable, idempotent Soul Essence credits. 0.1.8 adds the persistent Legion Memorial and progression-preserving resurrection. The journal grants no player-rank XP and introduces no costs.
 
 The Dossier now exposes rank, Soul Essence, Necrotic Energy, registered army count, four lifetime counters, eight achievements, and the latest 12 events. Rank progress remains unavailable until its requirements and sources are balanced. Extend Grimoire navigation incrementally; preserve the working Legion flow and keep unavailable sections informational until functional.
 
