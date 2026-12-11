@@ -2,7 +2,7 @@
 
 ## Current implementation boundary
 
-The Grimoire-led army service currently supports one recruit: Arcanum's original Tier 1 Skeleton Warrior (`arcanum:skeleton_warrior`). Individual Battle Merit, Champion branch selection, Legendary forms, rank notifications, passive recovery, and evolution abilities are implemented for this unit.
+The Grimoire-led army service currently supports one recruit: Arcanum's original Tier 1 Skeleton Warrior (`arcanum:skeleton_warrior`). Individual Battle Merit, Champion branch selection, Legendary forms, rank notifications, passive recovery, evolution abilities, group orders, recall-by-Follow, and confirmed dismissal are implemented for this unit.
 
 Do not treat these Skeleton Warrior-specific mechanics as a completed universal undead framework. New units must be integrated through the shared ownership, registry, progression, and command services and require their own reviewed behavior and assets.
 
@@ -10,7 +10,7 @@ Do not treat these Skeleton Warrior-specific mechanics as a completed universal 
 
 - The player receives one non-craftable `hero1230x_arcanum_of_the_dead:grimoire` starter artifact when inventory space is available.
 - The Grimoire opens **Raise and Evolve Legion** and **Rituals, Schools & Spells**.
-- The Legion section supports Raise Dead, inspection/evolution of loaded owned Skeleton Warriors, and explicit Follow, Guard, and Assault orders.
+- The Legion section supports Raise Dead, inspection/evolution, individual dismissal with irreversible-loss confirmation, targeted Follow/Guard/Assault orders, group Guard/Assault orders, and Recall All (sets every loaded registered owned unit to Follow).
 - Orders require the player to look at an owned Skeleton Warrior within 10 blocks.
 - The second section is currently an informational index: it lists Soul Drain and the six planned disciplines. It is not yet a functional school-mastery, spell-loadout, or ritual-crafting interface.
 - No per-undead crafting tokens or separate command items are used. Soul Focus remains the separate Soul Drain casting item.
@@ -139,11 +139,14 @@ There is no generic Champion model. After reaching Champion but before choosing 
 - Owner engine association, custom owner property, and registry membership are checked together.
 - Progression records are versioned and validated; malformed data is not reset.
 - A failed command transition does not silently change the stored command. If persistence fails, the previous event is restored where possible.
+- Group orders scan all three dimensions but only command loaded, registered Skeleton Warriors with verified same-owner binding. Unloaded units are not modified; partial failures are counted and reported.
+- Recall All is a group Follow order. It does not forcibly teleport units between dimensions.
+- Individual dismissal requires owner and registry verification plus an explicit irreversible confirmation. The registry slot is removed first; if entity removal fails, registration is restored where possible. Dismissal permanently deletes the unit's Merit, evolution path, and equipment state (if any).
 - If the registry is unavailable, summon and command actions are rejected rather than bypassing capacity.
 
 ## Not implemented / not yet runtime accepted
 
-- No recall/despawn, resurrection, equipment upgrade, multi-unit orders, or additional unlocked recruits.
+- No resurrection, equipment upgrade, formations, or additional unlocked recruits.
 - No Soul Essence summon cost. The first bounded natural-hostile-kill earning source is implemented; its live acquisition rate is not yet balanced.
 - Offline owner cleanup beyond unit death is not implemented.
 - AI pathing, Guard home behavior, animation playback, visual fidelity, combat balance, aura effects, and live Bedrock event ordering still require in-game testing on the target retail version. Automated checks and Creator Tools validation do not replace that acceptance test.
