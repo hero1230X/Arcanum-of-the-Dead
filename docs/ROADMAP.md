@@ -24,12 +24,12 @@ This roadmap distinguishes implemented code from design-only features and live-g
 - [x] Implement versioned player profile persistence through schema v4 with explicit v1/v2/v3 migrations.
 - [x] Implement centralized Soul Essence and Necrotic Energy ledger operations.
 - [x] Add idempotent Soul Essence reward receipts, bounded pending-credit recovery, and login recovery after failed profile writes.
-- [x] Implement guarded one-rank player-rank transitions (the progression criteria and player-facing promotion flow remain open).
+- [x] Implement guarded one-rank player-rank transitions with explicit eligibility checks and a confirmed Grimoire promotion flow.
 - [x] Implement passive Necrotic Energy regeneration and the first castable spell loop (Soul Focus → Soul Drain).
 - [x] Add the initial read-only Grimoire Dossier backed by the shared player profile and army registry.
 - [x] Extend the Dossier with lifetime statistics, eight persistent achievements, a bounded Chronicle, and Grimoire navigation.
-- [ ] Add player-rank progress only after rank requirements and sources are balanced.
-- [ ] Design and implement player-rank experience, unlock requirements, promotion feedback, and recovery rules.
+- [x] Add provisional rank requirements, Dossier progress display, missing-milestone feedback, and explicit promotion confirmation.
+- [ ] Balance rank thresholds and design future rank rewards/costs after retail playtesting.
 
 ## Stage 4 — first undead and shared army services
 
@@ -79,7 +79,7 @@ This roadmap distinguishes implemented code from design-only features and live-g
 The next work must first reconcile documentation and close the design gaps. Then proceed in this order:
 
 1. Extend the read-only Dossier with accurate milestone/rank information as its underlying systems are implemented, and continue Grimoire integration without charging new resources.
-2. Playtest the bounded Soul Essence combat source, then design player-rank requirements and progression sinks; only then add costs.
+2. Playtest the provisional rank ladder and bounded Soul Essence source; only then design any resource sinks.
 3. Expand and balance the six-school spell roster and mastery rewards using the existing server-authoritative ledger.
 4. Ritual and workstation specifications, then one transactional station at a time.
 5. One structure family at a time, with bounded generation and discovery tracking.
