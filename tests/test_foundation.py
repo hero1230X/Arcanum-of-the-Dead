@@ -23,6 +23,20 @@ class FoundationTests(unittest.TestCase):
         self.assertEqual(len(scripts), 1)
         self.assertTrue((ROOT / "behavior_pack/Arcanum_BP" / scripts[0]["entry"]).is_file())
 
+
+    def test_grimoire_dossier_reads_shared_profile_and_army_registry(self):
+        source = (ROOT / "behavior_pack/Arcanum_BP/scripts/systems/grimoire-system.js").read_text(encoding="utf-8")
+        self.assertIn('import { getPlayerProgress } from "../core/economy.js";', source)
+        self.assertIn('.button("Necromancer Dossier")', source)
+        self.assertIn("async function showDossier(player, world)", source)
+        self.assertIn("getPlayerProgress(player)", source)
+        self.assertIn("countOwnedUndead(world, player.id)", source)
+        self.assertIn("progress.soulEssence", source)
+        self.assertIn("progress.necroticEnergy", source)
+        self.assertIn('.title("Necromancer Dossier")', source)
+        self.assertIn('.button("Back to Grimoire")', source)
+        self.assertIn("no costs or rank changes are applied by this page", source)
+
     def test_resource_pack_localization_is_declared(self):
         base = ROOT / "resource_pack/Arcanum_RP/texts"
         languages = json.loads((base / "languages.json").read_text(encoding="utf-8"))
