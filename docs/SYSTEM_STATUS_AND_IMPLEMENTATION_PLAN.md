@@ -36,7 +36,7 @@ A status of **implemented** means the feature exists in the repository and is co
 | Workstations and expanded crafting | Not implemented | No dedicated forge/altar/crucible/spire station ecosystem. Soul Focus has one crafting recipe. |
 | Structures and world generation | Not implemented | Ancient Crypts, Ritual Chambers, Necromancer Fortresses, and Haunted Graveyards are planned only. |
 | Exploration records and rewards | Not implemented | No discovery/completion ledger or structure reward loop. |
-| Achievements and Chronicle | Implemented foundation | Eight persistent achievements, four successful-action event types, lifetime counters, and a bounded 32-entry event history. Broader relic/title/collection systems remain unimplemented. |
+| Achievements, Chronicle, and titles | Implemented foundation | Eight persistent achievements, four successful-action event types, a bounded 32-entry event history, and eight rank/achievement-earned titles with persistent active-title selection. Relics and broader collection remain unimplemented. |
 | Android/Minecraft runtime acceptance of current build | Not yet verified | Automated checks and Creator Tools validation are not a substitute for importing and testing the exact current artifact in retail Bedrock. |
 
 ## 2. Canonical mechanics that must not be regressed
@@ -64,9 +64,9 @@ See `ARMY_SYSTEM_SPEC.md`, `UNDEAD_BATTLE_MERIT.md`, `UNDEAD_LEGION_BONUSES.md`,
 
 ### Step 1 — player-facing information and Grimoire integration
 
-Completed in 0.1.4: v2 profile migration, successful-action statistics, eight achievements, a 32-event Chronicle, and Dossier/Chronicle navigation. 0.1.5 adds v3 mastery migration, six school tracks, a five-tier mastery ladder, four additional craftable spell foci, and spellbook/mastery navigation. 0.1.6 adds multi-unit commands, Recall All (Follow), and confirmed individual dismissal. 0.1.7 upgrades profiles to v4 and adds recoverable, idempotent Soul Essence credits. 0.1.8 adds the persistent Legion Memorial and progression-preserving resurrection. 0.1.9 adds free, milestone-gated player-rank promotions. 0.1.10 adds persistent three-slot spell loadouts and cast-time enforcement. The Chronicle grants no player-rank XP and introduces no costs. Player-rank promotions use separate explicit milestone checks.
+Completed in 0.1.4: v2 profile migration, successful-action statistics, eight achievements, a 32-event Chronicle, and Dossier/Chronicle navigation. 0.1.5 adds v3 mastery migration, six school tracks, a five-tier mastery ladder, four additional craftable spell foci, and spellbook/mastery navigation. 0.1.6 adds multi-unit commands, Recall All (Follow), and confirmed individual dismissal. 0.1.7 upgrades profiles to v4 and adds recoverable, idempotent Soul Essence credits. 0.1.8 adds the persistent Legion Memorial and progression-preserving resurrection. 0.1.9 adds free, milestone-gated player-rank promotions. 0.1.10 adds persistent three-slot spell loadouts and cast-time enforcement. 0.1.11 adds eight achievement/rank-earned player titles and persistent active-title selection. The Chronicle grants no player-rank XP and introduces no costs. Player-rank promotions use separate explicit milestone checks.
 
-The Dossier now exposes rank, Soul Essence, Necrotic Energy, registered army count, four lifetime counters, eight achievements, and the latest 12 events. Rank progress remains unavailable until its requirements and sources are balanced. Extend Grimoire navigation incrementally; preserve the working Legion flow and keep unavailable sections informational until functional.
+The Dossier now exposes active title, rank requirements, Soul Essence, Necrotic Energy, registered army count, four lifetime counters, eight achievements, and the latest 12 events. Rank thresholds remain provisional pending retail balance testing. Preserve the working Legion and spellbook flows while expanding Grimoire navigation.
 
 Acceptance conditions:
 - No new resource costs.
