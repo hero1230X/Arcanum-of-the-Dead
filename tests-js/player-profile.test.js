@@ -27,7 +27,7 @@ class FakePlayer {
   }
 }
 
-test("new player receives a versioned zero-balance profile", () => {
+test("new player receives a versioned profile with the initial magic reserve", () => {
   const player = new FakePlayer();
   const result = readProfile(player);
   assert.equal(result.ok, true);
@@ -76,7 +76,8 @@ test("resource credits and spends commit valid balances", () => {
 });
 
 test("insufficient funds and invalid operations do not mutate saved state", () => {
-  const player = new FakePlayer();
+  const emptyProfile = { ...createDefaultProfile(), necroticEnergy: 0 };
+  const player = new FakePlayer(JSON.stringify(emptyProfile));
   const before = readProfile(player).profile;
   assert.equal(adjustResource(player, "necrotic_energy", 1, "spend").error, "insufficient_resource");
   assert.equal(adjustResource(player, "necrotic_energy", 1, "grant").error, "operation_invalid");

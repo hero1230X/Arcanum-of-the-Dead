@@ -9,7 +9,7 @@ This first gameplay foundation establishes one server-authoritative player profi
 - Storage: one namespaced dynamic property on the player entity, `arcanum:player_profile`.
 - Schema version: `1`.
 - Fields: `schemaVersion`, `soulEssence`, `necroticEnergy`, and `rank`.
-- Initial values: both balances are zero; rank is `initiate`.
+- Initial values: Soul Essence is `0`, Necrotic Energy is `50`, and rank is `initiate`. The starting energy is a provisional playtest reserve.
 - Values are non-negative safe integers. The serialized record is limited to 2 KiB.
 - The profile belongs to the player entity, not a display name, so two players cannot overwrite one another by choosing the same name.
 - Death/respawn does not intentionally reset the profile. No death penalty or recovery mechanic is introduced in this foundation.
@@ -26,8 +26,10 @@ This first gameplay foundation establishes one server-authoritative player profi
 
 - Canonical resources: Soul Essence (`soulEssence`) and Necrotic Energy (`necroticEnergy`).
 - All credits and spends go through `adjustResource`; feature code must not edit balances directly.
-- Amounts must be positive safe integers. Spending cannot produce a negative balance; credits cannot overflow JavaScript's safe-integer range.
-- Resource caps, regeneration, earning sources, spell costs, and death penalties are intentionally not fixed here. They are gameplay-balance decisions for the next design pass, not accidental constants hidden in code.
+- Amounts must be positive safe integers. Spending cannot produce a negative balance; Soul Essence credits cannot overflow JavaScript's safe-integer range.
+- Necrotic Energy has a provisional cap of `100`; all credits and refunds clamp to that cap.
+- Necrotic Energy regenerates by `2` every `40` game ticks for active players. Offline regeneration is not implemented.
+- Soul Drain currently costs `15` Necrotic Energy. These values are playtest tuning, not final balance commitments.
 
 ## Progression
 
@@ -42,4 +44,4 @@ The provisional rank order is Initiate → Gravecaller → Necromancer → Death
 
 ## Not yet implemented
 
-No spell loop, user interface, army capacity, ownership registry, undead entity, resource source, cooldown, regeneration, or death/recovery gameplay is part of this change. Those features must consume this profile and ledger rather than create parallel storage.
+No HUD, spell selection wheel, additional spells, army capacity, ownership registry, undead entity, Soul Essence earning source, or death/recovery gameplay is part of this system yet. New features must consume this profile and ledger rather than create parallel storage.

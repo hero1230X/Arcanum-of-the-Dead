@@ -4,7 +4,7 @@ A high-fantasy Minecraft Bedrock necromancy add-on built around a hybrid Necroma
 
 ## Project status
 
-**Foundation scaffold — not a playable add-on yet.** This commit establishes the pack layout, stable Script API dependency, shared-system architecture, documentation, and automated structural checks. It intentionally contains no finished creatures, spells, models, textures, or gameplay balance. Those will be designed and implemented as individual, validated features.
+**Early gameplay prototype — not a complete add-on yet.** The repository now includes versioned player profiles, a centralized resource ledger, passive Necrotic Energy regeneration, and the first castable spell. The undead roster, army command, progression unlocks, HUD, world content, and final art are still outstanding.
 
 ## Accepted direction
 
@@ -12,6 +12,15 @@ A high-fantasy Minecraft Bedrock necromancy add-on built around a hybrid Necroma
 - **Visual identity:** high fantasy, with clear visual hierarchy between common, elite, and legendary undead.
 - **Target baseline:** Minecraft Bedrock 26.70.
 - **Script API:** stable `@minecraft/server` 2.12.0; no preview/beta dependency is used by the foundation.
+
+## Current playable prototype
+
+- New profiles start with 50 Necrotic Energy; the provisional cap is 100.
+- Active players regenerate 2 Necrotic Energy every 2 seconds.
+- Craft a **Soul Focus** from one amethyst shard, one bone, and one stick in a vertical column.
+- Use the Soul Focus while looking at a living non-player target within 12 blocks to cast **Soul Drain**.
+- Soul Drain costs 15 energy, deals 6 magic damage, restores up to 3 health, and has a 6-second cooldown.
+- These are initial playtest values, not final balance decisions.
 
 ## Repository layout
 

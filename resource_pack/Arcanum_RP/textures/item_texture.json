@@ -1,0 +1,9 @@
+{
+  "resource_pack_name": "arcanum_of_the_dead",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "arcanum_soul_focus": {
+      "textures": "textures/items/stick"
+    }
+  }
+}
