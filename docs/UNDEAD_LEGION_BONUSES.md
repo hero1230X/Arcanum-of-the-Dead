@@ -38,3 +38,15 @@ The first implementation uses same-owner legion proximity because Skeleton Warri
 ## Validation boundary
 
 Unit tests cover resonance scaling and timing constants. Static tests cannot verify actual effect strength, health component behavior, or Bedrock event ordering in a live world. Runtime testing remains required before final balance approval.
+
+
+## Evolution branch abilities
+
+| Form | Ability | Effect |
+|---|---|---|
+| Oathbound Bulwark | Aegis Ward | Resistance I for its summoner and same-owner registered undead within 6 blocks |
+| Sepulchral Warden | Sepulchral Ward | Resistance II for its summoner and same-owner registered undead within 8 blocks |
+| Grave Reaver | Executioner's Rush | Strength I and Speed I for 4 seconds after dealing or receiving damage |
+| Soulrender Knight | Soulrender Surge | Strength II and Speed II for 5 seconds after dealing or receiving damage |
+
+The defensive aura is refreshed while its summoner or registered allies remain within range. Offensive surges refresh only during the post-hit combat window. These abilities do not award or multiply Battle Merit.

@@ -65,7 +65,11 @@ test("choosing a Champion branch immediately applies its Champion form and locks
   assert.equal(chosen.progression.rank, "champion");
   assert.equal(chosen.progression.evolutionPath, "oathbound_bulwark");
   assert.equal(chosen.visualSync.visualRank, "champion_oathbound_bulwark");
-  assert.equal(entity.events.at(-1), "arcanum:visual_rank_champion_oathbound_bulwark");
+  assert.equal(chosen.visualSync.statsEvent, "arcanum:evolution_champion_oathbound_bulwark");
+  assert.deepEqual(entity.events.slice(-2), [
+    "arcanum:visual_rank_champion_oathbound_bulwark",
+    "arcanum:evolution_champion_oathbound_bulwark",
+  ]);
   assert.equal(selectUndeadEvolution(entity, "grave_reaver").error, "undead_progression_evolution_already_selected");
 });
 
@@ -77,4 +81,9 @@ test("choosing a branch at 1000 Merit immediately applies its final Legendary fo
   assert.equal(chosen.ok, true);
   assert.equal(chosen.progression.rank, "legendary");
   assert.equal(chosen.visualSync.visualRank, "legendary_soulrender_knight");
+  assert.equal(chosen.visualSync.statsEvent, "arcanum:evolution_legendary_soulrender_knight");
+  assert.deepEqual(entity.events.slice(-2), [
+    "arcanum:visual_rank_legendary_soulrender_knight",
+    "arcanum:evolution_legendary_soulrender_knight",
+  ]);
 });

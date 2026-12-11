@@ -1,4 +1,5 @@
 from __future__ import annotations
+import hashlib
 import json
 import struct
 import unittest
@@ -89,10 +90,47 @@ class RankVisualAssetsTests(unittest.TestCase):
         self.assertIn("arcanum:visual_rank_standard", events["minecraft:entity_spawned"]["add"]["component_groups"])
 
     def test_rank_textures_are_valid_128px_pngs(self):
-        for name in ("skeleton_warrior_advanced.png", "skeleton_warrior_elite.png"):
+        names = (
+            "skeleton_warrior_advanced.png",
+            "skeleton_warrior_elite.png",
+            "skeleton_warrior_champion_oathbound_bulwark.png",
+            "skeleton_warrior_champion_grave_reaver.png",
+            "skeleton_warrior_legendary_sepulchral_warden.png",
+            "skeleton_warrior_legendary_soulrender_knight.png",
+        )
+        branch_hashes = set()
+        for name in names:
             raw = (RP / "textures" / "hero1230x" / "arcanum_of_the_dead" / "entities" / name).read_bytes()
             self.assertEqual(raw[:8], bytes((137, 80, 78, 71, 13, 10, 26, 10)))
             self.assertEqual(struct.unpack(">II", raw[16:24]), (128, 128))
+            if "champion_" in name or "legendary_" in name:
+                branch_hashes.add(hashlib.sha256(raw).hexdigest())
+        self.assertEqual(len(branch_hashes), 4, "Each Champion/Legendary form needs a dedicated texture atlas")
+
+    def test_all_seven_render_variants_are_reachable(self):
+        self.assertEqual(self.controller["geometry"], "Array.geometries[math.clamp(query.variant, 0, 6)]")
+        self.assertEqual(self.controller["textures"], ["Array.textures[math.clamp(query.variant, 0, 6)]"])
+        self.assertEqual(len(self.controller["arrays"]["geometries"]["Array.geometries"]), 7)
+        self.assertEqual(len(self.controller["arrays"]["textures"]["Array.textures"]), 7)
+
+    def test_evolution_stat_groups_have_distinct_branch_values(self):
+        groups = self.entity["component_groups"]
+        events = self.entity["events"]
+        expected = {
+            "champion_oathbound_bulwark": (48, 7, 0.22, 28),
+            "champion_grave_reaver": (40, 9, 0.30, 32),
+            "legendary_sepulchral_warden": (64, 8, 0.22, 32),
+            "legendary_soulrender_knight": (48, 12, 0.32, 40),
+        }
+        for key, values in expected.items():
+            group_id = "arcanum:evolution_" + key
+            self.assertIn(group_id, groups)
+            group = groups[group_id]
+            self.assertEqual(group["minecraft:health"]["value"], values[0])
+            self.assertEqual(group["minecraft:attack"]["damage"], values[1])
+            self.assertEqual(group["minecraft:movement"]["value"], values[2])
+            self.assertEqual(group["minecraft:follow_range"]["value"], values[3])
+            self.assertIn(group_id, events)
 
 if __name__ == "__main__":
     unittest.main()

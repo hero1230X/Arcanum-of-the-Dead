@@ -14,7 +14,7 @@ Battle Merit is an individual progression score stored on each owned undead enti
 | Champion | 650 |
 | Legendary | 1,000 plus a selected Champion evolution |
 
-Rank advancement is automatic. A unit at 1,000 Merit without an evolution path remains Champion. Selecting an evolution path later allows the Legendary transition to be completed by the evolution integration.
+Rank advancement is automatic. A unit at 1,000 Merit without an evolution path remains Champion. When its owner selects one of the two permanent Champion paths in the Grimoire, the selected branch's Legendary final form is applied immediately if the unit already has 1,000 Merit. Otherwise, the same branch is retained until the Legendary threshold is reached.
 
 ## Verified combat awards
 

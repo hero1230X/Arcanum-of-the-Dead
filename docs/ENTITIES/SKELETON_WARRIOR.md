@@ -1,85 +1,78 @@
-# Skeleton Warrior — frontline undead design sheet
+# Skeleton Warrior — frontline undead
 
-**Identifier:** `arcanum:skeleton_warrior`  
-**Role:** frontline protector / first summonable undead  
+**Identifier:** \`arcanum:skeleton_warrior\`  
 **Base species tier:** Tier 1  
 **Visual direction:** high-fantasy rune-bound skeletal guard
 
-## Baseline combat values
+## Base combat values
 
-| Attribute | Release baseline |
+| Attribute | Standard baseline |
 |---|---:|
-| Health | 32 points (16 hearts) |
-| Melee damage | 6 points (3 hearts) |
+| Health | 32 |
+| Melee damage | 6 |
 | Movement speed | 0.25 |
 | Follow range | 28 blocks |
-| Melee attack cooldown | 1.2 seconds |
+| Base attack cycle | 1.2 seconds |
 | Per-player army limit | 3 |
 
-These are the authored baseline values. Final balance still requires gameplay testing.
+## Individual advancement
 
-## Appearance and animation
+Each summoned warrior has its own Battle Merit record. Cumulative thresholds are Standard (0), Advanced (100), Elite (300), Champion (650), and Legendary (1,000 plus a permanent Champion branch selection). A unit with 1,000 Merit but no branch choice remains Champion and retains its Elite appearance until the owner chooses.
 
-- Original humanoid skeletal model with a readable skull, rib/torso mass, arms, legs, sword, and shield.
-- Standard model has a 64×64 texture atlas.
-- Advanced and Elite use separate high-fantasy geometry variants and 128×128 material atlases.
-- Art palette: weathered ivory bone, dark forged steel, antique bronze/gold trim, teal soul-runes, and deep burgundy cloth.
-- Idle, walk, and melee attack animations use the same named body/limb/equipment bones across Standard, Advanced, and Elite.
-- No Gravebound mesh, geometry, texture, animation, identifier, or other assets are used.
+The Grimoire roster displays each loaded owned warrior's rank and Merit. Its Champion evolution screen presents exactly two branch profiles. Selecting one requires an explicit confirmation and permanently locks that path. The other branch can never be selected for that warrior.
 
-## Rank-based visual models
+## The two permanent branches
 
-| Progression rank | Model | Visual treatment |
-|---|---|---|
-| **Standard** | Standard skeletal guard | Original baseline model with modest armor and simple sword/shield. |
-| **Advanced** | Reinforced graveguard | Layered breastplate and backplate, raised pauldrons, forearm vambraces, plated knees and greaves, a reinforced rune shield, broader soul-forged blade, and split burgundy mantle. |
-| **Elite** | Armoured skeletal knight | Full knight harness with multi-layer breastplate, heavy pauldrons, enclosed arm and leg plates, crowned open-faced helm, tower shield, broad soul-forged sword, and war mantle. The silhouette is deliberately much more armoured than the base skeleton. |
-| **Champion — Oathbound Bulwark** | Oathbound Bulwark | Defensive Champion transformation with an enlarged shield, reinforced shoulder armour, and a guardian silhouette. |
-| **Champion — Grave Reaver** | Grave Reaver | Offensive Champion transformation with a horned skull crest, aggressive blade profile, and executioner silhouette. |
-| **Legendary — Oathbound Bulwark** | Sepulchral Warden | Final defensive form: an even larger ward-bearing shield, reinforced mantle, and a protective ward crest. |
-| **Legendary — Grave Reaver** | Soulrender Knight | Final offensive form: an extended soul-blade, pronounced horned crest, and reinforced executioner silhouette. |
+### Oathbound Bulwark → Sepulchral Warden
 
-- Standard remains the original 14-cube geometry; Advanced contains 82 cubes; Elite contains 111 cubes. The two Champion branch models and their Legendary final forms are four separate meshes.
-- Champion and Legendary meshes currently reuse the Elite 128×128 atlas; dedicated branch-specific texture painting remains outstanding.
-- The Champion choice is permanent. Oathbound Bulwark always advances to Sepulchral Warden; Grave Reaver always advances to Soulrender Knight. There is no generic Champion model: until the player chooses, the unit retains its Elite appearance.
-- The branch-specific meshes preserve the shared animated body/limb/equipment bone names. Final Legendary forms add distinct geometry to their selected Champion branch.
-- A server-side rank event updates `minecraft:variant`; the render controller selects the matching geometry and texture.
-- Geometry and atlas variants do not modify health, melee damage, movement speed, collision dimensions, attack timing, or AI.
+| Form | Health | Melee damage | Movement | Follow range |
+|---|---:|---:|---:|---:|
+| Oathbound Bulwark (Champion) | 48 | 7 | 0.22 | 28 |
+| Sepulchral Warden (Legendary) | 64 | 8 | 0.22 | 32 |
 
-## Combat and hostile-player rules
+**Combat role:** defensive guardian, then supreme bodyguard.
 
-- Uses server-authored melee damage and attack cooldown.
-- Acquires hostile monsters when in Assault mode; Guard acquires hostile monsters within its home-defense radius.
-- Defends its summoner when a monster or another player attacks the summoner.
-- Assists its summoner against a player or monster the summoner attacks.
-- Retaliates against players or monsters that directly damage the warrior.
-- The summoning owner is excluded from player target filters. Nearby players are not automatically hostile targets.
-- No generic player-hunting behavior is enabled: player hostility is established by an attack against the owner/warrior or by the owner's own attack.
+**Champion ability — Aegis Ward:** continuously grants Resistance I to its summoner and nearby same-owner registered allies within 6 blocks.
 
-## Orders
+**Legendary ability — Sepulchral Ward:** grants Resistance II to its summoner and registered allies within 8 blocks. The Warden has exceptional durability and remains near the summoner to protect them.
 
-- **Follow:** follows the summoner, with teleport recovery, and protects them from hostile attackers.
-- **Guard:** holds around its home point, attacks hostile monsters within its defense radius, and protects its summoner.
-- **Assault:** follows the summoner and proactively targets nearby hostile monsters; player targets are engaged only through the hostile-player rules above.
-- Orders are explicit Grimoire-issued Follow, Guard, or Assault commands. There is no legacy command cycling.
-- To issue an order, open the Grimoire's **Raise and Evolve Legion** section and target an owned Skeleton Warrior within 10 blocks. Select **Follow**, **Guard**, or **Assault** directly.
-- Only the verified summoning owner can issue an order. The selected order is stored on the unit and applied through its named behavior event.
+### Grave Reaver → Soulrender Knight
 
+| Form | Health | Melee damage | Movement | Follow range |
+|---|---:|---:|---:|---:|
+| Grave Reaver (Champion) | 40 | 9 | 0.30 | 32 |
+| Soulrender Knight (Legendary) | 48 | 12 | 0.32 | 40 |
 
-## Summoning, ownership, and persistence
+**Combat role:** offensive executioner, then legendary pursuit knight.
 
-- The Grimoire's Raise Dead rite summons one unlocked Skeleton Warrior in front of the user. No separate summoning item or crafting recipe is used.
-- The unit is tamed to the summoning player through the stable `EntityTameableComponent.tame(player)` API.
-- Ownership checks require both the engine tame-owner ID and the unit's custom owner property.
-- A bounded world-level roster records entity IDs and owner IDs. The registry caps the army at 128 units globally and 3 per player.
-- Unit death removes the entity from the registry, freeing its capacity slot.
-- Invalid/corrupt registry data fails closed; summoning and commands are rejected rather than replacing the data.
+**Champion ability — Executioner's Rush:** after dealing or receiving damage, gains Strength I and Speed I for 4 seconds.
 
-## Remaining validation
+**Legendary ability — Soulrender Surge:** after dealing or receiving damage, gains Strength II and Speed II for 5 seconds. Faster pursuit, heavier attacks, and a shorter attack cycle define its offensive role.
 
-- Automated validation checks JSON structure, model identifiers, bone names, UV bounds, render/behavior references, atlas PNG dimensions, and rank-to-visual dispatch.
-- Creator Tools validation is required for Bedrock resource/behavior-pack compatibility.
-- Minecraft runtime validation is still required for model rendering, texture appearance, attachment alignment, idle/walk/attack animation playback, multiple-unit performance, and rank changes in an actual world.
-- Both Champion branch geometries and both corresponding Legendary final-form geometries are authored; dedicated textures, visual inspection, and animation refinement remain outstanding.
-- The progression core locks one Champion branch and immediately applies its Champion model (or its Legendary final model if the unit has already reached 1,000 Merit). The Grimoire's two-choice profile screen remains to be connected.
-- Recall/dismiss, resurrection, evolution, equipment upgrades, formation orders, and multi-unit selection remain future army features.
+## Visual asset mapping
+
+Seven render states are used: Standard, Advanced, Elite, Champion Oathbound Bulwark, Champion Grave Reaver, Legendary Sepulchral Warden, and Legendary Soulrender Knight. The four branch states each use a separate geometry identifier and dedicated 128×128 texture atlas. A Legendary form remains on the already selected Champion branch.
+
+| Progression state | Render key |
+|---|---|
+| Standard | \`default\` |
+| Advanced | \`advanced\` |
+| Elite | \`elite\` |
+| Champion Oathbound | \`champion_oathbound_bulwark\` |
+| Champion Reaver | \`champion_grave_reaver\` |
+| Legendary Warden | \`legendary_sepulchral_warden\` |
+| Legendary Soulrender | \`legendary_soulrender_knight\` |
+
+The render controller clamps \`query.variant\` to 0–6, making all seven render states reachable. Visual and combat-stat events are restored together from the persisted progression record. There is no generic Champion model: before a branch is chosen, the warrior retains the Elite appearance and base Elite combat values.
+
+## Ownership, commands, and Merit integrity
+
+- Only registered units with a verified summoner can be inspected or evolved.
+- Follow, Guard, and Assault remain explicit Grimoire commands.
+- The summoner is excluded from hostile-player targeting.
+- Passive healing and branch abilities do not award Battle Merit.
+- Oathbound defensive effects only affect the unit, its summoner, and same-owner registered warriors within the aura radius. Reaver surges affect only the evolved unit.
+
+## Validation boundary
+
+Automated tests cover rank thresholds, branch locking, profile stats, ability tiers, geometry and texture routing, all seven render variants, and safe progression persistence. CI and Creator Tools validation are required before merge. Visual appearance, texture read, animation alignment, AI behavior, effect strength, and balance still require a live Bedrock world test on the target version.
