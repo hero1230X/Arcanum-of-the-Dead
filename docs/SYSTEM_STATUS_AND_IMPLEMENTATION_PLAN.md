@@ -1,0 +1,128 @@
+# Arcanum of the Dead — implementation status and next sequence
+
+**Baseline:** repository state reconciled against the current `main` plus the implementation commits represented by the open documentation PR.  
+**Target:** Minecraft Bedrock 1.26.70; stable Script API dependencies only.  
+**Purpose:** prevent design proposals, merged code, and live-game acceptance from being confused.
+
+A status of **implemented** means the feature exists in the repository and is covered by the relevant automated checks. It does not mean the feature has passed a live Android/Minecraft acceptance test.
+
+## 1. Current status
+
+| System | Status | Verified repository reality |
+|---|---|---|
+| Public repository, protected main, BP/RP foundation | Implemented | Separate addon repository and pack manifests are present. |
+| Security and release pipeline | Implemented | Static assurance, tests, CodeQL, Creator Tools validation, deterministic packaging, and a downloadable release artifact are configured in CI. |
+| Player profile | Implemented | Versioned `arcanum:player_profile`; fields are schema version, Soul Essence, Necrotic Energy, and player rank. |
+| Shared resource ledger | Implemented | Soul Essence and Necrotic Energy mutations use the central ledger. |
+| Player rank promotion helper | Partial | One-rank-forward transitions exist. Earn thresholds, prerequisites, costs, respec, death rules, and a player-facing promotion flow are not designed. |
+| Soul Essence economy | Partial / blocked | Balance storage and ledger operations exist, but there is no validated in-world earning source or designed set of sinks. Do not charge Soul Essence yet. |
+| Necrotic Energy loop | Implemented prototype | Starting balance 50, cap 100, passive 2 per 40 ticks for active players. No offline regeneration. Values remain playtest values. |
+| Soul Focus and Soul Drain | Implemented prototype | Soul Focus item and recipe; Soul Drain spell with server-side target validation, cost, damage, healing, cooldown, and refund/failure handling. Item icon remains a temporary vanilla texture. |
+| Six magic schools | Designed taxonomy only | Soulcraft, Necromancy, Death Magic, Blood Magic, Curses, and Dominion appear in the Grimoire information page. There is no school mastery or spell progression yet. |
+| Grimoire | Partial | Working Legion pages, summon, inspection, branch selection, and Follow/Guard/Assault commands. The Rituals/Schools/Spells page is informational, not a full spellbook or ritual interface. |
+| Army ownership and registry | Implemented | Server-owned identity checks, persistent registry, 3 units per player, 128 units per world, and death cleanup. |
+| Skeleton Warrior summon and orders | Implemented prototype | Raise Dead uses the Grimoire; no separate craftable summoning/command tokens. AI, home behavior, pathing, and animation still require live validation. |
+| Skeleton Warrior Battle Merit | Implemented | Per-unit progression record, thresholds, capped damage/kill/defense awards, notification persistence, and hostile-target exclusions. |
+| Skeleton Warrior Champion evolution | Implemented | Exactly two permanent paths: Oathbound Bulwark → Sepulchral Warden; Grave Reaver → Soulrender Knight. Branch selection is explicit and permanent. |
+| Evolved Skeleton Warrior forms | Implemented in assets/code | Four dedicated branch forms, plus seven total render states including Standard/Advanced/Elite. Geometry and texture references are present. |
+| Legion Resonance and recovery | Implemented prototype | Same-owner registered allies improve recovery and grant bounded effects. This does not generate or multiply Merit. |
+| Soulrender cleave | Implemented prototype | Bounded secondary-target sweep; excludes players and Arcanum undead; recursion guard and cooldown. |
+| Additional undead recruits | Not implemented | No ranged, caster, or defensive recruit beyond Skeleton Warrior. Do not revive or import the previous addon's roster. |
+| Recall, resurrection, equipment, multi-unit orders | Not implemented | These remain future army-management systems. |
+| Player HUD, Dossier, status/progression UI | Not implemented | No player-facing profile summary or complete player-rank progression view. |
+| Ritual tiers and ritual framework | Not implemented | Current Grimoire ritual page is informational; Raise Dead is a direct army service operation. |
+| Workstations and expanded crafting | Not implemented | No dedicated forge/altar/crucible/spire station ecosystem. Soul Focus has one crafting recipe. |
+| Structures and world generation | Not implemented | Ancient Crypts, Ritual Chambers, Necromancer Fortresses, and Haunted Graveyards are planned only. |
+| Exploration records and rewards | Not implemented | No discovery/completion ledger or structure reward loop. |
+| Relics, achievements, titles, collection | Not implemented | Candidate systems only. |
+| Android/Minecraft runtime acceptance of current build | Not yet verified | Automated checks and Creator Tools validation are not a substitute for importing and testing the exact current artifact in retail Bedrock. |
+
+## 2. Canonical mechanics that must not be regressed
+
+### Player resources
+
+- Soul Essence is a persistent player-profile balance but has no validated earning source yet.
+- Necrotic Energy is the active spellcasting resource, with the current prototype values documented in `MAGIC_SYSTEM_SPEC.md`.
+- The current 3-unit/player and 128-unit/world limits are registry-enforced army caps. They are not a spendable Command Capacity field in the player profile.
+- All future costs must use the shared ledger. No parallel resource stores or direct balance mutation.
+
+### Skeleton Warrior advancement
+
+Battle Merit ranks are Standard (0), Advanced (100), Elite (300), Champion (650), and Legendary (1,000 plus a selected Champion branch).
+
+Champion offers exactly two permanent paths:
+1. Oathbound Bulwark → Sepulchral Warden (defensive).
+2. Grave Reaver → Soulrender Knight (offensive).
+
+There is no third Champion branch, generic Champion form, or separate Legendary choice. A Champion with no selected branch retains the Elite appearance and base Elite stats. A branch selection locks permanently; the Legendary stage is the end form of that same branch.
+
+See `ARMY_SYSTEM_SPEC.md`, `UNDEAD_BATTLE_MERIT.md`, `UNDEAD_LEGION_BONUSES.md`, and `ENTITIES/SKELETON_WARRIOR.md` for exact thresholds, award limits, stats, effects, render mapping, and exclusions.
+
+## 3. Next implementation sequence
+
+### Step 1 — player-facing information and Grimoire integration
+
+Build a compact player status/Dossier view using the existing profile and ledger. It should expose current rank, Soul Essence, Necrotic Energy, and the actual state of unlocked systems. Extend Grimoire navigation incrementally; preserve the working Legion flow and keep unavailable sections informational until their functionality exists.
+
+Acceptance conditions:
+- No new resource costs.
+- No duplicated player profile or resource store.
+- Native Bedrock forms remain usable on narrow Android screens.
+- Opening, browsing, and cancelling never spend resources.
+- Unavailable features are clearly labeled and cannot be activated as fake options.
+
+### Step 2 — Soul Essence source and economy specification
+
+Choose a real, repeatable but bounded Soul Essence earning loop (eligible combat, exploration, and/or challenge rewards), with hostile-target validation, per-target caps, reward deduplication, and clear feedback. Define sinks only after the source and expected acquisition rate are tested. Make every purchase a validated, server-authoritative ledger transaction.
+
+Acceptance conditions:
+- No PvP, passive-mob, self-generated, duplicate-death, or multi-trigger reward exploits.
+- No double charge on retries or ambiguous API failures.
+- Source and sink rates are documented and playtested.
+- Failed and cancelled purchases do not lose materials.
+
+### Step 3 — player progression and magic mastery
+
+Define player-rank requirements and promotion rewards. Define independent progression records for the six schools and a manageable spell unlock/loadout system. Expand spells one at a time through the existing Necrotic Energy ledger and server-authoritative validation pattern.
+
+Acceptance conditions:
+- Player rank and school mastery remain separate dimensions.
+- No hidden rank resets or irreversible changes without confirmation.
+- Every spell's actual behavior matches its description, cost, cooldown, range, and target rules.
+- Mastery bonuses have explicit stacking caps and tests.
+
+### Step 4 — ritual framework and stations
+
+Specify ritual phases, input requirements, duration, interruption, cancellation, and outcome semantics. Design original Arcanum stations with clearly separated jobs; do not copy Gravebound block models, textures, recipes, identifiers, code, or visual designs.
+
+Acceptance conditions:
+- Validate station, range, dimension, ingredients, player state, and ownership where required.
+- Preview costs and outputs before commitment.
+- Cancellation and failed validation preserve all inputs.
+- Durable operations are idempotent and recover safely after interruption/relog.
+
+### Step 5 — structures and exploration
+
+Implement one structure family at a time, starting only after generation, placement, loot, discovery records, repeat visits, and performance limits are specified. Use Arcanum-native encounter content and original assets.
+
+Acceptance conditions:
+- No excessive structure density or unbounded ticking logic.
+- Discovery/completion rewards are deduplicated.
+- Structure generation cannot overwrite protected or invalid terrain unexpectedly.
+- Exploration progress is persistent, bounded, and visible in the Codex/Dossier.
+
+### Step 6 — collection systems and polish
+
+Add relics, achievements, titles, collection records, audio, and visual feedback as integrations of the same progression and persistence architecture. Avoid passive-stat stacking without readable descriptions and balance ceilings.
+
+### Step 7 — final acceptance
+
+Run the complete repository checks, Creator Tools validation, package-integrity checks, and then import the exact artifact into the target retail Bedrock build on Android. Record game version, artifact hash, test world, logs, pack activation, Grimoire use, spells, summoning, orders, evolution, progression persistence, and multiplayer findings. Do not mark runtime acceptance complete based on CI alone.
+
+## 4. Non-negotiable project boundary
+
+Arcanum may take inspiration from Gravebound's broad non-roster systems philosophy: a full Grimoire experience, connected soul economy, layered progression, magic schools, rituals, stations, exploration, structures, identity/collection systems, and disciplined release engineering.
+
+Arcanum must not reuse Gravebound's undead roster or any creature-specific concepts, code, identifiers, models, textures, geometry, animations, controllers, spawn content, or other creature assets. Arcanum's creatures and their gameplay/visual identities must be independently designed.
+
+The current Arcanum foundation remains authoritative for its existing behavior. This status map is a snapshot, not permission to rewrite or replace working systems.
