@@ -34,7 +34,7 @@ Player Necromancer progression is independent. Player rank, Soul Essence, and Ne
 - Every rank-up produces one clear chat notification naming the undead and its new rank.
 - Champion produces a special notification that an evolution choice is now available in the Grimoire.
 - Legendary notification includes the selected branch's final-form name.
-- Notifications must be delivered once only. If the owner is offline when advancement occurs, the notice is queued and delivered the next time that owner is online.
+- Notifications are deduplicated by undead identity and rank transition. If the owner is offline when advancement occurs, the notice is queued in that undead's saved progression record and delivered when that undead is next loaded while its owner is online or when a Grimoire progression interaction resolves it. Delivery state is saved; normal repeated events must not create duplicate notices. A crash between sending a chat message and persisting its delivery acknowledgement may cause one repeat, which is preferable to losing the notice.
 
 Example messages:
 
@@ -46,7 +46,7 @@ Example messages:
 
 Progress belongs to each undead instance, not to the species globally and not to the player profile. Two Skeleton Warriors can therefore have different ranks, merit totals, and evolution paths.
 
-The implementation must persist, validate, and version each unit's progression state. Corrupt or unsupported state must fail safely; it must not silently reset an experienced undead to Standard or erase a selected evolution. The implementation should use the existing server-authoritative ownership and army validation architecture rather than trusting client-supplied entity identifiers.
+The implementation must persist, validate, and version each unit's progression state in a bounded entity dynamic property. Corrupt or unsupported state must fail safely; it must not silently reset an experienced undead to Standard or erase a selected evolution. The existing world army registry remains the ownership/capacity authority and must not be repurposed as a second progression database. The server must verify engine tame-owner identity, custom owner identity, and registry membership before applying an evolution; it must never trust client-supplied entity identifiers.
 
 ## 3. Performance system: Battle Merit
 
@@ -65,13 +65,20 @@ These are first-pass tuning targets, not final balance values:
 
 ### Proposed merit awards
 
-- **Effective combat contribution:** 1 Merit per 4 points of actual damage dealt to an eligible hostile monster. Damage must have been applied successfully, not merely attempted. Damage merit is capped at 12 per target per undead.
-- **Meaningful kill contribution:** 4 Merit when the undead's contribution reached at least 25% of the target's maximum health and the target is defeated.
-- **Defending the summoner:** 3 Merit once per target when the undead damages an eligible hostile that damaged its summoner within the preceding 15 seconds.
+Battle Merit is awarded for verified contribution, not simply being present in a fight:
 
-The implementation must avoid duplicate awards across repeated damage events and reloads. Only eligible hostile monsters count in the initial version. The owner, other players, allied or summoned undead, passive creatures, and non-combat entities do not generate Battle Merit. Player combat is excluded from merit until a separate PvP progression policy is deliberately designed.
+- **Effective damage:** 1 Merit per 3 points of actual damage dealt, retaining fractional damage between events. Damage contribution is capped at 6 Merit per undead per hostile target encounter.
+- **Kill participation:** +2 Merit when the hostile target is defeated and that undead contributed at least 25% of its maximum health during that encounter. This rewards meaningful assists without giving full kill credit to every unit that merely touched the target.
+- **Summoner defense:** +2 Merit once per hostile target encounter when the undead damages an eligible hostile that damaged its summoner within the preceding 10 seconds.
+- **Role-specific support:** future support or control undead may earn Merit only when a scripted ability successfully produces its intended effect on an eligible target. Each effect must have a cooldown and a deduplication key; repeatedly attempting an ability or applying an effect with no meaningful result awards nothing.
 
-Thresholds and award values must be play-tested and tuned. The scoring system must reward real contribution rather than time alive, passive following, or repeated attacks against an invulnerable target.
+The total award is capped at 10 Merit per undead per hostile encounter. These values intentionally create a clear ceiling even against high-health bosses. They are provisional pacing values, not final balance.
+
+The initial eligible-target rule follows the same classification as the Skeleton Warrior's combat AI: entities in the `monster` type family, excluding the `arcanum_undead` family. Players, the summoning owner, allied or summoned undead, passive creatures, and non-combat entities do not generate Battle Merit. PvP progression is excluded until a separate policy is designed.
+
+The combat event pipeline must use the actual `EntityHurtAfterEvent.damage` amount and `damageSource.damagingEntity` attribution where available. Engagement credit, damage caps, kill participation, and defense bonuses must be persisted/deduplicated so repeated callbacks or script reloads cannot repeatedly award the same contribution. If target attribution or saved state is unavailable or corrupt, the event fails closed and awards no Merit.
+
+No Merit is awarded for time alive, following the player, taking damage without performing a defensive action, passive proximity, attacking an invulnerable target, or attacking another player. Thresholds and award values must be play-tested and tuned.
 
 ### Champion and pending evolution
 
@@ -91,9 +98,9 @@ The following stat values and ability names are proposed starting targets. They 
 | Rank | Proposed health | Proposed melee damage | Proposed speed | Ability progression |
 |---|---:|---:|---:|---|
 | Standard | 32 | 6 | 0.25 | **Sword Guard:** current sword combat, summoner protection, and Follow / Guard / Assault orders. |
-| Advanced | 38 | 7 | 0.25 | **Shield Brace:** automatically braces while holding position or protecting its assigned area, reducing incoming melee damage for a short window. |
-| Elite | 46 | 8 | 0.26 | **Counterstrike:** after a successful brace, its next melee hit becomes a stronger counterattack with knockback; internally cooldown-limited. |
-| Champion | 56 | 10 | 0.27 | **Gravebound Resolve:** when its summoner is attacked nearby, it commits to defending them and gains brief damage resistance. Unlocks the two evolution choices. |
+| Advanced | 38 | 7 | 0.25 | **Shield Brace:** braces while holding position or guarding, briefly reducing incoming melee damage. |
+| Elite | 46 | 8 | 0.26 | **Counterstrike:** a successful brace empowers its next melee hit with a cooldown-limited counterattack. |
+| Champion (unbranched) | 56 | 10 | 0.27 | **Gravebound Resolve:** reacts to a nearby threat against its summoner with a short defensive surge. Unlocks the two evolution choices. |
 
 The existing Standard form retains its current identity and baseline combat behavior. Rank-ups must improve the model, equipment, and presentation—not only the numbers.
 
@@ -114,6 +121,11 @@ At Champion, the Grimoire offers exactly two Skeleton Warrior branches. The sele
 
 **Role:** dedicated guardian, formation anchor, and summoner protector.
 
+| Form | Proposed health | Proposed melee damage | Proposed speed |
+|---|---:|---:|---:|
+| Oathbound Bulwark (Champion) | 72 | 9 | 0.24 |
+| Sepulchral Warden (Legendary) | 96 | 12 | 0.23 |
+
 **Champion form — Oathbound Bulwark**
 - Visual identity: heavier blackened-steel and bronze armor, broad tower shield, reinforced sword, defensive crest, and concentrated teal ward-runes.
 - Signature ability — **Aegis Intercept:** when the summoner is threatened within its protection radius, it prioritizes the attacker and briefly mitigates damage reaching the summoner.
@@ -128,6 +140,11 @@ At Champion, the Grimoire offers exactly two Skeleton Warrior branches. The sele
 ### Choice B — Grave Reaver → Legendary: Soulrender Knight
 
 **Role:** aggressive frontline executioner and hostile-monster breaker.
+
+| Form | Proposed health | Proposed melee damage | Proposed speed |
+|---|---:|---:|---:|
+| Grave Reaver (Champion) | 50 | 14 | 0.30 |
+| Soulrender Knight (Legendary) | 64 | 18 | 0.32 |
 
 **Champion form — Grave Reaver**
 - Visual identity: shield removed, two-handed soul-forged greatblade, more aggressive armor profile, forward-leaning posture, and brighter concentrated soul-fire.
