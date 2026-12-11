@@ -15,10 +15,10 @@ test("valid v1 profile migrates once and preserves balances and rank", () => {
   const player = new FakePlayer(JSON.stringify(v1Profile()));
   const result = readProfile(player);
   assert.equal(result.ok, true); assert.equal(result.migrated, true);
-  assert.equal(result.profile.schemaVersion, 3); assert.equal(result.profile.soulEssence, 17);
+  assert.equal(result.profile.schemaVersion, 4); assert.equal(result.profile.soulEssence, 17);
   assert.equal(result.profile.necroticEnergy, 42); assert.equal(result.profile.rank, "gravecaller");
   assert.deepEqual(result.profile.stats, createDefaultProfile().stats);
-  assert.deepEqual(result.profile.achievements, []); assert.deepEqual(result.profile.chronicle, []);
+  assert.deepEqual(result.profile.achievements, []); assert.deepEqual(result.profile.chronicle, []);\n  assert.deepEqual(result.profile.soulEssenceReceipts, []);
   assert.equal(readProfile(player).migrated, false);
 });
 
@@ -30,12 +30,26 @@ test("valid v2 profiles migrate once and initialize all six school masteries", (
   }));
   const result = readProfile(player);
   assert.equal(result.ok, true); assert.equal(result.migrated, true);
-  assert.equal(result.profile.schemaVersion, 3);
+  assert.equal(result.profile.schemaVersion, 4);
   assert.equal(result.profile.soulEssence, 9);
   assert.equal(result.profile.necroticEnergy, 31);
   assert.equal(result.profile.rank, "necromancer");
   assert.deepEqual(result.profile.schoolMastery, createDefaultProfile().schoolMastery);
   assert.equal(readProfile(player).migrated, false);
+});
+
+test("valid v3 profiles migrate to v4 with an empty idempotency receipt ledger", () => {
+  const v3 = createDefaultProfile();
+  v3.schemaVersion = 3;
+  delete v3.soulEssenceReceipts;
+  v3.soulEssence = 14;
+  const player = new FakePlayer(JSON.stringify(v3));
+  const result = readProfile(player);
+  assert.equal(result.ok, true);
+  assert.equal(result.migrated, true);
+  assert.equal(result.profile.schemaVersion, 4);
+  assert.equal(result.profile.soulEssence, 14);
+  assert.deepEqual(result.profile.soulEssenceReceipts, []);
 });
 
 test("malformed v1 and unknown versions fail closed without overwrite", () => {
