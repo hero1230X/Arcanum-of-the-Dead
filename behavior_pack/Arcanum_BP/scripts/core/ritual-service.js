@@ -126,16 +126,17 @@ export function getRitualReadiness(player, ritualId, currentTick = -1) {
   const missingEnergyRoom = ritual.energyRestored
     ? Math.max(0, progress.progress.necroticEnergy + ritual.energyRestored - 100)
     : 0;
+  const cooldown = Number.isSafeInteger(currentTick) && currentTick >= 0
+    ? cooldowns.get(ritualId).isCoolingDown(player.id, currentTick)
+    : false;
   return {
     ok: true,
     ritual,
-    ready: plan.ok && missingEnergyRoom === 0,
+    ready: plan.ok && missingEnergyRoom === 0 && !cooldown,
     missingIngredients: plan.ok ? [] : [plan],
     energy: progress.progress.necroticEnergy,
     energyAfter: ritual.energyRestored ? progress.progress.necroticEnergy + ritual.energyRestored : null,
-    cooldown: Number.isSafeInteger(currentTick) && currentTick >= 0
-      ? cooldowns.get(ritualId).isCoolingDown(player.id, currentTick)
-      : false,
+    cooldown,
   };
 }
 
