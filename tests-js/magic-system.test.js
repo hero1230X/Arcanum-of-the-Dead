@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createDefaultProfile, readProfile } from "../behavior_pack/Arcanum_BP/scripts/core/player-profile.js";
 import { adjustResource, getPlayerProgress } from "../behavior_pack/Arcanum_BP/scripts/core/economy.js";
 import { createSoulDrainService, SOUL_DRAIN_CONFIG } from "../behavior_pack/Arcanum_BP/scripts/spells/soul-drain.js";
-import { regenerateNecroticEnergy, MAGIC_REGENERATION } from "../behavior_pack/Arcanum_BP/scripts/systems/magic-system.js";
+import { regenerateNecroticEnergy, MAGIC_REGENERATION, registerMagicSystem } from "../behavior_pack/Arcanum_BP/scripts/systems/magic-system.js";
 
 class FakePlayer {
   constructor(profile = createDefaultProfile()) {
@@ -183,4 +183,34 @@ test("healing never exceeds effective maximum health", () => {
   const result = createSoulDrainService().cast(player, 100);
   assert.equal(result.healed, 1);
   assert.equal(player.health.currentValue, 20);
+});
+
+test("startup registers every spell focus component exactly once", () => {
+  const registered = new Map();
+  const system = {
+    currentTick: 10,
+    beforeEvents: {
+      startup: {
+        subscribe(callback) {
+          callback({
+            itemComponentRegistry: {
+              registerCustomComponent(id, component) {
+                assert.equal(registered.has(id), false);
+                registered.set(id, component);
+              },
+            },
+          });
+        },
+      },
+    },
+  };
+  const world = { getAllPlayers: () => [] };
+  registerMagicSystem(system, world);
+  assert.deepEqual([...registered.keys()].sort(), [
+    "arcanum:legion_rally_focus_use",
+    "arcanum:sanguine_bolt_focus_use",
+    "arcanum:soul_focus_use",
+    "arcanum:soul_mend_focus_use",
+    "arcanum:withering_hex_focus_use",
+  ]);
 });
