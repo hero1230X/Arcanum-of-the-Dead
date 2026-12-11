@@ -1,0 +1,20 @@
+{
+  "project_name": "Arcanum of the Dead",
+  "namespace": "arcanum",
+  "project_id": "arcanum_of_the_dead",
+  "target_minecraft_bedrock": "26.70",
+  "stable_script_api": {
+    "module": "@minecraft/server",
+    "version": "2.12.0"
+  },
+  "pack_version": [
+    0,
+    1,
+    0
+  ],
+  "design_direction": {
+    "combat_identity": "hybrid_necromancer",
+    "visual_identity": "high_fantasy",
+    "status": "accepted_direction_details_in_design"
+  }
+}

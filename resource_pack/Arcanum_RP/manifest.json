@@ -1,0 +1,39 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Arcanum of the Dead — Resource Pack",
+    "description": "Client-side presentation foundation for Arcanum of the Dead.",
+    "uuid": "f03ef838-5481-40ac-8c32-62bc2a52f64a",
+    "version": [
+      0,
+      1,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      70
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "4648f8ca-fb65-44f8-8c66-42e6c548558b",
+      "version": [
+        0,
+        1,
+        0
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "1fa21df0-f22a-44f2-bc38-ccc0db66114b",
+      "version": [
+        0,
+        1,
+        0
+      ]
+    }
+  ]
+}
