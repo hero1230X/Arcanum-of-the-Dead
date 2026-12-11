@@ -16,7 +16,7 @@ export function createDefaultProfile() {
   return {
     schemaVersion: PROFILE_SCHEMA_VERSION,
     soulEssence: 0,
-    necroticEnergy: 0,
+    necroticEnergy: 50,
     rank: RANKS[0],
   };
 }
