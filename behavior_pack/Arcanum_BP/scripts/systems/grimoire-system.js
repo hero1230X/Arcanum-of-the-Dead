@@ -415,7 +415,7 @@ async function showRituals(player, world) {
     "SOULCRAFT\nSoul Mend Focus — restore up to 4 health. Cost: 18 Necrotic Energy. Cooldown: 15 seconds.\n\n" +
     "NECROMANCY\nRaise Dead — use the Grimoire to summon a Skeleton Warrior. No Soul Essence cost is currently charged.\n\n" +
     "DEATH MAGIC\nSoul Focus — Soul Drain deals 6 damage and restores up to 3 health. Cost: 15 Necrotic Energy. Cooldown: 6 seconds.\n\n" +
-    "BLOOD MAGIC\nSanguine Bolt Focus — sacrifice 3 health (must remain above 4), then deal 8 magic damage. Cost: 10 Necrotic Energy. Cooldown: 12 seconds.\n\n" +
+    "BLOOD MAGIC\nSanguine Bolt Focus — sacrifice 3 health (must remain at least 4), then deal 8 magic damage. Cost: 10 Necrotic Energy. Cooldown: 12 seconds.\n\n" +
     "CURSES\nWithering Hex Focus — apply Weakness I and Slowness I for 6 seconds. Cost: 18 Necrotic Energy. Cooldown: 16 seconds.\n\n" +
     "DOMINION\nLegion Rally Focus — grant Strength I and Speed I to your living registered Skeleton Warriors within 12 blocks for 8 seconds. Cost: 25 Necrotic Energy. Cooldown: 30 seconds.\n\n" +
     "All spell targets exclude players. Hostile-target spells require a hostile monster. Values are initial tuning and need retail playtesting. " +
