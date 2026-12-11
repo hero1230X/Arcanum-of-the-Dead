@@ -41,6 +41,7 @@ export function registerPlayerSystem() {
     }
 
     world.afterEvents.playerSpawn.subscribe((event) => {
+      ensureGrimoire(event.player);
       const result = readProfile(event.player);
       if (!result.ok) {
         logger.error("Player profile could not be loaded; profile was left unchanged.", {
