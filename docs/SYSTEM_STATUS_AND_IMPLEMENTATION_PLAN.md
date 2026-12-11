@@ -64,7 +64,7 @@ See `ARMY_SYSTEM_SPEC.md`, `UNDEAD_BATTLE_MERIT.md`, `UNDEAD_LEGION_BONUSES.md`,
 
 ### Step 1 — player-facing information and Grimoire integration
 
-Completed in 0.1.4: v2 profile migration, successful-action statistics, eight achievements, a 32-event Chronicle, and Dossier/Chronicle navigation. 0.1.5 adds v3 mastery migration, six school tracks, a five-tier mastery ladder, four additional craftable spell foci, and spellbook/mastery navigation. 0.1.6 adds multi-unit commands, Recall All (Follow), and confirmed individual dismissal. 0.1.7 upgrades profiles to v4 and adds recoverable, idempotent Soul Essence credits. 0.1.8 adds the persistent Legion Memorial and progression-preserving resurrection. The journal grants no player-rank XP and introduces no costs.
+Completed in 0.1.4: v2 profile migration, successful-action statistics, eight achievements, a 32-event Chronicle, and Dossier/Chronicle navigation. 0.1.5 adds v3 mastery migration, six school tracks, a five-tier mastery ladder, four additional craftable spell foci, and spellbook/mastery navigation. 0.1.6 adds multi-unit commands, Recall All (Follow), and confirmed individual dismissal. 0.1.7 upgrades profiles to v4 and adds recoverable, idempotent Soul Essence credits. 0.1.8 adds the persistent Legion Memorial and progression-preserving resurrection. The journal grants no player-rank XP and introduces no costs. 0.1.9 adds milestone-gated, free, explicitly confirmed player-rank promotions.
 
 The Dossier now exposes rank, Soul Essence, Necrotic Energy, registered army count, four lifetime counters, eight achievements, and the latest 12 events. Rank progress remains unavailable until its requirements and sources are balanced. Extend Grimoire navigation incrementally; preserve the working Legion flow and keep unavailable sections informational until functional.
 
@@ -87,7 +87,7 @@ Acceptance conditions:
 
 ### Step 3 — player progression and magic mastery
 
-The 0.1.5 release implements v3 schema migration, six independent school tracks, five mastery tiers, and six school actions (Soul Mend, Raise Dead, Soul Drain, Sanguine Bolt, Withering Hex, and Legion Rally). It leaves mastery-gated unlocks and combat bonuses disabled. Next define player-rank requirements and promotion rewards, then balance the existing spell roster and design a loadout system.
+The 0.1.5 release implements v3 schema migration, six independent school tracks, five mastery tiers, and six school actions (Soul Mend, Raise Dead, Soul Drain, Sanguine Bolt, Withering Hex, and Legion Rally). It leaves mastery-gated unlocks and combat bonuses disabled. Next balance the provisional rank requirements, then implement mastery-gated spell progression and a loadout system.
 
 Acceptance conditions:
 - Player rank and school mastery remain separate dimensions.
