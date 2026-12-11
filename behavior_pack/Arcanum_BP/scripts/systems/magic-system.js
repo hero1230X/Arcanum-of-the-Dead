@@ -1,6 +1,10 @@
 import { adjustResource, getPlayerProgress, RESOURCE_CAPS } from "../core/economy.js";
 import { registerSystem } from "../core/registry.js";
 import { createSoulDrainService, SOUL_DRAIN_CONFIG } from "../spells/soul-drain.js";
+import { createSoulMendService, SOUL_MEND_CONFIG } from "../spells/soul-mend.js";
+import { createSanguineBoltService, SANGUINE_BOLT_CONFIG } from "../spells/sanguine-bolt.js";
+import { createWitheringHexService, WITHERING_HEX_CONFIG } from "../spells/withering-hex.js";
+import { createLegionRallyService, LEGION_RALLY_CONFIG } from "../spells/legion-rally.js";
 
 export const MAGIC_REGENERATION = Object.freeze({
   intervalTicks: 40,
@@ -14,12 +18,7 @@ export function regenerateNecroticEnergy(player) {
   if (progress.progress.necroticEnergy >= MAGIC_REGENERATION.resourceCap) {
     return { ok: false, error: "resource_at_cap" };
   }
-  return adjustResource(
-    player,
-    "necrotic_energy",
-    MAGIC_REGENERATION.amount,
-    "credit",
-  );
+  return adjustResource(player, "necrotic_energy", MAGIC_REGENERATION.amount, "credit");
 }
 
 function notify(player, result) {
@@ -54,21 +53,86 @@ function notify(player, result) {
         message = "§cSoul Drain could not be cast (" + String(result.error || "unknown_error") + ").";
       }
   }
-  try {
-    player.sendMessage(message);
-  } catch {
-    // The player may disconnect between item use and notification.
-  }
+  send(player, message);
+}
+
+function send(player, message) {
+  try { player.sendMessage(message); }
+  catch { /* Player may disconnect between item use and notification. */ }
+}
+
+function notifySpell(player, result, spellName, successMessage, errors = {}) {
+  if (!result || result.error === "cooldown" || result.error === "caster_invalid" || result.error === "tick_invalid") return;
+  const message = result.ok
+    ? successMessage(result)
+    : (errors[result.error] || ("§c" + spellName + " failed (" + String(result.error || "unknown_error") + ")."));
+  send(player, message);
 }
 
 export function registerMagicSystem(systemApi) {
-  const soulDrain = createSoulDrainService();
+  const spells = {
+    soulDrain: createSoulDrainService(),
+    soulMend: createSoulMendService(),
+    sanguineBolt: createSanguineBoltService(),
+    witheringHex: createWitheringHexService(),
+    legionRally: createLegionRallyService(),
+  };
 
   systemApi.beforeEvents.startup.subscribe((startupEvent) => {
-    startupEvent.itemComponentRegistry.registerCustomComponent("arcanum:soul_focus_use", {
+    const registry = startupEvent.itemComponentRegistry;
+    registry.registerCustomComponent("arcanum:soul_focus_use", {
       onUse(event) {
-        const result = soulDrain.cast(event.source, systemApi.currentTick);
+        const result = spells.soulDrain.cast(event.source, systemApi.currentTick);
         notify(event.source, result);
+      },
+    });
+    registry.registerCustomComponent("arcanum:soul_mend_focus_use", {
+      onUse(event) {
+        const result = spells.soulMend.cast(event.source, systemApi.currentTick);
+        notifySpell(event.source, result, "Soul Mend",
+          (value) => "§bSoul Mend restored " + value.healed + " health.");
+      },
+    });
+    registry.registerCustomComponent("arcanum:sanguine_bolt_focus_use", {
+      onUse(event) {
+        const result = spells.sanguineBolt.cast(event.source, systemApi.currentTick);
+        notifySpell(event.source, result, "Sanguine Bolt",
+          (value) => "§cSanguine Bolt dealt " + value.damage + " magic damage. §7You sacrificed " +
+            value.healthSacrificed + " health.",
+          {
+            insufficient_energy: "§cSanguine Bolt requires " + SANGUINE_BOLT_CONFIG.energyCost + " Necrotic Energy.",
+            insufficient_health: "§cSanguine Bolt requires enough health to remain above " +
+              SANGUINE_BOLT_CONFIG.minimumRemainingHealth + ".",
+            no_valid_hostile_target: "§7Sanguine Bolt requires a hostile monster in your line of sight.",
+            target_immune: "§7The target resisted the bolt. Your health and energy were restored.",
+            cost_refund_failed: "§cThe bolt failed and one or more costs could not be restored.",
+            damage_execution_failed: "§cDamage resolution failed ambiguously; the health and energy costs were retained.",
+          });
+      },
+    });
+    registry.registerCustomComponent("arcanum:withering_hex_focus_use", {
+      onUse(event) {
+        const result = spells.witheringHex.cast(event.source, systemApi.currentTick);
+        notifySpell(event.source, result, "Withering Hex",
+          (value) => "§5Withering Hex applied " + value.effectsApplied.join(" and ") + ".",
+          {
+            insufficient_energy: "§cWithering Hex requires " + WITHERING_HEX_CONFIG.cost + " Necrotic Energy.",
+            no_valid_hostile_target: "§7Withering Hex requires a hostile monster in your line of sight.",
+            effect_application_failed: "§7The target resisted the curse. No energy was spent.",
+          });
+      },
+    });
+    registry.registerCustomComponent("arcanum:legion_rally_focus_use", {
+      onUse(event) {
+        const result = spells.legionRally.cast(systemApi.world, event.source, systemApi.currentTick);
+        notifySpell(event.source, result, "Legion Rally",
+          (value) => "§6Legion Rally strengthened " + value.buffedCount + " registered allies.",
+          {
+            insufficient_energy: "§cLegion Rally requires " + LEGION_RALLY_CONFIG.cost + " Necrotic Energy.",
+            no_owned_undead_in_range: "§7No living registered Skeleton Warriors of yours are within " +
+              LEGION_RALLY_CONFIG.range + " blocks.",
+            effect_application_failed: "§7Your legion could not receive the rally effects. No energy was spent.",
+          });
       },
     });
   });
@@ -78,19 +142,12 @@ export function registerMagicSystem(systemApi) {
         !system || typeof system.runInterval !== "function") {
       throw new Error("Magic regeneration dependencies are unavailable");
     }
-
     system.runInterval(() => {
       let players;
-      try {
-        players = world.getAllPlayers();
-      } catch {
-        return;
-      }
+      try { players = world.getAllPlayers(); }
+      catch { return; }
       if (!Array.isArray(players)) return;
-
-      for (const player of players) {
-        regenerateNecroticEnergy(player);
-      }
+      for (const player of players) regenerateNecroticEnergy(player);
     }, MAGIC_REGENERATION.intervalTicks);
   });
 }
