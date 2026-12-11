@@ -10,6 +10,9 @@
           ],
           "transitions": [
             {
+              "attack": "query.is_attacking"
+            },
+            {
               "walk": "query.modified_move_speed > 0.01"
             }
           ]
@@ -20,7 +23,23 @@
           ],
           "transitions": [
             {
+              "attack": "query.is_attacking"
+            },
+            {
               "idle": "query.modified_move_speed <= 0.01"
+            }
+          ]
+        },
+        "attack": {
+          "animations": [
+            "attack"
+          ],
+          "transitions": [
+            {
+              "walk": "!query.is_attacking && query.modified_move_speed > 0.01"
+            },
+            {
+              "idle": "!query.is_attacking && query.modified_move_speed <= 0.01"
             }
           ]
         }
