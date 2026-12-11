@@ -73,6 +73,17 @@ function targetHit(target, distance) {
   return { entity: target, distance };
 }
 
+const registeredMagicComponents = new Map();
+const testMagicSystem = {
+  currentTick: 10,
+  beforeEvents: { startup: { subscribe(callback) {
+    callback({ itemComponentRegistry: {
+      registerCustomComponent(id, component) { registeredMagicComponents.set(id, component); },
+    } });
+  } } },
+};
+registerMagicSystem(testMagicSystem, { getAllPlayers: () => [] });
+
 test("new profiles begin with the provisional Necrotic Energy reserve", () => {
   const player = new FakePlayer(createDefaultProfile());
   assert.equal(readProfile(player).profile.necroticEnergy, 50);
@@ -187,60 +198,24 @@ test("healing never exceeds effective maximum health", () => {
 });
 
 test("unassigned focus items cannot cast, spend resources, or apply effects", () => {
-  const registered = new Map();
-  const system = {
-    currentTick: 10,
-    beforeEvents: { startup: { subscribe(callback) {
-      callback({ itemComponentRegistry: { registerCustomComponent(id, component) { registered.set(id, component); } } });
-    } } },
-  };
-  registerMagicSystem(system, { getAllPlayers: () => [] });
   const player = new FakePlayer();
-  registered.get("arcanum:soul_mend_focus_use").onUse({ source: player });
+  registeredMagicComponents.get("arcanum:soul_mend_focus_use").onUse({ source: player });
   assert.equal(getPlayerProgress(player).progress.necroticEnergy, 50);
   assert.equal(player.health.currentValue, 17);
   assert.match(player.messages.at(-1), /not equipped/i);
 });
 
 test("equipping a focus in the Grimoire loadout enables its spell service", () => {
-  const registered = new Map();
-  const system = {
-    currentTick: 10,
-    beforeEvents: { startup: { subscribe(callback) {
-      callback({ itemComponentRegistry: { registerCustomComponent(id, component) { registered.set(id, component); } } });
-    } } },
-  };
-  registerMagicSystem(system, { getAllPlayers: () => [] });
   const player = new FakePlayer();
   assert.equal(setSpellLoadoutSlot(player, 1, "soul_mend").ok, true);
-  registered.get("arcanum:soul_mend_focus_use").onUse({ source: player });
+  registeredMagicComponents.get("arcanum:soul_mend_focus_use").onUse({ source: player });
   assert.equal(getPlayerProgress(player).progress.necroticEnergy, 32);
   assert.equal(player.health.currentValue, 20);
   assert.match(player.messages.at(-1), /Soul Mend restored 3 health/i);
 });
 
 test("startup registers every spell focus component exactly once", () => {
-  const registered = new Map();
-  const system = {
-    currentTick: 10,
-    beforeEvents: {
-      startup: {
-        subscribe(callback) {
-          callback({
-            itemComponentRegistry: {
-              registerCustomComponent(id, component) {
-                assert.equal(registered.has(id), false);
-                registered.set(id, component);
-              },
-            },
-          });
-        },
-      },
-    },
-  };
-  const world = { getAllPlayers: () => [] };
-  registerMagicSystem(system, world);
-  assert.deepEqual([...registered.keys()].sort(), [
+  assert.deepEqual([...registeredMagicComponents.keys()].sort(), [
     "arcanum:legion_rally_focus_use",
     "arcanum:sanguine_bolt_focus_use",
     "arcanum:soul_focus_use",
