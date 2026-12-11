@@ -12,7 +12,8 @@ This roadmap is ordered to prevent gameplay work from being built on an unstable
 ## Stage 2 — design specifications
 
 - [x] Document the v1 player-profile schema, resource identities, persistence policy, and mutation invariants; keep rank ordering provisional until progression design is approved.
-- [ ] Finalize resource caps, regeneration, spell costs, progression unlock costs, and death/recovery rules.
+- [x] Define provisional playtest values for Necrotic Energy cap, regeneration, and the first spell cost; final balance remains open.
+- [ ] Finalize progression unlock costs and death/recovery rules.
 - [ ] Specify command capacity, ownership, and multiplayer recovery rules.
 - [ ] Create complete entity design sheets before modeling or behavior implementation.
 
@@ -21,7 +22,7 @@ This roadmap is ordered to prevent gameplay work from being built on an unstable
 - [x] Implement versioned player profile persistence.
 - [x] Implement centralized Soul Essence and Necrotic Energy ledger operations.
 - [x] Implement guarded one-rank progression transitions.
-- [ ] Implement resource sources, regeneration, and the first complete spell loop.
+- [x] Implement passive Necrotic Energy regeneration and the first castable spell loop (Soul Focus → Soul Drain).
 - [ ] Add player-facing status UI after the gameplay loop and API are validated.
 
 ## Stage 4 — first undead roster
