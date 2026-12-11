@@ -71,12 +71,23 @@ test("invalid stats, duplicate achievements and unknown events fail validation",
 });
 
 test("Soul Essence reward updates balance, lifetime statistic, Chronicle and achievement atomically", () => {
-  const player = new FakePlayer(); const result = creditSoulEssenceReward(player);
+  const player = new FakePlayer(); const result = creditSoulEssenceReward(player, "reward-1");
   assert.equal(result.ok, true); assert.equal(result.profile.soulEssence, 1);
   assert.equal(result.profile.stats.soulEssenceEarned, 1);
   assert.deepEqual(result.unlockedAchievements, ["essence_awakening"]);
   assert.equal(result.profile.chronicle.at(-1), "soul_essence_earned");
   assert.deepEqual(player.messages, ["§6Achievement unlocked: §fFirst Echo§6."]);
+});
+
+test("Soul Essence reward receipts make repeated credits idempotent", () => {
+  const player = new FakePlayer();
+  const first = creditSoulEssenceReward(player, "entity-123");
+  const duplicate = creditSoulEssenceReward(player, "entity-123");
+  assert.equal(first.ok, true);
+  assert.equal(duplicate.ok, true);
+  assert.equal(duplicate.duplicate, true);
+  assert.equal(readProfile(player).profile.soulEssence, 1);
+  assert.deepEqual(readProfile(player).profile.soulEssenceReceipts, ["entity-123"]);
 });
 
 test("successful action events unlock achievements once and update lifetime counters", () => {
@@ -104,5 +115,5 @@ test("unknown events and failed persistence do not mutate player data", () => {
   assert.equal(recordPlayerEvent(player, "fake_event").error, "player_event_unknown");
   assert.equal(player.properties.get("arcanum:player_profile"), before);
   player.failWrites = true;
-  assert.equal(creditSoulEssenceReward(player).error, "profile_write_failed");
+  assert.equal(creditSoulEssenceReward(player, "reward-failed").error, "profile_write_failed");
 });
