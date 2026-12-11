@@ -6,10 +6,10 @@ export function registerSystem(systemId, initializer) {
     throw new TypeError("systemId must be a non-empty string");
   }
   if (typeof initializer !== "function") {
-    throw new TypeError(\`Initializer for \${systemId} must be a function\`);
+    throw new TypeError("Initializer for " + systemId + " must be a function");
   }
   if (initializers.has(systemId)) {
-    throw new Error(\`System already registered: \${systemId}\`);
+    throw new Error("System already registered: " + systemId);
   }
   if (initialized) {
     throw new Error("Systems cannot be registered after initialization");
@@ -25,7 +25,7 @@ export function initializeSystems(context) {
     try {
       initializer(context);
     } catch (error) {
-      console.error(\`[Arcanum of the Dead] System initialization failed (\${systemId}).\`, error);
+      console.error("[Arcanum of the Dead] System initialization failed (" + systemId + ").", error);
     }
   }
 }
