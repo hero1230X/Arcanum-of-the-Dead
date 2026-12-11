@@ -10,7 +10,7 @@
     "components": {
       "minecraft:icon": "arcanum_bone_sigil",
       "minecraft:display_name": {
-        "value": "Bone Sigil"
+        "value": "item.arcanum:bone_sigil.name"
       },
       "minecraft:max_stack_size": 1,
       "minecraft:hand_equipped": true,
