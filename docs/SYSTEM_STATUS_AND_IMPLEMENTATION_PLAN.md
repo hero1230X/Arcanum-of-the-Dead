@@ -1,6 +1,6 @@
 # Arcanum of the Dead — implementation status and next sequence
 
-**Baseline:** repository state reconciled against the current `main` plus the implementation commits represented by the open documentation PR.  
+**Baseline:** repository state reconciled against current `main` after the 0.1.2 Soul Essence reward merge.  
 **Target:** Minecraft Bedrock 1.26.70; stable Script API dependencies only.  
 **Purpose:** prevent design proposals, merged code, and live-game acceptance from being confused.
 
