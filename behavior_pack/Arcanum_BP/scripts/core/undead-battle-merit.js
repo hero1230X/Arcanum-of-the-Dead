@@ -107,7 +107,7 @@ export function awardUndeadBattleMerit(entity, amount) {
   };
   const saved = writeUndeadProgression(entity, updated);
   if (!saved.ok) return saved;
-  const visualSync = nextRank !== previous.rank ? applyUndeadVisualRank(entity, nextRank) : { ok: true, changed: false };
+  const visualSync = nextRank !== previous.rank ? applyUndeadVisualRank(entity, nextRank, updated.evolutionPath) : { ok: true, changed: false };
   return {
     ok: true, awarded: nextMerit - previous.battleMerit, progression: updated,
     advanced: newIndex > oldIndex, previousRank: previous.rank, newRank: nextRank, visualSync,

@@ -162,6 +162,17 @@ export function writeUndeadProgression(entity, record) {
   return { ok: true, progression: record };
 }
 
+export function selectUndeadEvolution(entity, evolutionPath) {
+  if (!UNDEAD_EVOLUTION_PATHS.includes(evolutionPath)) return { ok: false, error: "undead_progression_path_invalid" };
+  const loaded = readUndeadProgression(entity);
+  if (!loaded.ok) return loaded;
+  if (loaded.progression.battleMerit < 650) return { ok: false, error: "undead_progression_champion_required" };
+  if (loaded.progression.evolutionPath !== null) return { ok: false, error: "undead_progression_evolution_already_selected" };
+  const updated = { ...loaded.progression, evolutionPath, rank: loaded.progression.battleMerit >= MAX_UNDEAD_BATTLE_MERIT ? "legendary" : "champion" };
+  const saved = writeUndeadProgression(entity, updated);
+  return saved.ok ? { ok: true, progression: updated } : saved;
+}
+
 export function initializeUndeadProgression(entity, baseTier = "tier_1") {
   const existing = readUndeadProgression(entity);
   if (existing.ok) return existing;
