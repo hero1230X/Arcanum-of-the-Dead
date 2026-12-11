@@ -33,7 +33,8 @@ This roadmap distinguishes implemented code from design-only features and live-g
 ## Stage 4 — first undead and shared army services
 
 - [x] Implement the original Skeleton Warrior frontline entity and its BP/RP assets.
-- [x] Implement Grimoire Raise Dead, Follow/Guard/Assault orders, owner verification, a three-unit per-player limit, a 128-unit world registry limit, and death cleanup.
+- [x] Implement Grimoire Raise Dead, targeted Follow/Guard/Assault orders, owner verification, a three-unit per-player limit, a 128-unit world registry limit, and death cleanup.
+- [x] Implement multi-unit Follow/Guard/Assault orders, Recall All (Follow), and confirmed individual Warrior dismissal with registry rollback on removal failure.
 - [ ] Implement additional Arcanum-native unit roles using the shared ownership/command services.
 - [ ] Expand regression coverage for each later unit's behavior, animation, geometry, texture, identifiers, and references.
 - [ ] Complete in-game validation of Skeleton Warrior AI, pathing, animation playback, and combat behavior.
@@ -45,7 +46,8 @@ This roadmap distinguishes implemented code from design-only features and live-g
 - [x] Implement four branch-specific evolved forms, dedicated render states, stats, abilities, and Grimoire choice/confirmation.
 - [x] Implement persistent rank notifications and same-owner Legion Resonance/recovery.
 - [x] Implement Soulrender's bounded secondary-target sweep with target exclusions and recursion guard.
-- [ ] Implement recall/despawn, resurrection, equipment upgrades, multi-unit orders, and additional recruit unlocks.
+- [x] Implement Recall All as a server-validated group Follow order and confirmed individual dismissal.
+- [ ] Implement formations, resurrection, equipment upgrades, and additional recruit unlocks.
 - [ ] Verify long-session persistence, offline owner behavior, multiplayer edge cases, and live combat progression.
 
 ## Stage 6 — player-facing magic, rituals, economy, and stations
