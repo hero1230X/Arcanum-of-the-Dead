@@ -102,10 +102,16 @@ test("resource overflow is rejected without changing the balance", () => {
   assert.equal(player.properties.get("arcanum:player_profile"), before);
 });
 
-test("rank promotion permits only the next rank", () => {
+test("rank promotion requires the next rank and its progression milestones", () => {
   const player = new FakePlayer();
-  assert.equal(promotePlayer(player, "gravecaller").ok, true);
   assert.equal(promotePlayer(player, "deathweaver").error, "rank_transition_invalid");
+  assert.equal(promotePlayer(player, "gravecaller").error, "rank_requirements_unmet");
+  const profile = createDefaultProfile();
+  profile.stats.soulEssenceEarned = 3;
+  profile.stats.skeletonWarriorsRaised = 1;
+  profile.schoolMastery.necromancy = 100;
+  player.properties.set("arcanum:player_profile", JSON.stringify(profile));
+  assert.equal(promotePlayer(player, "gravecaller").ok, true);
   assert.equal(getPlayerProgress(player).progress.rank, "gravecaller");
 });
 
