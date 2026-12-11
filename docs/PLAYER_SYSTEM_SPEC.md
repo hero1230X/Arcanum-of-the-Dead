@@ -94,6 +94,16 @@ The six schools are Soulcraft, Necromancy, Death Magic, Blood Magic, Curses, and
 - Requirements are checked again at commit time; stale UI state cannot bypass them.
 - No promotion grants a resource or combat stat yet. These thresholds are provisional until the acquisition rate and full progression loop receive retail playtesting.
 
+## Titles and player legacy
+
+- Eight titles are available from persistent player milestones and current rank: Initiate of the Veil, Soulkeeper, Adept of the Siphon, Grave Commander, Oathkeeper, Deathweaver, Lich Lord, and Eternal Sovereign.
+- Unlocks are derived from the existing profile's permanent achievement IDs and rank. There is no duplicate title-unlock ledger and no profile schema migration.
+- The active title ID is stored separately in the player dynamic property `arcanum:active_title`.
+- New players use Initiate of the Veil as the default title without writing a new property.
+- The Grimoire's Titles & Legacy page lists unlocked and locked titles and allows selection only from unlocked entries.
+- Invalid, unknown, or locked title values fail closed. A failed write never reports a successful selection.
+- Titles are identity/presentation rewards only. They do not grant stats, resources, combat effects, rank progress, or army capacity.
+
 ## Multiplayer and authority
 
 - Profile creation/migration and all mutations are server-side.
@@ -108,5 +118,5 @@ The six schools are Soulcraft, Necromancy, Death Magic, Blood Magic, Curses, and
 - Balance Soul Essence source rates against future sinks before adding costs.
 - Add mastery-gated spell unlocks only after the initial spell roster and balance are playtested.
 - Add transactional ritual services and original Arcanum stations.
-- Add structures, exploration records, relics, titles, and broader collection systems.
+- Add structures, exploration records, relics, and broader collection systems. Titles are now implemented.
 - Validate the exact packaged artifact in retail Bedrock on Android; automated gates do not constitute runtime acceptance.
