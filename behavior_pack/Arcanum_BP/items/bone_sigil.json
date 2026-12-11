@@ -8,7 +8,7 @@
       }
     },
     "components": {
-      "minecraft:icon": "arcanum_bone_sigil",
+      "minecraft:icon": "hero1230x_arcanum_of_the_dead_bone_sigil",
       "minecraft:display_name": {
         "value": "item.arcanum:bone_sigil.name"
       },
