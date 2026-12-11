@@ -1,7 +1,7 @@
 const REGISTRY_PROPERTY = "arcanum:army_registry";
 const REGISTRY_SCHEMA_VERSION = 1;
 const MAX_REGISTRY_BYTES = 32768;
-const MAX_ARMY_ENTRIES = 128;
+export const MAX_ARMY_ENTRIES = 128;
 export const MAX_UNDEAD_PER_PLAYER = 3;
 
 function hasExactKeys(value, expected) {
