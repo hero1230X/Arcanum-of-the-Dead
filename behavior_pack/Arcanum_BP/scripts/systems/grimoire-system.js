@@ -118,7 +118,7 @@ async function showDossier(player, world) {
     "\nChampion paths chosen: " + stats.championPathsChosen +
     "\nAchievements: " + chronicle.summary.unlockedAchievementCount + "/" + chronicle.summary.totalAchievementCount +
     "\n\nSOUL ESSENCE SOURCE\nEarn 1 from an eligible naturally spawned hostile monster when you are the top direct player damage contributor and deal at least 3 damage. Daily limit: 10. " +
-    "\n\nPROGRESSION\nPlayer-rank requirements, school mastery, and spending costs are not implemented; no costs or rank changes are applied by this page."
+    "\n\nPROGRESSION\nPlayer-rank requirements and spending costs are not implemented. School mastery is tracked separately for all six schools. No costs or rank changes are applied by this page."
 
   const form = new ActionFormData()
     .title("Necromancer Dossier")
