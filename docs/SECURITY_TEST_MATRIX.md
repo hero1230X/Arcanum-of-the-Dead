@@ -10,6 +10,7 @@ For each feature PR mark every row Pass, Fail, N/A (with reason), or Not run. No
 | Replay/race | repeated event, rapid burst, interrupted action | idempotency output |
 | Resource control | command limit, rate limit, max work batch | stress/boundary output |
 | Persistence | current/old version, unknown version, corrupt/partial/oversize save | migration tests |
+| Legion memorial | owner-scoped records, progression snapshot validation, bounded history, duplicate death events, resurrection reservation, failed registry/cleanup recovery | `army-memorial.test.js` and `army-resurrection.test.js` |
 | References | identifiers, geometry, textures, animation, controllers, sounds | static audit report |
 | API compatibility | stable dependency pin and documented API calls | manifest + Creator Tools |
 | CI security | action SHA pins, token permissions, CodeQL, secrets | Actions run URL |

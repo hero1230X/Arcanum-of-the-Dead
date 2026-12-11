@@ -48,7 +48,8 @@ This roadmap distinguishes implemented code from design-only features and live-g
 - [x] Implement persistent rank notifications and same-owner Legion Resonance/recovery.
 - [x] Implement Soulrender's bounded secondary-target sweep with target exclusions and recursion guard.
 - [x] Implement Recall All as a server-validated group Follow order and confirmed individual dismissal.
-- [ ] Implement formations, resurrection, equipment upgrades, and additional recruit unlocks.
+- [x] Implement bounded Legion Memorial records and Grimoire resurrection with progression restoration, owner/capacity checks, Necrotic Energy cost, and duplicate-recovery protection.
+- [ ] Implement formations, equipment upgrades, and additional recruit unlocks.
 - [ ] Verify long-session persistence, offline owner behavior, multiplayer edge cases, and live combat progression.
 
 ## Stage 6 — player-facing magic, rituals, economy, and stations

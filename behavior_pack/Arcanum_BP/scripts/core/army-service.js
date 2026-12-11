@@ -1,7 +1,19 @@
 import { MAX_ARMY_ENTRIES, registerArmyUnit, readArmyRegistry, countOwnedUndead, unregisterArmyUnit, isRegisteredArmyUnit } from "./army-registry.js";
-import { bindUndeadOwner, isUndeadOwnedBy } from "./army-ownership.js";
+import { ARMY_OWNER_PROPERTY, bindUndeadOwner, isUndeadOwnedBy } from "./army-ownership.js";
+import { adjustResource } from "./economy.js";
+import { applyUndeadVisualRank } from "./undead-visual-rank.js";
+import {
+  ARMY_MEMORIAL_RESURRECTION_PROPERTY,
+  clearArmyResurrectionEntity,
+  getArmyMemorialRecord,
+  listArmyMemorialRecords,
+  recordArmyDeath,
+  refreshArmyMemorialRecord,
+  removeArmyMemorialRecord,
+  setArmyResurrectionEntity,
+} from "./army-memorial.js";
 import { ARMY_COMMANDS, setArmyCommand } from "./army-commands.js";
-import { initializeUndeadProgression } from "./undead-progression.js";
+import { initializeUndeadProgression, readUndeadProgression, writeUndeadProgression } from "./undead-progression.js";
 import { recordPlayerEvent } from "./player-chronicle.js";
 import { recordSchoolMastery } from "./school-mastery.js";
 
@@ -157,7 +169,240 @@ export function recordUndeadDeath(world, entity) {
   if (!entity || entity.typeId !== SKELETON_WARRIOR_ID || typeof entity.id !== "string") {
     return { ok: true, removed: false };
   }
-  return unregisterArmyUnit(world, entity.id);
+  let ownerId;
+  try {
+    const value = entity.getDynamicProperty(ARMY_OWNER_PROPERTY);
+    if (typeof value === "string" && value.length > 0) ownerId = value;
+  } catch { /* An invalid owner record is not resurrectable. */ }
+
+  let memorial = { ok: true, recorded: false };
+  if (ownerId) {
+    let engineOwnerVerified = false;
+    let previousMemorialId;
+    try {
+      const tameable = entity.getComponent("minecraft:tameable");
+      engineOwnerVerified = Boolean(tameable && tameable.isTamed && tameable.tamedToPlayerId === ownerId);
+      const marker = entity.getDynamicProperty(ARMY_MEMORIAL_RESURRECTION_PROPERTY);
+      if (typeof marker === "string" && marker.length > 0) previousMemorialId = marker;
+    } catch { /* Unverifiable engine ownership is not eligible for resurrection. */ }
+    const registration = isRegisteredArmyUnit(world, entity.id, ownerId);
+    const progression = readUndeadProgression(entity);
+    if (engineOwnerVerified && registration.ok && registration.registered && progression.ok) {
+      if (previousMemorialId) {
+        const refreshed = refreshArmyMemorialRecord(
+          world, ownerId, previousMemorialId, entity, progression.progression
+        );
+        memorial = refreshed.error === "army_memorial_record_not_found"
+          ? recordArmyDeath(world, entity, ownerId, progression.progression)
+          : refreshed;
+      } else {
+        memorial = recordArmyDeath(world, entity, ownerId, progression.progression);
+      }
+    }
+  }
+  const removed = unregisterArmyUnit(world, entity.id);
+  if (!removed.ok) return removed;
+  if (!memorial.ok) return { ok: false, error: memorial.error, removed: removed.removed };
+  return memorial.recorded === true || memorial.refreshed === true
+    ? {
+      ok: true,
+      removed: removed.removed,
+      memorialRecorded: true,
+      ...(memorial.refreshed === true ? { memorialRefreshed: true } : {}),
+    }
+    : { ok: true, removed: removed.removed };
+}
+
+export const SKELETON_WARRIOR_RESURRECTION_COST = 25;
+
+function findMemorialEntity(world, recordId, entityId) {
+  for (const dimensionId of ["overworld", "nether", "the_end"]) {
+    try {
+      const dimension = world.getDimension(dimensionId);
+      for (const entity of dimension.getEntities({ type: SKELETON_WARRIOR_ID })) {
+        if (!entity || entity.isValid === false) continue;
+        if (entityId && entity.id === entityId) return entity;
+        if (entity.getDynamicProperty(ARMY_MEMORIAL_RESURRECTION_PROPERTY) === recordId) return entity;
+      }
+    } catch {
+      // Only loaded entities can be reconciled; unavailable dimensions are skipped.
+    }
+  }
+  return undefined;
+}
+
+function finalizeResurrection(world, player, record, unit) {
+  if (!unit || unit.isValid === false ||
+      unit.getDynamicProperty(ARMY_MEMORIAL_RESURRECTION_PROPERTY) !== record.recordId ||
+      !isUndeadOwnedBy(unit, player)) {
+    return { ok: false, error: "army_resurrection_entity_verification_failed" };
+  }
+  const registered = isRegisteredArmyUnit(world, unit.id, player.id);
+  if (!registered.ok) return registered;
+  if (!registered.registered) {
+    const added = registerArmyUnit(world, unit.id, player.id);
+    if (!added.ok) return added;
+  }
+  const removed = removeArmyMemorialRecord(world, player.id, record.recordId);
+  if (!removed.ok) {
+    return { ok: false, error: "army_memorial_cleanup_failed", cause: removed.error, entityId: unit.id };
+  }
+  return { ok: true, resurrected: true, recovered: true, entityId: unit.id, progression: record };
+}
+
+function rollbackResurrection(world, player, record, unit, cause) {
+  let removed = false;
+  try {
+    unit.remove();
+    removed = unit.isValid === false;
+  } catch {
+    removed = unit.isValid === false;
+  }
+  if (!removed) {
+    let recoverable = false;
+    try {
+      recoverable = unit.getDynamicProperty(ARMY_MEMORIAL_RESURRECTION_PROPERTY) === record.recordId &&
+        isUndeadOwnedBy(unit, player) && readUndeadProgression(unit).ok;
+    } catch { /* Do not register an entity whose ownership or progression cannot be verified. */ }
+    if (recoverable) {
+      const reserved = setArmyResurrectionEntity(world, player.id, record.recordId, unit.id);
+      const registered = reserved.ok ? registerArmyUnit(world, unit.id, player.id) : reserved;
+      return {
+        ok: false,
+        error: "army_resurrection_rollback_incomplete",
+        cause,
+        reservationSaved: reserved.ok,
+        registrationSaved: registered.ok,
+        entityId: unit.id,
+      };
+    }
+    return { ok: false, error: "army_resurrection_rollback_incomplete", cause, entityId: unit.id };
+  }
+  clearArmyResurrectionEntity(world, player.id, record.recordId, unit.id);
+  const refund = adjustResource(player, "necrotic_energy", SKELETON_WARRIOR_RESURRECTION_COST, "credit");
+  return refund.ok
+    ? { ok: false, error: cause }
+    : { ok: false, error: "army_resurrection_refund_failed", cause, refundError: refund.error };
+}
+
+export function listOwnedArmyMemorial(world, player) {
+  if (!isValidPlayer(player)) return { ok: false, error: "commander_invalid" };
+  return listArmyMemorialRecords(world, player.id);
+}
+
+export function resurrectSkeletonWarrior(world, player, recordId) {
+  if (!isValidPlayer(player) || typeof recordId !== "string" || recordId.length < 1 || recordId.length > 128) {
+    return { ok: false, error: "army_resurrection_input_invalid" };
+  }
+  const loaded = getArmyMemorialRecord(world, player.id, recordId);
+  if (!loaded.ok) return loaded;
+  const record = loaded.record;
+
+  if (record.resurrectionEntityId !== null) {
+    const registered = isRegisteredArmyUnit(world, record.resurrectionEntityId, player.id);
+    if (!registered.ok) return registered;
+    if (registered.registered) {
+      const registeredUnit = findMemorialEntity(world, record.recordId, record.resurrectionEntityId);
+      if (!registeredUnit) return { ok: false, error: "army_resurrection_recovery_pending" };
+      return finalizeResurrection(world, player, record, registeredUnit);
+    }
+    const pendingUnit = findMemorialEntity(world, record.recordId, record.resurrectionEntityId);
+    if (!pendingUnit) {
+      return { ok: false, error: "army_resurrection_recovery_pending" };
+    }
+    return finalizeResurrection(world, player, record, pendingUnit);
+  }
+
+  const orphaned = findMemorialEntity(world, record.recordId);
+  if (orphaned) {
+    const reserved = setArmyResurrectionEntity(world, player.id, record.recordId, orphaned.id);
+    if (!reserved.ok) return reserved;
+    return finalizeResurrection(world, player, record, orphaned);
+  }
+
+  const roster = readArmyRegistry(world);
+  if (!roster.ok) return roster;
+  const ownedCount = countOwnedUndead(world, player.id);
+  if (!ownedCount.ok) return ownedCount;
+  if (ownedCount.count >= 3) return { ok: false, error: "army_capacity_reached" };
+  if (roster.registry.units.length >= MAX_ARMY_ENTRIES) {
+    return { ok: false, error: "army_world_capacity_reached" };
+  }
+
+  const spend = adjustResource(player, "necrotic_energy", SKELETON_WARRIOR_RESURRECTION_COST, "spend");
+  if (!spend.ok) return spend.error === "insufficient_resource"
+    ? { ok: false, error: "army_resurrection_energy_insufficient" }
+    : spend;
+
+  const location = spawnLocationFor(player);
+  if (!location) {
+    const refund = adjustResource(player, "necrotic_energy", SKELETON_WARRIOR_RESURRECTION_COST, "credit");
+    return refund.ok
+      ? { ok: false, error: "summon_location_invalid" }
+      : { ok: false, error: "army_resurrection_refund_failed", cause: "summon_location_invalid", refundError: refund.error };
+  }
+
+  let unit;
+  try {
+    unit = player.dimension.spawnEntity(SKELETON_WARRIOR_ID, location);
+  } catch {
+    const refund = adjustResource(player, "necrotic_energy", SKELETON_WARRIOR_RESURRECTION_COST, "credit");
+    return refund.ok
+      ? { ok: false, error: "summon_spawn_failed" }
+      : { ok: false, error: "army_resurrection_refund_failed", cause: "summon_spawn_failed", refundError: refund.error };
+  }
+  if (!unit || typeof unit.id !== "string") {
+    const refund = adjustResource(player, "necrotic_energy", SKELETON_WARRIOR_RESURRECTION_COST, "credit");
+    return refund.ok
+      ? { ok: false, error: "summon_spawn_failed" }
+      : { ok: false, error: "army_resurrection_refund_failed", cause: "summon_spawn_failed", refundError: refund.error };
+  }
+
+  const ownership = bindUndeadOwner(unit, player);
+  if (!ownership.ok) return rollbackResurrection(world, player, record, unit, ownership.error);
+  const restoredProgression = {
+    schemaVersion: 1,
+    baseTier: record.baseTier,
+    rank: record.rank,
+    battleMerit: record.battleMerit,
+    evolutionPath: record.evolutionPath,
+    pendingNotifications: [...record.pendingNotifications],
+  };
+  const progression = writeUndeadProgression(unit, restoredProgression);
+  if (!progression.ok) return rollbackResurrection(world, player, record, unit, progression.error);
+  const visual = applyUndeadVisualRank(unit, record.rank, record.evolutionPath);
+  if (!visual.ok) return rollbackResurrection(world, player, record, unit, visual.error);
+  try {
+    unit.setDynamicProperty(ARMY_MEMORIAL_RESURRECTION_PROPERTY, record.recordId);
+    if (unit.getDynamicProperty(ARMY_MEMORIAL_RESURRECTION_PROPERTY) !== record.recordId) {
+      return rollbackResurrection(world, player, record, unit, "army_resurrection_marker_write_failed");
+    }
+    unit.nameTag = record.name;
+  } catch {
+    return rollbackResurrection(world, player, record, unit, "army_resurrection_marker_write_failed");
+  }
+
+  const reserved = setArmyResurrectionEntity(world, player.id, record.recordId, unit.id);
+  if (!reserved.ok) {
+    return { ok: false, error: "army_resurrection_recovery_pending", cause: reserved.error, entityId: unit.id };
+  }
+  const registration = registerArmyUnit(world, unit.id, player.id);
+  if (!registration.ok) {
+    return { ok: false, error: "army_resurrection_recovery_pending", cause: registration.error, entityId: unit.id };
+  }
+  const removed = removeArmyMemorialRecord(world, player.id, record.recordId);
+  if (!removed.ok) {
+    return { ok: false, error: "army_memorial_cleanup_failed", cause: removed.error, entityId: unit.id };
+  }
+  return {
+    ok: true,
+    resurrected: true,
+    recovered: false,
+    entityId: unit.id,
+    ownedCount: registration.count,
+    progression: restoredProgression,
+    necroticEnergySpent: SKELETON_WARRIOR_RESURRECTION_COST,
+  };
 }
 
 

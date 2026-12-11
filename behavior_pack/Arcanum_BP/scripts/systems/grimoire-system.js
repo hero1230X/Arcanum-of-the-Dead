@@ -3,7 +3,7 @@ import { countOwnedUndead, isRegisteredArmyUnit } from "../core/army-registry.js
 import { getPlayerProgress } from "../core/economy.js";
 import { getSchoolMasteries } from "../core/school-mastery.js";
 import { getPlayerChronicle, recordPlayerEvent } from "../core/player-chronicle.js";
-import { commandAllOwnedSkeletonWarriors, commandNearestSkeletonWarrior, dismissOwnedSkeletonWarrior, recallOwnedSkeletonWarriors, summonSkeletonWarrior } from "../core/army-service.js";
+import { commandAllOwnedSkeletonWarriors, commandNearestSkeletonWarrior, dismissOwnedSkeletonWarrior, listOwnedArmyMemorial, recallOwnedSkeletonWarriors, resurrectSkeletonWarrior, SKELETON_WARRIOR_RESURRECTION_COST, summonSkeletonWarrior } from "../core/army-service.js";
 import { isUndeadOwnedBy } from "../core/army-ownership.js";
 import { acknowledgeRankNotification } from "../core/undead-battle-merit.js";
 import { readUndeadProgression, selectUndeadEvolution } from "../core/undead-progression.js";
@@ -200,6 +200,7 @@ async function showLegion(player, world) {
     .button("Recall All — Follow")
     .button("Group Order: Guard")
     .button("Group Order: Assault")
+    .button("Legion Memorial — Restore Fallen Warriors")
     .button("Back");
   try {
     const response = await form.show(player);
@@ -235,6 +236,10 @@ async function showLegion(player, world) {
           ? "§7Look at one of your Skeleton Warriors within 10 blocks, then choose an order."
           : "§cThe order was rejected (" + String(result.error || "unknown_error") + ").");
       await showLegion(player, world);
+      return;
+    }
+    if (response.selection === 8) {
+      await showLegionMemorial(player, world, page);
       return;
     }
     if (response.selection >= 5 && response.selection <= 7) {
@@ -460,6 +465,117 @@ async function confirmEvolutionChoice(player, world, entity, path) {
     await showWarriorProfile(player, world, entity);
   } catch {
     notify(player, "§7The evolution confirmation could not be completed. The branch was not reported as selected.");
+  }
+}
+
+async function showLegionMemorial(player, world, page = 0) {
+  if (!isUsablePlayer(player)) return;
+  const memorial = listOwnedArmyMemorial(world, player);
+  if (!memorial.ok) {
+    notify(player, "§cThe Legion Memorial could not be read. Its saved records were not changed.");
+    return;
+  }
+  if (memorial.records.length === 0) {
+    notify(player, "§7No fallen Skeleton Warriors are recorded in your Legion Memorial.");
+    await showLegion(player, world);
+    return;
+  }
+  const pageSize = 8;
+  const pageCount = Math.ceil(memorial.records.length / pageSize);
+  const safePage = Math.max(0, Math.min(pageCount - 1, Number.isInteger(page) ? page : 0));
+  const startIndex = safePage * pageSize;
+  const entries = memorial.records.slice(startIndex, startIndex + pageSize);
+  const form = new ActionFormData()
+    .title("Legion Memorial")
+    .body(
+      "Fallen warriors are preserved here with their individual Battle Merit and permanent evolution path. " +
+      "Restoration creates the warrior near you and costs " + SKELETON_WARRIOR_RESURRECTION_COST +
+      " Necrotic Energy. Soul Essence is not charged.\n\n" +
+      "Showing " + (startIndex + 1) + "–" + (startIndex + entries.length) + " of " + memorial.records.length + " records."
+    );
+  for (const record of entries) {
+    const pathLabel = getEvolutionPathLabel(record.evolutionPath);
+    form.button(
+      record.name + "\n" + rankName(record.rank) + " — " + record.battleMerit + "/1000 Merit" +
+      (pathLabel ? "\n" + pathLabel : "")
+    );
+  }
+  let previousIndex = -1;
+  let nextIndex = -1;
+  let backIndex;
+  let buttonIndex = entries.length;
+  if (safePage > 0) {
+    previousIndex = buttonIndex;
+    form.button("Previous Page");
+    buttonIndex += 1;
+  }
+  if (safePage + 1 < pageCount) {
+    nextIndex = buttonIndex;
+    form.button("Next Page");
+    buttonIndex += 1;
+  }
+  backIndex = buttonIndex;
+  form.button("Back to Legion");
+  try {
+    const response = await form.show(player);
+    if (response.canceled || response.selection === undefined) return;
+    if (response.selection < entries.length) {
+      const selected = entries[response.selection];
+      if (selected) await confirmResurrection(player, world, selected, safePage);
+      return;
+    }
+    if (response.selection === previousIndex) {
+      await showLegionMemorial(player, world, safePage - 1);
+      return;
+    }
+    if (response.selection === nextIndex) {
+      await showLegionMemorial(player, world, safePage + 1);
+      return;
+    }
+    if (response.selection === backIndex) await showLegion(player, world);
+  } catch {
+    notify(player, "§7The Legion Memorial could not be opened. Try again.");
+  }
+}
+
+async function confirmResurrection(player, world, record, page = 0) {
+  if (!isUsablePlayer(player)) return;
+  const path = getEvolutionPathLabel(record.evolutionPath) || "No Champion branch selected";
+  const form = new MessageFormData()
+    .title("Restore Fallen Warrior")
+    .body(
+      "Restore " + record.name + "?\n\n" +
+      "Rank: " + rankName(record.rank) + "\nBattle Merit: " + record.battleMerit + "/1000" +
+      "\nPath: " + path +
+      "\nLast known site: " + record.deathLocation.x + ", " + record.deathLocation.y + ", " +
+      record.deathLocation.z + " (" + record.deathDimension + ")" +
+      "\n\nThe warrior will return near you with its recorded progression. " +
+      "Cost: " + SKELETON_WARRIOR_RESURRECTION_COST + " Necrotic Energy. This consumes the memorial record."
+    )
+    .button1("Restore Warrior")
+    .button2("Keep Memorial");
+  try {
+    const response = await form.show(player);
+    if (response.canceled || response.selection !== 0) {
+      await showLegionMemorial(player, world, page);
+      return;
+    }
+    const result = resurrectSkeletonWarrior(world, player, record.recordId);
+    if (result.ok) {
+      notify(player, "§5" + record.name + " has returned to your legion with its recorded Battle Merit and evolution path.");
+      await showLegion(player, world);
+      return;
+    }
+    const messages = {
+      army_resurrection_energy_insufficient: "You need " + SKELETON_WARRIOR_RESURRECTION_COST + " Necrotic Energy to restore this warrior.",
+      army_capacity_reached: "Your legion is already at its 3-unit capacity.",
+      army_world_capacity_reached: "The world army registry is full.",
+      army_resurrection_recovery_pending: "A previous restoration is still being reconciled. No second warrior was created.",
+    };
+    notify(player, "§c" + (messages[result.error] || "Restoration failed safely (" + String(result.error || "unknown_error") + ")."));
+    await showLegionMemorial(player, world, page);
+  } catch {
+    notify(player, "§7The restoration confirmation failed. The memorial record was not intentionally consumed.");
   }
 }
 

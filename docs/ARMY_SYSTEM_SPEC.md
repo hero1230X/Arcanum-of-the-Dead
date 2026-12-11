@@ -10,7 +10,7 @@ Do not treat these Skeleton Warrior-specific mechanics as a completed universal 
 
 - The player receives one non-craftable `hero1230x_arcanum_of_the_dead:grimoire` starter artifact when inventory space is available.
 - The Grimoire opens **Raise and Evolve Legion** and **Rituals, Schools & Spells**.
-- The Legion section supports Raise Dead, inspection/evolution, individual dismissal with irreversible-loss confirmation, targeted Follow/Guard/Assault orders, group Guard/Assault orders, and Recall All (sets every loaded registered owned unit to Follow).
+- The Legion section supports Raise Dead, inspection/evolution, individual dismissal with irreversible-loss confirmation, targeted Follow/Guard/Assault orders, group Guard/Assault orders, Recall All (sets every loaded registered owned unit to Follow), and a Legion Memorial for restoring fallen Skeleton Warriors.
 - Orders require the player to look at an owned Skeleton Warrior within 10 blocks.
 - The second section is a functional six-school spellbook and separate mastery view. It describes the current Soul Drain, Soul Mend, Sanguine Bolt, Withering Hex, Raise Dead, and Legion Rally actions and their provisional costs/effects. Spell loadouts and ritual crafting remain unimplemented.
 - No per-undead crafting tokens or separate command items are used. Soul Focus remains the separate Soul Drain casting item.
@@ -30,7 +30,7 @@ Do not treat these Skeleton Warrior-specific mechanics as a completed universal 
 - Limits: 128 registered unit records per world and 3 owned units per player.
 - The registry is bounded to 32 KiB and validates records and duplicate entity IDs before use.
 - Malformed, oversized, duplicate, or unsupported registry data fails closed; it is never silently reset to an empty roster.
-- A dead Skeleton Warrior is removed from the registry on the server's entity-death event, freeing its slot even if its owner is offline.
+- A dead registered Skeleton Warrior is copied into the bounded Legion Memorial before its registry slot is freed. The death record preserves the individual Battle Merit, rank, permanent evolution path, pending notices, name, last known dimension, and location.
 - If owner binding or registry persistence fails during summoning, the new entity is removed.
 
 These limits are currently hard capacity rules, not a spendable Command Capacity resource in the player profile.
@@ -40,6 +40,17 @@ These limits are currently hard capacity rules, not a spendable Command Capacity
 - Raise Dead summons the currently unlocked Skeleton Warrior through the Grimoire's server-side army service.
 - No Soul Essence is charged for Raise Dead. A bounded earning source now exists: 1 Soul Essence for the top direct player damage contributor to an eligible naturally spawned hostile kill (minimum 3 player damage), capped at 10 rewards per player per Minecraft world day.
 - This source is not yet economy-balanced in retail Bedrock. Do not add summon costs, recruit fees, or other sinks until acquisition rates are measured and purchase transactions are tested.
+
+## Legion Memorial and resurrection
+
+- Dynamic property: `arcanum:army_memorial`, schema version `1`, bounded to 64 records and 32 KiB. The oldest record is discarded when the limit is exceeded. Records are filtered by the verified owner ID.
+- Only a registered Skeleton Warrior with a valid owner ID and validated progression record can create a memorial entry. Duplicate death callbacks cannot create duplicate records. Corrupt or unsupported memorial data fails closed.
+- The Grimoire displays each owner's fallen warriors and requires explicit confirmation before restoration.
+- Restoration costs 25 Necrotic Energy through the shared player resource ledger and does not spend Soul Essence. The warrior is recreated near the player, not teleported to its death site.
+- The restored entity receives the original base tier, Battle Merit, rank, permanent Champion path, pending rank notices, and name. The correct visual rank/evolution events are applied before registry registration.
+- Restoration enforces the existing 3-unit/player and 128-unit/world limits. The memorial record is consumed only after the new entity is registered.
+- If memorial cleanup fails after registration, the saved new-entity ID lets the next Grimoire attempt reconcile the existing unit instead of spawning or charging a second time. If a previous restoration cannot be reconciled because its entity is not loaded, the service fails closed and does not create a duplicate.
+- The death location is retained for the record and display only; it is not used as a spawn destination.
 
 ## Orders
 
@@ -146,7 +157,7 @@ There is no generic Champion model. After reaching Champion but before choosing 
 
 ## Not implemented / not yet runtime accepted
 
-- No resurrection, equipment upgrade, formations, or additional unlocked recruits.
+- Equipment upgrades, formations, and additional unlocked recruits remain unimplemented. Resurrection is implemented as a prototype and still needs live Bedrock testing.
 - No Soul Essence summon cost. The first bounded natural-hostile-kill earning source is implemented; its live acquisition rate is not yet balanced.
 - Offline owner cleanup beyond unit death is not implemented.
 - AI pathing, Guard home behavior, animation playback, visual fidelity, combat balance, aura effects, and live Bedrock event ordering still require in-game testing on the target retail version. Automated checks and Creator Tools validation do not replace that acceptance test.

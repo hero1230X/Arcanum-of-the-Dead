@@ -10,7 +10,7 @@ export function registerArmySystem(_systemApi, world) {
     activeWorld.afterEvents.entityDie.subscribe((event) => {
       const result = recordUndeadDeath(activeWorld, event.deadEntity);
       if (!result.ok) {
-        logger.error("Undead death could not be removed from the persistent army registry.", {
+        logger.error("Army death processing could not be fully committed.", {
           reason: result.error,
         });
       }
