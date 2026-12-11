@@ -170,7 +170,10 @@ export function selectUndeadEvolution(entity, evolutionPath) {
   if (!loaded.ok) return loaded;
   if (loaded.progression.battleMerit < 650) return { ok: false, error: "undead_progression_champion_required" };
   if (loaded.progression.evolutionPath !== null) return { ok: false, error: "undead_progression_evolution_already_selected" };
-  const updated = { ...loaded.progression, evolutionPath, rank: loaded.progression.battleMerit >= MAX_UNDEAD_BATTLE_MERIT ? "legendary" : "champion" };
+  const nextRank = loaded.progression.battleMerit >= MAX_UNDEAD_BATTLE_MERIT ? "legendary" : "champion";
+  const pendingNotifications = [...loaded.progression.pendingNotifications];
+  if (nextRank === "legendary" && !pendingNotifications.includes("legendary")) pendingNotifications.push("legendary");
+  const updated = { ...loaded.progression, evolutionPath, rank: nextRank, pendingNotifications };
   const saved = writeUndeadProgression(entity, updated);
   if (!saved.ok) return saved;
   const visualSync = applyUndeadVisualRank(entity, updated.rank, updated.evolutionPath);

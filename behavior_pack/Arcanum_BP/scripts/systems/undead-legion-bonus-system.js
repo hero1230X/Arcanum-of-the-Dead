@@ -1,6 +1,8 @@
 import { logger } from "../core/logger.js";
 import { registerSystem } from "../core/registry.js";
 import { ARMY_OWNER_PROPERTY } from "../core/army-ownership.js";
+import { readUndeadProgression } from "../core/undead-progression.js";
+import { getUndeadEvolutionProfile } from "../core/undead-evolution.js";
 import { isRegisteredArmyUnit } from "../core/army-registry.js";
 import {
   calculateLegionResonance,
@@ -67,6 +69,61 @@ function applyResonance(entity, resonance) {
   }
 }
 
+function distanceSquared(left, right) {
+  const dx = left.x - right.x;
+  const dy = left.y - right.y;
+  const dz = left.z - right.z;
+  return dx * dx + dy * dy + dz * dz;
+}
+
+function safelyAddEffect(entity, effect, duration, amplifier) {
+  try {
+    entity.addEffect(effect, duration, { amplifier, showParticles: false });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function applyEvolutionAbility(world, entity, tick) {
+  const loaded = readUndeadProgression(entity);
+  if (!loaded.ok) return;
+  const profile = getUndeadEvolutionProfile(loaded.progression.rank, loaded.progression.evolutionPath);
+  if (!profile) return;
+  const ability = profile.ability;
+
+  if (ability.kind === "defensive_aura") {
+    const radiusSquared = ability.radius * ability.radius;
+    safelyAddEffect(entity, "resistance", 40, ability.resistanceAmplifier);
+    for (const ally of nearbyAllies(world, entity)) {
+      if (distanceSquared(ally.location, entity.location) <= radiusSquared) {
+        safelyAddEffect(ally, "resistance", 40, ability.resistanceAmplifier);
+      }
+    }
+    const ownerId = ownerIdOf(entity);
+    if (ownerId) {
+      try {
+        const owner = world.getAllPlayers().find((player) =>
+          player.id === ownerId && player.isValid !== false &&
+          player.dimension?.id === entity.dimension?.id);
+        if (owner && distanceSquared(owner.location, entity.location) <= radiusSquared) {
+          safelyAddEffect(owner, "resistance", 40, ability.resistanceAmplifier);
+        }
+      } catch {
+        // Owner buffs are best-effort; the warrior's own aura remains active.
+      }
+    }
+    return;
+  }
+
+  if (ability.kind === "combat_surge") {
+    const lastCombat = lastCombatTick.get(entity.id) ?? Number.NEGATIVE_INFINITY;
+    if (tick - lastCombat > ability.combatWindowTicks) return;
+    safelyAddEffect(entity, "strength", 40, ability.strengthAmplifier);
+    safelyAddEffect(entity, "speed", 40, ability.speedAmplifier);
+  }
+}
+
 function recoverHealth(entity, amount) {
   try {
     const health = entity.getComponent("minecraft:health");
@@ -86,6 +143,7 @@ function processWarrior(world, entity, tick) {
   const allies = nearbyAllies(world, entity);
   const resonance = calculateLegionResonance(allies.length);
   applyResonance(entity, resonance);
+  applyEvolutionAbility(world, entity, tick);
 
   const lastCombat = lastCombatTick.get(entity.id) ?? Number.NEGATIVE_INFINITY;
   if (tick - lastCombat < UNDEAD_COMBAT_RECOVERY_DELAY_TICKS) return;
