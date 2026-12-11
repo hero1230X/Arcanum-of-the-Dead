@@ -6,7 +6,7 @@ const RESOURCE_FIELDS = Object.freeze({
 });
 
 export function adjustResource(player, resource, amount, operation) {
-  if (typeof resource !== "string" || !Object.hasOwn(RESOURCE_FIELDS, resource)) {
+  if (typeof resource !== "string" || !Object.prototype.hasOwnProperty.call(RESOURCE_FIELDS, resource)) {
     return { ok: false, error: "resource_unknown" };
   }
   const field = RESOURCE_FIELDS[resource];
