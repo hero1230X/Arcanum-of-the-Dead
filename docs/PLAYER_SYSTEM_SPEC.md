@@ -2,11 +2,11 @@
 
 ## Scope and implementation status
 
-This specification separates persistent player identity from player-rank balance. The profile stores the original resource/rank fields plus a bounded lifetime-stat record, achievement unlocks, and a recent event Chronicle. Player-rank experience thresholds, promotion requirements, Soul Essence costs, and school mastery is now tracked as a separate progression dimension, but rank promotion rules remain inactive.
+This specification separates persistent player identity from player-rank balance. The profile stores the original resource/rank fields plus a bounded lifetime-stat record, achievement unlocks, and a recent event Chronicle. Player-rank requirements and school mastery are separate progression dimensions. A free, confirmed rank-promotion prototype is active; rank rewards and costs remain disabled.
 
 Implemented: v4 profile persistence; explicit v1-to-v4, v2-to-v4, and v3-to-v4 migration; centralized Soul Essence and Necrotic Energy mutations; active-player Necrotic Energy regeneration; Soul Focus and Soul Drain; bounded Soul Essence combat rewards; persistent player event statistics; eight achievement definitions; a 32-event Chronicle; six bounded school-mastery tracks; five castable spell actions across four additional focuses plus Soul Drain; and Grimoire Dossier/Chronicle/Spellbook/Mastery navigation.
 
-Not implemented: player-rank experience/requirements, promotion costs/rewards, spell selection/loadouts, mastery-gated spell unlocks, mastery combat bonuses, additional spells beyond the current six school actions, death/recovery gameplay, ritual services, workstations, and structures.
+Not implemented: player-rank experience points, promotion costs/rewards, spell selection/loadouts, mastery-gated spell unlocks, mastery combat bonuses, additional spells beyond the current six school actions, death/recovery gameplay, ritual services, workstations, and structures.
 
 ## Persistent profile
 
@@ -68,7 +68,7 @@ Implemented achievements:
 - Triumvirate — raise three Skeleton Warriors over time.
 - A Chosen Oath — choose a permanent Champion path.
 
-The Chronicle stores the latest 32 event IDs and the Grimoire displays the latest 12 in reverse chronological order. Lifetime counters and unlocked achievements persist after older event rows roll off. These achievements do not grant player-rank XP or auto-promote players.
+The Chronicle stores the latest 32 event IDs and the Grimoire displays the latest 12 in reverse chronological order. Lifetime counters and unlocked achievements persist after older event rows roll off. These achievements do not grant player-rank XP or auto-promote players. Their underlying lifetime statistics may satisfy explicit rank milestones.
 
 ## Player rank and magic-school separation
 
