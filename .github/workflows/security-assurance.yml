@@ -1,0 +1,108 @@
+name: Security assurance
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '23 5 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-assurance-\${{ github.workflow }}-\${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  security-audit:
+    name: security-audit
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Validate manifests and project structure
+        run: python tools/validate_project.py
+      - name: Run project security audit
+        run: python tools/security_audit.py
+      - name: Run regression tests
+        run: python -m unittest discover -s tests -v
+      - name: Check JavaScript syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          while IFS= read -r -d '' file; do
+            node --check "$file"
+          done < <(find behavior_pack -type f -name '*.js' -print0)
+
+  creator-tools-validation:
+    name: creator-tools-validation
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - name: Prepare standard Creator Tools project layout
+        run: python3 tools/prepare_creator_tools_project.py --output "$RUNNER_TEMP/arcanum-creator-tools-project"
+      - name: Run Minecraft Creator Tools validation
+        run: npx --yes @minecraft/creator-tools@0.23.1 validate addon -i "$RUNNER_TEMP/arcanum-creator-tools-project" --json
+
+  codeql:
+    name: codeql
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [javascript-typescript, python]
+    steps:
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          languages: \${{ matrix.language }}
+          queries: security-extended
+      - name: Perform CodeQL analysis
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+
+  release-security-gate:
+    name: release-security-gate
+    if: \${{ always() }}
+    needs: [security-audit, creator-tools-validation, codeql]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Require every assurance layer to succeed
+        env:
+          AUDIT_RESULT: \${{ needs.security-audit.result }}
+          CREATOR_TOOLS_RESULT: \${{ needs.creator-tools-validation.result }}
+          CODEQL_RESULT: \${{ needs.codeql.result }}
+        run: |
+          set -euo pipefail
+          test "$AUDIT_RESULT" = success
+          test "$CREATOR_TOOLS_RESULT" = success
+          test "$CODEQL_RESULT" = success
+          echo "All automated assurance layers completed successfully."
