@@ -16,7 +16,7 @@ export const UNDEAD_EVOLUTION_PATHS = Object.freeze([
   "grave_reaver",
 ]);
 
-const ALLOWED_TIERS = new Set(["tier_1", "tier_2", "tier_3", "tier_4", "tier_5"]);
+const TIER_PATTERN = /^tier_[1-9][0-9]?$/;
 const ALLOWED_NOTIFICATIONS = new Set(["advanced", "elite", "champion", "legendary"]);
 const EXPECTED_KEYS = [
   "schemaVersion",
@@ -60,7 +60,7 @@ export function validateUndeadProgression(record) {
   if (record.schemaVersion !== UNDEAD_PROGRESSION_SCHEMA_VERSION) {
     return { ok: false, error: "undead_progression_version_unsupported" };
   }
-  if (typeof record.baseTier !== "string" || !ALLOWED_TIERS.has(record.baseTier)) {
+  if (typeof record.baseTier !== "string" || !TIER_PATTERN.test(record.baseTier)) {
     return { ok: false, error: "undead_progression_tier_invalid" };
   }
   if (!UNDEAD_RANKS.includes(record.rank)) {
