@@ -91,6 +91,13 @@ class FakePlayer {
     this.spawned = [];
     this.hits = unit ? [{ entity: unit, distance: 3 }] : [];
     this.dimension = {
+      blockedSpawn: false,
+      getBlock: ({ x, y, z }) => {
+        if (this.dimension.blockedSpawn) return { isAir: false, isSolid: true, isLiquid: false };
+        return y < 64
+          ? { isAir: false, isSolid: true, isLiquid: false }
+          : { isAir: true, isSolid: false, isLiquid: false };
+      },
       spawnEntity: (identifier, location) => {
         this.spawned.push({ identifier, location });
         return new FakeUnit("summoned-" + this.spawned.length);
@@ -239,4 +246,13 @@ test("entity death unregisters the unit so its capacity slot is freed", () => {
   assert.deepEqual(recordUndeadDeath(world, unit), { ok: true, removed: true });
   assert.equal(countOwnedUndead(world, "owner-4").count, 0);
   assert.deepEqual(unregisterArmyUnit(world, unit.id), { ok: true, removed: false });
+});
+
+test("summoning rejects blocked spawn spaces instead of creating a unit inside blocks", () => {
+  const world = new FakeWorld();
+  const player = new FakePlayer("summoner-blocked");
+  player.dimension.blockedSpawn = true;
+  const result = summonSkeletonWarrior(world, player);
+  assert.equal(result.error, "summon_location_invalid");
+  assert.equal(player.spawned.length, 0);
 });
