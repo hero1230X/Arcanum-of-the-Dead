@@ -12,7 +12,7 @@ A status of **implemented** means the feature exists in the repository and is co
 |---|---|---|
 | Public repository, protected main, BP/RP foundation | Implemented | Separate addon repository and pack manifests are present. |
 | Security and release pipeline | Implemented | Static assurance, tests, CodeQL, Creator Tools validation, deterministic packaging, and a downloadable release artifact are configured in CI. |
-| Player profile | Implemented | Version 2 `arcanum:player_profile`; preserves balances/rank and adds validated statistics, achievements, and Chronicle with explicit v1 migration. |
+| Player profile | Implemented | Version 3 `arcanum:player_profile`; preserves balances/rank, statistics, achievements, Chronicle, and adds six validated school-mastery tracks with v1/v2 migrations. |
 | Shared resource ledger | Implemented | Soul Essence and Necrotic Energy mutations use the central ledger. |
 | Player rank promotion helper | Partial | One-rank-forward transitions exist. Earn thresholds, prerequisites, costs, respec, death rules, and a player-facing promotion flow are not designed. |
 | Soul Essence economy | First source implemented; balance pending | Naturally spawned hostile kills reward 1 Soul Essence to the top direct player damage contributor (minimum 3 damage), capped at 10 per player per world day. No sinks or progression costs exist; live rates are untested. |
@@ -62,7 +62,7 @@ See `ARMY_SYSTEM_SPEC.md`, `UNDEAD_BATTLE_MERIT.md`, `UNDEAD_LEGION_BONUSES.md`,
 
 ### Step 1 — player-facing information and Grimoire integration
 
-Completed in 0.1.4: v2 profile migration, successful-action statistics, eight achievements, a 32-event Chronicle, and Dossier/Chronicle navigation. 0.1.5 adds v3 mastery migration, six school tracks, a five-tier mastery ladder, four additional craftable spell foci, and a spellbook/mastery interface. The journal grants no player-rank XP and introduces no costs.
+Completed in 0.1.4: v2 profile migration, successful-action statistics, eight achievements, a 32-event Chronicle, and Dossier/Chronicle navigation. 0.1.5 adds v3 mastery migration, six school tracks, four additional craftable spell foci, and spellbook/mastery navigation. 0.1.5 adds v3 mastery migration, six school tracks, a five-tier mastery ladder, four additional craftable spell foci, and a spellbook/mastery interface. The journal grants no player-rank XP and introduces no costs.
 
 The Dossier now exposes rank, Soul Essence, Necrotic Energy, registered army count, four lifetime counters, eight achievements, and the latest 12 events. Rank progress remains unavailable until its requirements and sources are balanced. Extend Grimoire navigation incrementally; preserve the working Legion flow and keep unavailable sections informational until functional.
 
