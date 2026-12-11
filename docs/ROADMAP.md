@@ -72,7 +72,7 @@ This roadmap distinguishes implemented code from design-only features and live-g
 
 - [ ] Specify and implement Ancient Crypts, Ritual Chambers, Necromancer Fortresses, and Haunted Graveyards one family at a time.
 - [ ] Add exploration discovery/completion records, loot, lore, recipes, and structure performance limits.
-- [ ] Design relics, achievements, titles, and collection records as extensions of the shared profile/ledger.
+- [x] Add eight achievement/rank-earned player titles with persistent active-title selection in the Grimoire.\n- [ ] Design relics and collection records as extensions of the shared profile/ledger.
 - [x] Maintain automated validation, security audit, CodeQL, Creator Tools validation, package integrity checks, and release artifact generation in CI.
 - [ ] Perform Android/Minecraft testing of the exact packaged artifact only after automated gates pass; record client version, artifact hash, test world, and Content Log results.
 
@@ -80,11 +80,11 @@ This roadmap distinguishes implemented code from design-only features and live-g
 
 The next work must first reconcile documentation and close the design gaps. Then proceed in this order:
 
-1. Extend the read-only Dossier with accurate milestone/rank information as its underlying systems are implemented, and continue Grimoire integration without charging new resources.
+1. Playtest the current rank and title progression, then implement original ritual/workstation services and army equipment/formations.
 2. Playtest the provisional rank ladder, spell loadout usability, and bounded Soul Essence source; only then design any resource sinks.
 3. Expand and balance the six-school spell roster and mastery rewards using the existing server-authoritative ledger.
 4. Ritual and workstation specifications, then one transactional station at a time.
 5. One structure family at a time, with bounded generation and discovery tracking.
-6. Relics, titles, broader collection, balancing, and exact-artifact Android acceptance.
+6. Relics, broader collection, balancing, and exact-artifact Android acceptance.
 
 No Gravebound creature roster, creature concept, code, identifier, model, texture, geometry, or animation is in scope.
