@@ -1,7 +1,7 @@
 {
   "format_version": "1.8.0",
   "render_controllers": {
-    "controller.render.arcanum.skeleton_warrior": {
+    "controller.render.hero1230x_arcanum_of_the_dead.skeleton_warrior": {
       "geometry": "Geometry.default",
       "materials": [
         {
