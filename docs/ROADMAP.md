@@ -1,46 +1,78 @@
 # Development roadmap
 
-This roadmap is ordered to prevent gameplay work from being built on an unstable foundation. Detailed feature designs can be revised before their implementation stage.
+This roadmap distinguishes implemented code from design-only features and live-game acceptance. A checked item means the repository contains the stated implementation or validation gate; it does not imply Android/Minecraft runtime acceptance.
 
 ## Stage 1 — foundation
 
 - [x] Create separate public repository and protect `main` with an active ruleset.
 - [x] Establish BP/RP manifests, UUID relationships, stable Script API pin, and project layout.
-- [x] Add repeatable structural validation, regression tests, and packaging tooling.
-- [x] Merge the initial foundation pull request.
+- [x] Add repeatable structural validation, regression tests, security assurance, and deterministic packaging.
+- [x] Publish the versioned addon artifact through GitHub Actions.
+- [x] Merge the initial foundation and security-assurance work.
 
-## Stage 2 — design specifications
+## Stage 2 — design specifications and first systems
 
-- [x] Document the v1 player-profile schema, resource identities, persistence policy, and mutation invariants; keep rank ordering provisional until progression design is approved.
-- [x] Define provisional playtest values for Necrotic Energy cap, regeneration, and the first spell cost; final balance remains open.
-- [ ] Finalize progression unlock costs and death/recovery rules.
-- [x] Specify command capacity, ownership verification, and initial multiplayer recovery/cleanup rules.
-- [x] Create the Skeleton Warrior entity design sheet before modeling and behavior implementation.
+- [x] Document the v1 player-profile schema, resource identities, persistence policy, and mutation invariants.
+- [x] Define provisional Necrotic Energy cap, regeneration, and first-spell playtest values.
+- [x] Specify army ownership, registry limits, command authority, and initial cleanup behavior.
+- [x] Create the Skeleton Warrior design sheet before modeling and behavior implementation.
+- [x] Specify Skeleton Warrior Battle Merit thresholds, award caps, permanent Champion paths, branch abilities, and recovery bonuses.
+- [ ] Finalize player-rank unlock requirements and costs, death/recovery rules, and the long-term Soul Essence economy.
 
 ## Stage 3 — player systems
 
 - [x] Implement versioned player profile persistence.
 - [x] Implement centralized Soul Essence and Necrotic Energy ledger operations.
-- [x] Implement guarded one-rank progression transitions.
+- [x] Implement guarded one-rank player-rank transitions (the progression criteria and player-facing promotion flow remain open).
 - [x] Implement passive Necrotic Energy regeneration and the first castable spell loop (Soul Focus → Soul Drain).
-- [ ] Add player-facing status UI after the gameplay loop and API are validated.
+- [ ] Add player-facing status UI/Dossier.
+- [ ] Design and implement player-rank experience, unlock requirements, promotion feedback, and recovery rules.
 
-## Stage 4 — first undead roster
+## Stage 4 — first undead and shared army services
 
-- [x] Implement the first Skeleton Warrior frontline prototype from behavior through BP/RP assets; in-game AI/animation validation remains open.
-- [ ] Implement one ranged unit and one defensive unit using the shared ownership/command services.
-- [ ] Add behavior, animation, model, texture, identifier, and reference regression checks for every unit; the current PR adds first-pass coverage for the vanguard.
+- [x] Implement the original Skeleton Warrior frontline entity and its BP/RP assets.
+- [x] Implement Grimoire Raise Dead, Follow/Guard/Assault orders, owner verification, a three-unit per-player limit, a 128-unit world registry limit, and death cleanup.
+- [ ] Implement additional Arcanum-native unit roles using the shared ownership/command services.
+- [ ] Expand regression coverage for each later unit's behavior, animation, geometry, texture, identifiers, and references.
+- [ ] Complete in-game validation of Skeleton Warrior AI, pathing, animation playback, and combat behavior.
 
-## Stage 5 — evolution and army management
+## Stage 5 — Skeleton Warrior advancement and richer army management
 
-- [ ] Implement rank evolution with transactional safeguards.
-- [x] Implement initial Follow/Guard/Assault orders, a three-unit per-player capacity, owner verification, and death cleanup.
-- [x] Replace craft-item summoning and commands with the non-craftable Grimoire interface and Raise Dead rite.
-- [ ] Add recall/despawn, recruit research unlocks, evolution, and richer ownership recovery.
-- [ ] Verify persistence and multiplayer edge cases.
+- [x] Implement individual versioned Battle Merit records and thresholds: Standard, Advanced, Elite, Champion, Legendary.
+- [x] Implement exactly two permanent Champion branches: Oathbound Bulwark → Sepulchral Warden and Grave Reaver → Soulrender Knight.
+- [x] Implement four branch-specific evolved forms, dedicated render states, stats, abilities, and Grimoire choice/confirmation.
+- [x] Implement persistent rank notifications and same-owner Legion Resonance/recovery.
+- [x] Implement Soulrender's bounded secondary-target sweep with target exclusions and recursion guard.
+- [ ] Implement recall/despawn, resurrection, equipment upgrades, multi-unit orders, and additional recruit unlocks.
+- [ ] Verify long-session persistence, offline owner behavior, multiplayer edge cases, and live combat progression.
 
-## Stage 6 — world content and release
+## Stage 6 — player-facing magic, rituals, economy, and stations
 
-- [ ] Add structures and world encounters after the core loop is stable.
-- [ ] Run full static validation, automated tests, Creator Tools checks, and package integrity checks.
-- [ ] Perform Android/Minecraft testing only after all theoretical and automated gates pass.
+- [x] Implement the initial Soul Drain spell and Soul Focus casting item.
+- [x] Add an informational Grimoire index for the known spell and six planned magical disciplines.
+- [ ] Design school mastery, spell unlocks, spell slots/loadouts, and additional spells.
+- [ ] Design a validated Soul Essence earning loop before introducing costs or sinks.
+- [ ] Specify ritual tiers, interruption/cancellation behavior, and transaction guarantees.
+- [ ] Design original Arcanum workstations with distinct functions, recipes, progression gates, and mobile-safe UI.
+- [ ] Implement player-facing resource/rank status and Dossier navigation.
+
+## Stage 7 — exploration, structures, collection, and release acceptance
+
+- [ ] Specify and implement Ancient Crypts, Ritual Chambers, Necromancer Fortresses, and Haunted Graveyards one family at a time.
+- [ ] Add exploration discovery/completion records, loot, lore, recipes, and structure performance limits.
+- [ ] Design relics, achievements, titles, and collection records as extensions of the shared profile/ledger.
+- [x] Maintain automated validation, security audit, CodeQL, Creator Tools validation, package integrity checks, and release artifact generation in CI.
+- [ ] Perform Android/Minecraft testing of the exact packaged artifact only after automated gates pass; record client version, artifact hash, test world, and Content Log results.
+
+## Implementation order
+
+The next work must first reconcile documentation and close the design gaps. Then proceed in this order:
+
+1. Player-facing status/Dossier and a useful Grimoire information architecture, without charging new resources.
+2. Player rank requirements and a tested Soul Essence source; only then add progression costs.
+3. School mastery and the next spell loop using the existing server-authoritative ledger.
+4. Ritual and workstation specifications, then one transactional station at a time.
+5. One structure family at a time, with bounded generation and discovery tracking.
+6. Relics, achievements, titles, collection, balancing, and exact-artifact Android acceptance.
+
+No Gravebound creature roster, creature concept, code, identifier, model, texture, geometry, or animation is in scope.
