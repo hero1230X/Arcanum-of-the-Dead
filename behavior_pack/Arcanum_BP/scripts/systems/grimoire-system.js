@@ -382,10 +382,7 @@ async function confirmEvolutionChoice(player, world, entity, path) {
       await showWarriorProfile(player, world, entity);
       return;
     }
-    const chronicle = recordPlayerEvent(player, "champion_path_chosen");
-    if (chronicle.ok && chronicle.unlockedAchievements.includes("champion_path")) {
-      notify(player, "§dAchievement unlocked: A Chosen Oath.");
-    }
+    recordPlayerEvent(player, "champion_path_chosen");
     notify(player, "§5Permanent path locked: §f" + profile.name + "§5. Champion form applied.");
     if (result.progression.rank === "legendary") {
       const finalForm = getUndeadEvolutionProfile("legendary", path);
