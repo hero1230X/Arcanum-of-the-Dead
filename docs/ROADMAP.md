@@ -17,7 +17,7 @@ This roadmap distinguishes implemented code from design-only features and live-g
 - [x] Specify army ownership, registry limits, command authority, and initial cleanup behavior.
 - [x] Create the Skeleton Warrior design sheet before modeling and behavior implementation.
 - [x] Specify Skeleton Warrior Battle Merit thresholds, award caps, permanent Champion paths, branch abilities, and recovery bonuses.
-- [ ] Finalize player-rank unlock requirements and costs, death/recovery rules, and the long-term Soul Essence economy.
+- [x] Define a provisional merit-based player-rank ladder with six ranks, mastery/lifetime milestones, and explicit one-rank promotions; retail balance remains pending.\n- [ ] Finalize player-rank costs/rewards, death/recovery rules, and the long-term Soul Essence economy.
 
 ## Stage 3 — player systems
 
@@ -64,7 +64,7 @@ This roadmap distinguishes implemented code from design-only features and live-g
 - [ ] Specify ritual tiers, interruption/cancellation behavior, and transaction guarantees.
 - [ ] Design original Arcanum workstations with distinct functions, recipes, progression gates, and mobile-safe UI.
 - [x] Implement player-facing resource status, lifetime statistics, achievements, and Chronicle navigation.
-- [ ] Implement rank progress after requirements are finalized.
+- [x] Implement the first player-rank progress and promotion prototype; threshold balance remains open.
 
 ## Stage 7 — exploration, structures, collection, and release acceptance
 
