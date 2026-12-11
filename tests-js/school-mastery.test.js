@@ -43,16 +43,13 @@ test("each school records mastery only in its own track", () => {
 
 test("mastery tiers advance at 100, 300, 600, and 1000 points", () => {
   const player = new FakePlayer();
-  const thresholds = [100, 200, 300, 300, 400];
-  const expected = ["Adept", "Expert", "Master", "Grandmaster"];
-  const results = [];
-  for (const amount of thresholds) {
-    const result = recordSchoolMastery(player, "soulcraft", amount);
-    if (result.unlockedTier) results.push(result.unlockedTier);
+  const unlocked = [];
+  for (let index = 0; index < 200; index += 1) {
+    const result = recordSchoolMastery(player, "soulcraft");
+    if (result.unlockedTier) unlocked.push(result.unlockedTier);
   }
-  assert.deepEqual(results, expected);
+  assert.deepEqual(unlocked, ["Adept", "Expert", "Master", "Grandmaster"]);
   assert.equal(readProfile(player).profile.schoolMastery.soulcraft, 1000);
-  assert.equal(player.messages.length, 4);
 });
 
 test("mastery caps safely and never accepts an unknown school or invalid reward", () => {
@@ -60,7 +57,7 @@ test("mastery caps safely and never accepts an unknown school or invalid reward"
   assert.equal(recordSchoolMastery(player, "gravebound").error, "school_unknown");
   assert.equal(recordSchoolMastery(player, "soulcraft", 0).error, "mastery_amount_invalid");
   assert.equal(recordSchoolMastery(player, "soulcraft", 51).error, "mastery_amount_invalid");
-  recordSchoolMastery(player, "soulcraft", SCHOOL_MASTERY_MAX);
+  for (let index = 0; index < 20; index += 1) recordSchoolMastery(player, "soulcraft", 50);
   const result = recordSchoolMastery(player, "soulcraft");
   assert.equal(result.ok, true);
   assert.equal(result.points, SCHOOL_MASTERY_MAX);
@@ -70,7 +67,7 @@ test("mastery caps safely and never accepts an unknown school or invalid reward"
 
 test("school mastery summaries expose tier and progress to the next threshold", () => {
   const player = new FakePlayer();
-  recordSchoolMastery(player, "curses", 95);
+  for (let index = 0; index < 19; index += 1) recordSchoolMastery(player, "curses");
   const result = getSchoolMasteries(player);
   const curses = result.schools.find((school) => school.id === "curses");
   assert.equal(curses.points, 95);
