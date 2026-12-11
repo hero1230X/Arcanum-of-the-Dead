@@ -26,14 +26,14 @@
           ]
         }
       },
-      "geometry": "Array.geometries[math.clamp(query.variant, 0, 5)]",
+      "geometry": "Array.geometries[math.clamp(query.variant, 0, 6)]",
       "materials": [
         {
           "*": "Material.default"
         }
       ],
       "textures": [
-        "Array.textures[math.clamp(query.variant, 0, 5)]"
+        "Array.textures[math.clamp(query.variant, 0, 6)]"
       ]
     }
   }

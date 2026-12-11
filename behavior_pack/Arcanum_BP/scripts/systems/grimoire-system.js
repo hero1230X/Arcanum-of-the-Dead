@@ -1,44 +1,93 @@
-import { ActionFormData } from "@minecraft/server-ui";
-import { countOwnedUndead } from "../core/army-registry.js";
+import { ActionFormData, MessageFormData } from "@minecraft/server-ui";
+import { countOwnedUndead, isRegisteredArmyUnit } from "../core/army-registry.js";
 import { commandNearestSkeletonWarrior, summonSkeletonWarrior } from "../core/army-service.js";
+import { isUndeadOwnedBy } from "../core/army-ownership.js";
+import { acknowledgeRankNotification } from "../core/undead-battle-merit.js";
+import { readUndeadProgression, selectUndeadEvolution } from "../core/undead-progression.js";
+import {
+  getEvolutionPathLabel,
+  getLegendaryFormName,
+  getUndeadEvolutionProfile,
+} from "../core/undead-evolution.js";
+
+const SKELETON_WARRIOR_ID = "arcanum:skeleton_warrior";
+const DIMENSIONS = ["overworld", "nether", "the_end"];
+const BASE_STATS = Object.freeze({ health: 32, attack: 6, movementSpeed: 0.25, followRange: 28 });
+const BRANCH_PATHS = ["oathbound_bulwark", "grave_reaver"];
 
 function notify(player, message) {
-  try {
-    player.sendMessage(message);
-  } catch {
-    // A disconnected player cannot receive UI feedback.
-  }
+  try { player.sendMessage(message); } catch { /* A disconnected player cannot receive UI feedback. */ }
 }
 
 function isUsablePlayer(player) {
   return Boolean(player && player.typeId === "minecraft:player" && player.isValid !== false);
 }
 
-async function showMain(player, world) {
+function rankName(rank) {
+  return rank.charAt(0).toUpperCase() + rank.slice(1);
+}
+
+function entityName(entity) {
+  return typeof entity.nameTag === "string" && entity.nameTag.trim()
+    ? entity.nameTag.trim()
+    : "Skeleton Warrior";
+}
+
+function formatStats(stats) {
+  return "Health: " + stats.health + "  |  Melee damage: " + stats.attack +
+    "\nMovement speed: " + stats.movementSpeed.toFixed(2) +
+    "  |  Follow range: " + stats.followRange + " blocks";
+}
+
+function findOwnedWarriors(world, player) {
+  const result = [];
+  for (const dimensionId of DIMENSIONS) {
+    try {
+      const dimension = world.getDimension(dimensionId);
+      for (const entity of dimension.getEntities({ type: SKELETON_WARRIOR_ID })) {
+        if (!entity || entity.isValid === false || !isUndeadOwnedBy(entity, player)) continue;
+        const registered = isRegisteredArmyUnit(world, entity.id, player.id);
+        if (!registered.ok || !registered.registered) continue;
+        const progression = readUndeadProgression(entity);
+        if (!progression.ok) continue;
+        result.push({ entity, progression: progression.progression });
+      }
+    } catch {
+      // Unloaded or inaccessible dimensions contribute no selectable units.
+    }
+  }
+  return result.slice(0, 3);
+}
+
+function showMain(player, world) {
   if (!isUsablePlayer(player)) return;
   const form = new ActionFormData()
     .title("Grimoire of the Grave")
     .body("Forbidden knowledge is divided into two disciplines. Study the dead, perform rites, and command the legion.")
     .button("Raise and Evolve Legion")
     .button("Rituals, Schools & Spells");
-  try {
-    const response = await form.show(player);
+  void form.show(player).then((response) => {
     if (response.canceled || response.selection === undefined) return;
-    if (response.selection === 0) await showLegion(player, world);
-    if (response.selection === 1) await showRituals(player, world);
-  } catch {
-    notify(player, "§7The Grimoire cannot open while another screen is active. Try again.");
-  }
+    if (response.selection === 0) void showLegion(player, world);
+    if (response.selection === 1) void showRituals(player, world);
+  }).catch(() => notify(player, "§7The Grimoire cannot open while another screen is active. Try again."));
 }
 
 async function showLegion(player, world) {
   if (!isUsablePlayer(player)) return;
   const owned = countOwnedUndead(world, player.id);
+  const warriors = findOwnedWarriors(world, player);
   const countText = owned.ok ? owned.count + "/3" : "unavailable";
+  const body = "Active command capacity: " + countText +
+    "\nLoaded warriors available for inspection: " + warriors.length +
+    "\n\nUnlocked recruit: Skeleton Warrior (Tier 1)." +
+    "\nBattle Merit advances each warrior individually." +
+    "\nChampion rank unlocks two permanent evolution paths.";
   const form = new ActionFormData()
     .title("Raise and Evolve Legion")
-    .body("Active command capacity: " + countText + "\n\nUnlocked recruit: Skeleton Warrior (Initiate).\nLook directly at one of your warriors within 10 blocks before issuing an order.\n\nEvolution and advanced recruits unlock through future research and rituals.")
+    .body(body)
     .button("Perform Raise Dead — Skeleton Warrior")
+    .button("Inspect / Evolve a Warrior")
     .button("Command: Follow")
     .button("Command: Guard")
     .button("Command: Assault")
@@ -49,11 +98,7 @@ async function showLegion(player, world) {
     if (response.selection === 0) {
       const result = summonSkeletonWarrior(world, player);
       if (result.ok) {
-        try {
-          player.dimension.spawnParticle("minecraft:basic_smoke_particle", player.location);
-        } catch {
-          // Visual effects are best-effort; the verified summon remains authoritative.
-        }
+        try { player.dimension.spawnParticle("minecraft:basic_smoke_particle", player.location); } catch { /* Best-effort presentation. */ }
         notify(player, "§5The rite is complete. A Skeleton Warrior answers your Grimoire. §7Legion: " + result.ownedCount + "/3.");
       } else if (result.error === "army_capacity_reached") {
         notify(player, "§cYour command capacity is full (3/3).");
@@ -63,9 +108,12 @@ async function showLegion(player, world) {
       await showLegion(player, world);
       return;
     }
-    if (response.selection >= 1 && response.selection <= 3) {
-      const commands = ["follow", "guard", "assault"];
-      const command = commands[response.selection - 1];
+    if (response.selection === 1) {
+      await showOwnedWarriors(player, world);
+      return;
+    }
+    if (response.selection >= 2 && response.selection <= 4) {
+      const command = ["follow", "guard", "assault"][response.selection - 2];
       const result = commandNearestSkeletonWarrior(world, player, command);
       const labels = {
         follow: "Follow — the warrior stays with you.",
@@ -80,9 +128,171 @@ async function showLegion(player, world) {
       await showLegion(player, world);
       return;
     }
-    await showMain(player, world);
+    showMain(player, world);
   } catch {
     notify(player, "§7The Legion page could not be opened. Try again when other screens are closed.");
+  }
+}
+
+async function showOwnedWarriors(player, world) {
+  if (!isUsablePlayer(player)) return;
+  const warriors = findOwnedWarriors(world, player);
+  if (warriors.length === 0) {
+    notify(player, "§7No registered Skeleton Warriors are currently loaded. Summon one or approach its loaded area.");
+    await showLegion(player, world);
+    return;
+  }
+  const form = new ActionFormData()
+    .title("Legion Roster")
+    .body("Select a warrior to inspect its individual Battle Merit, rank, and evolution path.");
+  for (const entry of warriors) {
+    const p = entry.progression;
+    const branch = getEvolutionPathLabel(p.evolutionPath);
+    form.button(entityName(entry.entity) + "\n" + rankName(p.rank) + " — " +
+      p.battleMerit + "/1000 Merit" + (branch ? "\nPath: " + branch : ""));
+  }
+  form.button("Back");
+  try {
+    const response = await form.show(player);
+    if (response.canceled || response.selection === undefined) return;
+    if (response.selection === warriors.length) {
+      await showLegion(player, world);
+      return;
+    }
+    const selected = warriors[response.selection];
+    if (selected) await showWarriorProfile(player, world, selected.entity);
+  } catch {
+    notify(player, "§7The roster could not be opened. Try again.");
+  }
+}
+
+async function showWarriorProfile(player, world, entity) {
+  if (!isUsablePlayer(player) || !entity || entity.isValid === false ||
+      !isUndeadOwnedBy(entity, player)) return;
+  const loaded = readUndeadProgression(entity);
+  if (!loaded.ok) {
+    notify(player, "§cThis warrior's progression data is unavailable and was not changed.");
+    return;
+  }
+  const p = loaded.progression;
+  const profile = getUndeadEvolutionProfile(p.rank, p.evolutionPath);
+  const stats = profile?.stats || BASE_STATS;
+  const pathLabel = getEvolutionPathLabel(p.evolutionPath);
+  const nextForm = getLegendaryFormName(p.evolutionPath);
+  const nextThreshold = p.rank === "standard" ? 100 : p.rank === "advanced" ? 300 : 650;
+  const body = "Base species tier: " + p.baseTier +
+    "\nRank: " + rankName(p.rank) +
+    "\nBattle Merit: " + p.battleMerit + "/1000" +
+    "\nCurrent form: " + (profile?.name || (p.rank === "champion" ? "Elite appearance — awaiting Champion choice" : rankName(p.rank) + " Skeleton Warrior")) +
+    "\n\n" + formatStats(stats) +
+    (p.evolutionPath
+      ? "\n\nPermanent path: " + pathLabel +
+        "\nAbility: " + profile.ability.name +
+        "\n" + profile.ability.description +
+        "\nLegendary destination: " + nextForm
+      : p.rank === "champion"
+        ? "\n\nTwo Champion transformations are unlocked. Choose one permanent path in the Grimoire."
+        : "\n\nNext rank threshold: " + nextThreshold + " Merit.");
+  const form = new ActionFormData().title(entityName(entity)).body(body);
+  const canChoose = p.rank === "champion" && p.evolutionPath === null;
+  if (canChoose) form.button("Choose Champion Evolution");
+  form.button("Back to Legion Roster");
+  try {
+    const response = await form.show(player);
+    if (response.canceled || response.selection === undefined) return;
+    if (canChoose && response.selection === 0) {
+      await showEvolutionChoices(player, world, entity);
+      return;
+    }
+    await showOwnedWarriors(player, world);
+  } catch {
+    notify(player, "§7The warrior profile could not be opened. Try again.");
+  }
+}
+
+async function showEvolutionChoices(player, world, entity) {
+  if (!isUsablePlayer(player) || !entity || entity.isValid === false ||
+      !isUndeadOwnedBy(entity, player)) return;
+  const loaded = readUndeadProgression(entity);
+  if (!loaded.ok || loaded.progression.rank !== "champion" ||
+      loaded.progression.evolutionPath !== null) {
+    notify(player, "§7This warrior is not currently awaiting a Champion evolution choice.");
+    await showWarriorProfile(player, world, entity);
+    return;
+  }
+  const bulwark = getUndeadEvolutionProfile("champion", "oathbound_bulwark");
+  const reaver = getUndeadEvolutionProfile("champion", "grave_reaver");
+  const form = new ActionFormData()
+    .title("Choose a Champion Evolution")
+    .body(
+      "This choice is permanent. Choose one branch. It determines the Legendary final form at 1,000 Merit.\n\n" +
+      "OATHBOUND BULWARK — Defensive guardian\n" + formatStats(bulwark.stats) +
+      "\n" + bulwark.ability.name + ": " + bulwark.ability.description +
+      "\nLegendary destination: Sepulchral Warden\n\n" +
+      "GRAVE REAVER — Offensive executioner\n" + formatStats(reaver.stats) +
+      "\n" + reaver.ability.name + ": " + reaver.ability.description +
+      "\nLegendary destination: Soulrender Knight"
+    )
+    .button("Oathbound Bulwark", bulwark.texture)
+    .button("Grave Reaver", reaver.texture)
+    .button("Back");
+  try {
+    const response = await form.show(player);
+    if (response.canceled || response.selection === undefined) return;
+    if (response.selection === 2) {
+      await showWarriorProfile(player, world, entity);
+      return;
+    }
+    const path = BRANCH_PATHS[response.selection];
+    if (path) await confirmEvolutionChoice(player, world, entity, path);
+  } catch {
+    notify(player, "§7The evolution profiles could not be opened. Try again.");
+  }
+}
+
+async function confirmEvolutionChoice(player, world, entity, path) {
+  if (!isUsablePlayer(player) || !isUndeadOwnedBy(entity, player)) return;
+  const profile = getUndeadEvolutionProfile("champion", path);
+  if (!profile) return;
+  const form = new MessageFormData()
+    .title("Confirm Permanent Evolution")
+    .body(
+      "Lock " + profile.name + " as this warrior's permanent path?\n\n" +
+      "Role: " + profile.role +
+      "\nLegendary final form: " + profile.legendaryForm +
+      "\n\nThis selection cannot be reversed. The other branch will be unavailable."
+    )
+    .button1("Lock " + profile.name)
+    .button2("Go Back");
+  try {
+    const response = await form.show(player);
+    if (response.canceled) return;
+    if (response.selection !== 0) {
+      await showEvolutionChoices(player, world, entity);
+      return;
+    }
+    const result = selectUndeadEvolution(entity, path);
+    if (!result.ok) {
+      notify(player, "§cEvolution was not applied (" + String(result.error || "unknown_error") + "). No choice was reported as successful.");
+      await showWarriorProfile(player, world, entity);
+      return;
+    }
+    notify(player, "§5Permanent path locked: §f" + profile.name + "§5. Champion form applied.");
+    if (result.progression.rank === "legendary") {
+      const finalForm = getUndeadEvolutionProfile("legendary", path);
+      if (finalForm) {
+        notify(player, "§dLegendary transformation unlocked: §f" + finalForm.name + "§d.");
+        acknowledgeRankNotification(entity, "legendary");
+      }
+    } else {
+      notify(player, "§7At 1,000 Battle Merit, this warrior will become " + profile.legendaryForm + ".");
+    }
+    if (!result.visualSync?.ok) {
+      notify(player, "§cThe path is saved, but its model/stat event failed. Reopen the Grimoire after the next reload.");
+    }
+    await showWarriorProfile(player, world, entity);
+  } catch {
+    notify(player, "§7The evolution confirmation could not be completed. The branch was not reported as selected.");
   }
 }
 
@@ -90,11 +300,16 @@ async function showRituals(player, world) {
   if (!isUsablePlayer(player)) return;
   const form = new ActionFormData()
     .title("Rituals, Schools & Spells")
-    .body("KNOWN SPELL\nSoul Drain — cast with the Soul Focus. Costs 15 Necrotic Energy.\n\nRITUAL DISCIPLINES\nSoulcraft • Necromancy • Death Magic • Blood Magic • Curses • Dominion\n\nThe Raise Dead rite currently calls the unlocked Skeleton Warrior through the Grimoire. Soul Essence costs will be introduced with a real in-world earning loop; no unavailable currency is charged. Further rituals and mastery unlock through progression.")
+    .body(
+      "KNOWN SPELL\nSoul Drain — cast with the Soul Focus. Costs 15 Necrotic Energy.\n\n" +
+      "RITUAL DISCIPLINES\nSoulcraft • Necromancy • Death Magic • Blood Magic • Curses • Dominion\n\n" +
+      "The Raise Dead rite currently calls the unlocked Skeleton Warrior through the Grimoire. " +
+      "Soul Essence costs will be introduced with a real in-world earning loop; no unavailable currency is charged."
+    )
     .button("Back to Grimoire");
   try {
     const response = await form.show(player);
-    if (!response.canceled) await showMain(player, world);
+    if (!response.canceled) showMain(player, world);
   } catch {
     notify(player, "§7The ritual index could not be opened. Try again.");
   }
@@ -106,9 +321,7 @@ export function registerGrimoireSystem(systemApi, world) {
       onUse(event) {
         const player = event.source;
         if (!isUsablePlayer(player)) return;
-        systemApi.run(() => {
-          void showMain(player, world);
-        });
+        systemApi.run(() => showMain(player, world));
       },
     });
   });

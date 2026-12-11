@@ -123,6 +123,102 @@
         "minecraft:variant": {
           "value": 6
         }
+      },
+      "arcanum:evolution_champion_oathbound_bulwark": {
+        "minecraft:health": {
+          "value": 48,
+          "max": 48
+        },
+        "minecraft:attack": {
+          "damage": 7
+        },
+        "minecraft:movement": {
+          "value": 0.22
+        },
+        "minecraft:follow_range": {
+          "value": 28
+        },
+        "minecraft:behavior.delayed_attack": {
+          "priority": 4,
+          "attack_duration": 1.3,
+          "hit_delay_pct": 0.48,
+          "speed_multiplier": 1,
+          "track_target": true,
+          "reach_multiplier": 1.55,
+          "sound_event": "attack.strong"
+        }
+      },
+      "arcanum:evolution_champion_grave_reaver": {
+        "minecraft:health": {
+          "value": 40,
+          "max": 40
+        },
+        "minecraft:attack": {
+          "damage": 9
+        },
+        "minecraft:movement": {
+          "value": 0.3
+        },
+        "minecraft:follow_range": {
+          "value": 32
+        },
+        "minecraft:behavior.delayed_attack": {
+          "priority": 4,
+          "attack_duration": 1,
+          "hit_delay_pct": 0.34,
+          "speed_multiplier": 1.25,
+          "track_target": true,
+          "reach_multiplier": 1.7,
+          "sound_event": "attack.strong"
+        }
+      },
+      "arcanum:evolution_legendary_sepulchral_warden": {
+        "minecraft:health": {
+          "value": 64,
+          "max": 64
+        },
+        "minecraft:attack": {
+          "damage": 8
+        },
+        "minecraft:movement": {
+          "value": 0.22
+        },
+        "minecraft:follow_range": {
+          "value": 32
+        },
+        "minecraft:behavior.delayed_attack": {
+          "priority": 4,
+          "attack_duration": 1.2,
+          "hit_delay_pct": 0.46,
+          "speed_multiplier": 1,
+          "track_target": true,
+          "reach_multiplier": 1.65,
+          "sound_event": "attack.strong"
+        }
+      },
+      "arcanum:evolution_legendary_soulrender_knight": {
+        "minecraft:health": {
+          "value": 48,
+          "max": 48
+        },
+        "minecraft:attack": {
+          "damage": 12
+        },
+        "minecraft:movement": {
+          "value": 0.32
+        },
+        "minecraft:follow_range": {
+          "value": 40
+        },
+        "minecraft:behavior.delayed_attack": {
+          "priority": 4,
+          "attack_duration": 0.9,
+          "hit_delay_pct": 0.3,
+          "speed_multiplier": 1.35,
+          "track_target": true,
+          "reach_multiplier": 1.85,
+          "sound_event": "attack.strong"
+        }
       }
     },
     "components": {
@@ -491,6 +587,62 @@
         "add": {
           "component_groups": [
             "arcanum:visual_rank_legendary_soulrender_knight"
+          ]
+        }
+      },
+      "arcanum:evolution_champion_oathbound_bulwark": {
+        "remove": {
+          "component_groups": [
+            "arcanum:evolution_champion_grave_reaver",
+            "arcanum:evolution_legendary_sepulchral_warden",
+            "arcanum:evolution_legendary_soulrender_knight"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "arcanum:evolution_champion_oathbound_bulwark"
+          ]
+        }
+      },
+      "arcanum:evolution_champion_grave_reaver": {
+        "remove": {
+          "component_groups": [
+            "arcanum:evolution_champion_oathbound_bulwark",
+            "arcanum:evolution_legendary_sepulchral_warden",
+            "arcanum:evolution_legendary_soulrender_knight"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "arcanum:evolution_champion_grave_reaver"
+          ]
+        }
+      },
+      "arcanum:evolution_legendary_sepulchral_warden": {
+        "remove": {
+          "component_groups": [
+            "arcanum:evolution_champion_oathbound_bulwark",
+            "arcanum:evolution_champion_grave_reaver",
+            "arcanum:evolution_legendary_soulrender_knight"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "arcanum:evolution_legendary_sepulchral_warden"
+          ]
+        }
+      },
+      "arcanum:evolution_legendary_soulrender_knight": {
+        "remove": {
+          "component_groups": [
+            "arcanum:evolution_champion_oathbound_bulwark",
+            "arcanum:evolution_champion_grave_reaver",
+            "arcanum:evolution_legendary_sepulchral_warden"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "arcanum:evolution_legendary_soulrender_knight"
           ]
         }
       }
