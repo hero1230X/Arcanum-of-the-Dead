@@ -1,15 +1,20 @@
 import { PLAYER_PROFILE_RANKS, transactProfile, readProfile } from "./player-profile.js";
 
-const RESOURCE_FIELDS = Object.freeze({
-  soul_essence: "soulEssence",
-  necrotic_energy: "necroticEnergy",
+const RESOURCE_RULES = Object.freeze({
+  soul_essence: Object.freeze({ field: "soulEssence", cap: null }),
+  necrotic_energy: Object.freeze({ field: "necroticEnergy", cap: 100 }),
+});
+
+export const RESOURCE_CAPS = Object.freeze({
+  soul_essence: null,
+  necrotic_energy: 100,
 });
 
 export function adjustResource(player, resource, amount, operation) {
-  if (typeof resource !== "string" || !Object.prototype.hasOwnProperty.call(RESOURCE_FIELDS, resource)) {
+  if (typeof resource !== "string" || !Object.prototype.hasOwnProperty.call(RESOURCE_RULES, resource)) {
     return { ok: false, error: "resource_unknown" };
   }
-  const field = RESOURCE_FIELDS[resource];
+  const rule = RESOURCE_RULES[resource];
   if (!Number.isSafeInteger(amount) || amount <= 0) {
     return { ok: false, error: "amount_invalid" };
   }
@@ -18,16 +23,23 @@ export function adjustResource(player, resource, amount, operation) {
   }
 
   return transactProfile(player, (draft) => {
-    const current = draft[field];
+    const current = draft[rule.field];
     if (operation === "spend") {
       if (current < amount) return { ok: false, error: "insufficient_resource" };
-      draft[field] = current - amount;
+      draft[rule.field] = current - amount;
       return;
     }
-    if (current > Number.MAX_SAFE_INTEGER - amount) {
-      return { ok: false, error: "resource_overflow" };
+
+    if (rule.cap === null) {
+      if (current > Number.MAX_SAFE_INTEGER - amount) {
+        return { ok: false, error: "resource_overflow" };
+      }
+      draft[rule.field] = current + amount;
+      return;
     }
-    draft[field] = current + amount;
+
+    const remainingCapacity = Math.max(0, rule.cap - current);
+    draft[rule.field] = amount >= remainingCapacity ? rule.cap : current + amount;
   });
 }
 
