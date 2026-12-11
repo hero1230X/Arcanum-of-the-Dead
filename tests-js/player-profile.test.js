@@ -27,7 +27,7 @@ class FakePlayer {
   }
 }
 
-test("new player receives a versioned zero-balance profile", () => {
+test("new player receives a versioned profile with the initial magic reserve", () => {
   const player = new FakePlayer();
   const result = readProfile(player);
   assert.equal(result.ok, true);
