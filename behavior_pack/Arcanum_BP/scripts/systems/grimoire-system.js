@@ -1,6 +1,7 @@
 import { ActionFormData, MessageFormData } from "@minecraft/server-ui";
 import { countOwnedUndead, isRegisteredArmyUnit } from "../core/army-registry.js";
 import { getPlayerProgress } from "../core/economy.js";
+import { getSchoolMasteries } from "../core/school-mastery.js";
 import { getPlayerChronicle, recordPlayerEvent } from "../core/player-chronicle.js";
 import { commandNearestSkeletonWarrior, summonSkeletonWarrior } from "../core/army-service.js";
 import { isUndeadOwnedBy } from "../core/army-ownership.js";
@@ -404,21 +405,65 @@ async function confirmEvolutionChoice(player, world, entity, path) {
 
 async function showRituals(player, world) {
   if (!isUsablePlayer(player)) return;
+  const mastery = getSchoolMasteries(player);
+  if (!mastery.ok) {
+    notify(player, "§cSchool mastery could not be loaded. Your saved profile was not changed.");
+    return;
+  }
+  const body =
+    "SPELLBOOK — SIX SCHOOLS\n\n" +
+    "SOULCRAFT\nSoul Mend Focus — restore up to 4 health. Cost: 18 Necrotic Energy. Cooldown: 15 seconds.\n\n" +
+    "NECROMANCY\nRaise Dead — use the Grimoire to summon a Skeleton Warrior. No Soul Essence cost is currently charged.\n\n" +
+    "DEATH MAGIC\nSoul Focus — Soul Drain deals 6 damage and restores up to 3 health. Cost: 15 Necrotic Energy. Cooldown: 6 seconds.\n\n" +
+    "BLOOD MAGIC\nSanguine Bolt Focus — sacrifice 3 health (must remain above 4), then deal 8 magic damage. Cost: 10 Necrotic Energy. Cooldown: 12 seconds.\n\n" +
+    "CURSES\nWithering Hex Focus — apply Weakness I and Slowness I for 6 seconds. Cost: 18 Necrotic Energy. Cooldown: 16 seconds.\n\n" +
+    "DOMINION\nLegion Rally Focus — grant Strength I and Speed I to your living registered Skeleton Warriors within 12 blocks for 8 seconds. Cost: 25 Necrotic Energy. Cooldown: 30 seconds.\n\n" +
+    "All spell targets exclude players. Hostile-target spells require a hostile monster. Values are initial tuning and need retail playtesting. " +
+    "Each successful discipline action grants 5 mastery points in that school's independent track.";
   const form = new ActionFormData()
-    .title("Rituals, Schools & Spells")
-    .body(
-      "KNOWN SPELL\nSoul Drain — cast with the Soul Focus. Costs 15 Necrotic Energy.\n\n" +
-      "RITUAL DISCIPLINES\nSoulcraft • Necromancy • Death Magic • Blood Magic • Curses • Dominion\n\n" +
-      "The Raise Dead rite currently calls the unlocked Skeleton Warrior through the Grimoire. " +
-      "Soul Essence is earned from eligible natural hostile kills (1 per kill, top direct player contributor, minimum 3 damage, 10 per world day). " +
-      "No Soul Essence costs, school mastery, or additional spells are active yet."
-    )
+    .title("Rituals, Schools & Spellbook")
+    .body(body)
+    .button("View School Mastery")
     .button("Back to Grimoire");
   try {
     const response = await form.show(player);
-    if (!response.canceled) showMain(player, world);
+    if (response.canceled || response.selection === undefined) return;
+    if (response.selection === 0) await showSchoolMastery(player, world);
+    else showMain(player, world);
   } catch {
-    notify(player, "§7The ritual index could not be opened. Try again.");
+    notify(player, "§7The spellbook could not be opened. Try again.");
+  }
+}
+
+async function showSchoolMastery(player, world) {
+  if (!isUsablePlayer(player)) return;
+  const result = getSchoolMasteries(player);
+  if (!result.ok) {
+    notify(player, "§cSchool mastery could not be loaded. Your saved profile was not changed.");
+    return;
+  }
+  const rows = result.schools.map((school) =>
+    school.name.toUpperCase() + " — " + school.tier.toUpperCase() +
+    "\nMastery: " + school.points + "/1000" +
+    (school.nextThreshold === null
+      ? "\n§dGrandmaster — maximum mastery reached."
+      : "\nNext tier in " + school.pointsToNext + " points (at " + school.nextThreshold + ").")
+  );
+  const form = new ActionFormData()
+    .title("School Mastery")
+    .body(
+      "Mastery is tracked separately for each school. It does not increase player rank or spend Soul Essence.\n\n" +
+      rows.join("\n\n")
+    )
+    .button("Back to Spellbook")
+    .button("Back to Grimoire");
+  try {
+    const response = await form.show(player);
+    if (response.canceled || response.selection === undefined) return;
+    if (response.selection === 0) await showRituals(player, world);
+    else showMain(player, world);
+  } catch {
+    notify(player, "§7The mastery index could not be opened. Try again.");
   }
 }
 
