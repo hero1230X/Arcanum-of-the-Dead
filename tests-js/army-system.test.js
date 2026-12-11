@@ -93,10 +93,10 @@ class FakePlayer {
     this.dimension = {
       blockedSpawn: false,
       getBlock: ({ x, y, z }) => {
-        if (this.dimension.blockedSpawn) return { isAir: false, isSolid: true, isLiquid: false };
+        if (this.dimension.blockedSpawn) return { isAir: false, isLiquid: false, isLiquidBlocking: () => true };
         return y < 64
-          ? { isAir: false, isSolid: true, isLiquid: false }
-          : { isAir: true, isSolid: false, isLiquid: false };
+          ? { isAir: false, isLiquid: false, isLiquidBlocking: () => true }
+          : { isAir: true, isLiquid: false, isLiquidBlocking: () => false };
       },
       spawnEntity: (identifier, location) => {
         this.spawned.push({ identifier, location });
