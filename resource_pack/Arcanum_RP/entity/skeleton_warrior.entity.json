@@ -15,7 +15,8 @@
       "animations": {
         "idle": "animation.hero1230x_arcanum_of_the_dead.skeleton_warrior.idle",
         "walk": "animation.hero1230x_arcanum_of_the_dead.skeleton_warrior.walk",
-        "controller": "controller.animation.hero1230x_arcanum_of_the_dead.skeleton_warrior"
+        "controller": "controller.animation.hero1230x_arcanum_of_the_dead.skeleton_warrior",
+        "attack": "animation.hero1230x_arcanum_of_the_dead.skeleton_warrior.attack"
       },
       "scripts": {
         "animate": [
