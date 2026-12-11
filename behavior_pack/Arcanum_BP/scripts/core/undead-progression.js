@@ -1,3 +1,5 @@
+import { applyUndeadVisualRank } from "./undead-visual-rank.js";
+
 export const UNDEAD_PROGRESSION_PROPERTY = "arcanum:undead_progression";
 export const UNDEAD_PROGRESSION_SCHEMA_VERSION = 1;
 export const MAX_UNDEAD_PROGRESSION_LENGTH = 4096;
@@ -160,6 +162,22 @@ export function writeUndeadProgression(entity, record) {
   }
 
   return { ok: true, progression: record };
+}
+
+export function selectUndeadEvolution(entity, evolutionPath) {
+  if (!UNDEAD_EVOLUTION_PATHS.includes(evolutionPath)) return { ok: false, error: "undead_progression_path_invalid" };
+  const loaded = readUndeadProgression(entity);
+  if (!loaded.ok) return loaded;
+  if (loaded.progression.battleMerit < 650) return { ok: false, error: "undead_progression_champion_required" };
+  if (loaded.progression.evolutionPath !== null) return { ok: false, error: "undead_progression_evolution_already_selected" };
+  const nextRank = loaded.progression.battleMerit >= MAX_UNDEAD_BATTLE_MERIT ? "legendary" : "champion";
+  const pendingNotifications = [...loaded.progression.pendingNotifications];
+  if (nextRank === "legendary" && !pendingNotifications.includes("legendary")) pendingNotifications.push("legendary");
+  const updated = { ...loaded.progression, evolutionPath, rank: nextRank, pendingNotifications };
+  const saved = writeUndeadProgression(entity, updated);
+  if (!saved.ok) return saved;
+  const visualSync = applyUndeadVisualRank(entity, updated.rank, updated.evolutionPath);
+  return { ok: true, progression: updated, visualSync };
 }
 
 export function initializeUndeadProgression(entity, baseTier = "tier_1") {

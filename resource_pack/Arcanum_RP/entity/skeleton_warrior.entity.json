@@ -1,5 +1,4 @@
 {
-  "format_version": "1.10.0",
   "minecraft:client_entity": {
     "description": {
       "identifier": "arcanum:skeleton_warrior",
@@ -7,10 +6,22 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/hero1230x/arcanum_of_the_dead/entities/skeleton_warrior"
+        "default": "textures/hero1230x/arcanum_of_the_dead/entities/skeleton_warrior",
+        "advanced": "textures/hero1230x/arcanum_of_the_dead/entities/skeleton_warrior_advanced",
+        "elite": "textures/hero1230x/arcanum_of_the_dead/entities/skeleton_warrior_elite",
+        "champion_oathbound_bulwark": "textures/hero1230x/arcanum_of_the_dead/entities/skeleton_warrior_champion_oathbound_bulwark",
+        "champion_grave_reaver": "textures/hero1230x/arcanum_of_the_dead/entities/skeleton_warrior_champion_grave_reaver",
+        "legendary_sepulchral_warden": "textures/hero1230x/arcanum_of_the_dead/entities/skeleton_warrior_legendary_sepulchral_warden",
+        "legendary_soulrender_knight": "textures/hero1230x/arcanum_of_the_dead/entities/skeleton_warrior_legendary_soulrender_knight"
       },
       "geometry": {
-        "default": "geometry.hero1230x_arcanum_of_the_dead.skeleton_warrior"
+        "default": "geometry.hero1230x_arcanum_of_the_dead.skeleton_warrior",
+        "advanced": "geometry.hero1230x_arcanum_of_the_dead.skeleton_warrior_advanced",
+        "elite": "geometry.hero1230x_arcanum_of_the_dead.skeleton_warrior_elite",
+        "champion_oathbound_bulwark": "geometry.hero1230x_arcanum_of_the_dead.skeleton_warrior_champion_oathbound_bulwark",
+        "champion_grave_reaver": "geometry.hero1230x_arcanum_of_the_dead.skeleton_warrior_champion_grave_reaver",
+        "legendary_sepulchral_warden": "geometry.hero1230x_arcanum_of_the_dead.skeleton_warrior_legendary_sepulchral_warden",
+        "legendary_soulrender_knight": "geometry.hero1230x_arcanum_of_the_dead.skeleton_warrior_legendary_soulrender_knight"
       },
       "animations": {
         "idle": "animation.hero1230x_arcanum_of_the_dead.skeleton_warrior.idle",
