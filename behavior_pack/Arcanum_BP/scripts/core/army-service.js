@@ -176,9 +176,14 @@ export function recordUndeadDeath(world, entity) {
 
   let memorial = { ok: true, recorded: false };
   if (ownerId) {
+    let engineOwnerVerified = false;
+    try {
+      const tameable = entity.getComponent("minecraft:tameable");
+      engineOwnerVerified = Boolean(tameable && tameable.isTamed && tameable.tamedToPlayerId === ownerId);
+    } catch { /* Unverifiable engine ownership is not eligible for resurrection. */ }
     const registration = isRegisteredArmyUnit(world, entity.id, ownerId);
     const progression = readUndeadProgression(entity);
-    if (registration.ok && registration.registered && progression.ok) {
+    if (engineOwnerVerified && registration.ok && registration.registered && progression.ok) {
       memorial = recordArmyDeath(world, entity, ownerId, progression.progression);
     }
   }
@@ -271,10 +276,9 @@ export function resurrectSkeletonWarrior(world, player, recordId) {
     const registered = isRegisteredArmyUnit(world, record.resurrectionEntityId, player.id);
     if (!registered.ok) return registered;
     if (registered.registered) {
-      const removed = removeArmyMemorialRecord(world, player.id, record.recordId);
-      return removed.ok
-        ? { ok: true, resurrected: true, recovered: true, entityId: record.resurrectionEntityId, progression: record }
-        : { ok: false, error: "army_memorial_cleanup_failed", cause: removed.error };
+      const registeredUnit = findMemorialEntity(world, record.recordId, record.resurrectionEntityId);
+      if (!registeredUnit) return { ok: false, error: "army_resurrection_recovery_pending" };
+      return finalizeResurrection(world, player, record, registeredUnit);
     }
     const pendingUnit = findMemorialEntity(world, record.recordId, record.resurrectionEntityId);
     if (!pendingUnit) {
@@ -353,9 +357,13 @@ export function resurrectSkeletonWarrior(world, player, recordId) {
   }
 
   const reserved = setArmyResurrectionEntity(world, player.id, record.recordId, unit.id);
-  if (!reserved.ok) return rollbackResurrection(world, player, record, unit, reserved.error);
+  if (!reserved.ok) {
+    return { ok: false, error: "army_resurrection_recovery_pending", cause: reserved.error, entityId: unit.id };
+  }
   const registration = registerArmyUnit(world, unit.id, player.id);
-  if (!registration.ok) return rollbackResurrection(world, player, record, unit, registration.error);
+  if (!registration.ok) {
+    return { ok: false, error: "army_resurrection_recovery_pending", cause: registration.error, entityId: unit.id };
+  }
   const removed = removeArmyMemorialRecord(world, player.id, record.recordId);
   if (!removed.ok) {
     return { ok: false, error: "army_memorial_cleanup_failed", cause: removed.error, entityId: unit.id };
