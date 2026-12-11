@@ -6,8 +6,10 @@ const RESOURCE_FIELDS = Object.freeze({
 });
 
 export function adjustResource(player, resource, amount, operation) {
+  if (typeof resource !== "string" || !Object.hasOwn(RESOURCE_FIELDS, resource)) {
+    return { ok: false, error: "resource_unknown" };
+  }
   const field = RESOURCE_FIELDS[resource];
-  if (!field) return { ok: false, error: "resource_unknown" };
   if (!Number.isSafeInteger(amount) || amount <= 0) {
     return { ok: false, error: "amount_invalid" };
   }
