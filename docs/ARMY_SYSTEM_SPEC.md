@@ -2,7 +2,7 @@
 
 ## Grimoire interface
 
-- The player receives one non-craftable `arcanum:grimoire` starter artifact when their inventory has room.
+- The player receives one non-craftable `hero1230x_arcanum_of_the_dead:grimoire` starter artifact when their inventory has room.
 - Using the Grimoire opens two top-level sections: **Raise and Evolve Legion** and **Rituals, Schools & Spells**.
 - The Legion section lists only the currently unlocked recruit: Skeleton Warrior (Initiate).
 - The **Raise Dead** action performs the summon through the server-side army service. There are no per-undead crafting recipes or separate command items.
