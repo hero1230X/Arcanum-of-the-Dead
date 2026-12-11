@@ -10,7 +10,7 @@
     "components": {
       "minecraft:icon": "arcanum_command_seal",
       "minecraft:display_name": {
-        "value": "Command Seal"
+        "value": "item.arcanum:command_seal.name"
       },
       "minecraft:max_stack_size": 1,
       "minecraft:hand_equipped": true,
