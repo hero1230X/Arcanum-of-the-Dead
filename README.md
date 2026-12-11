@@ -4,7 +4,7 @@ A high-fantasy Minecraft Bedrock necromancy add-on built around a hybrid Necroma
 
 ## Project status
 
-**Early gameplay prototype — not a complete add-on yet.** The repository now includes versioned player profiles, a centralized resource ledger, passive Necrotic Energy regeneration, and the first castable spell. The first frontline undead prototype and basic army commands are now in development; ranged/defensive units, progression unlocks, HUD, world content, and final polish remain outstanding.
+**Early gameplay prototype — not a complete add-on yet.** The repository now includes versioned player profiles, a centralized resource ledger, passive Necrotic Energy regeneration, and the first castable spell. The first frontline undead prototype and a Grimoire-driven summoning and command interface are now implemented; ranged/defensive units, progression unlocks, HUD, world content, and final polish remain outstanding.
 
 ## Accepted direction
 
