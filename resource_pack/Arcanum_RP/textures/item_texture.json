@@ -5,11 +5,8 @@
     "arcanum_soul_focus": {
       "textures": "textures/items/stick"
     },
-    "hero1230x_arcanum_of_the_dead_bone_sigil": {
-      "textures": "textures/hero1230x/arcanum_of_the_dead/items/bone_sigil"
-    },
-    "hero1230x_arcanum_of_the_dead_command_seal": {
-      "textures": "textures/hero1230x/arcanum_of_the_dead/items/command_seal"
+    "arcanum_grimoire": {
+      "textures": "textures/items/book_enchanted"
     }
   }
 }
