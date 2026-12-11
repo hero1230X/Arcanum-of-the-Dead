@@ -12,6 +12,21 @@ function isValidPlayer(player) {
     Number.isFinite(player.location.z));
 }
 
+function isSafeSpawnPosition(dimension, location) {
+  const blockX = Math.floor(location.x);
+  const blockY = Math.floor(location.y);
+  const blockZ = Math.floor(location.z);
+  try {
+    const feet = dimension.getBlock({ x: blockX, y: blockY, z: blockZ });
+    const head = dimension.getBlock({ x: blockX, y: blockY + 1, z: blockZ });
+    const support = dimension.getBlock({ x: blockX, y: blockY - 1, z: blockZ });
+    return Boolean(feet && head && support && feet.isAir && head.isAir &&
+      support.isSolid && !support.isLiquid);
+  } catch {
+    return false;
+  }
+}
+
 function spawnLocationFor(player) {
   let view;
   try {
@@ -24,11 +39,22 @@ function spawnLocationFor(player) {
   const direction = horizontalLength > 0.001
     ? { x: view.x / horizontalLength, z: view.z / horizontalLength }
     : { x: 0, z: 1 };
-  return {
-    x: player.location.x + direction.x * 1.8,
-    y: player.location.y,
-    z: player.location.z + direction.z * 1.8,
-  };
+  const perpendicular = { x: -direction.z, z: direction.x };
+  const distances = [1.8, 2.5, 1.2, 3.2];
+  const lateralOffsets = [0, 0.8, -0.8];
+  const baseY = Math.floor(player.location.y);
+
+  for (const distance of distances) {
+    for (const lateral of lateralOffsets) {
+      const location = {
+        x: player.location.x + direction.x * distance + perpendicular.x * lateral,
+        y: baseY,
+        z: player.location.z + direction.z * distance + perpendicular.z * lateral,
+      };
+      if (isSafeSpawnPosition(player.dimension, location)) return location;
+    }
+  }
+  return undefined;
 }
 
 export function summonSkeletonWarrior(world, player) {
