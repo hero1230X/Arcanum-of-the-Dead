@@ -18,7 +18,8 @@ test("valid v1 profile migrates once and preserves balances and rank", () => {
   assert.equal(result.profile.schemaVersion, 4); assert.equal(result.profile.soulEssence, 17);
   assert.equal(result.profile.necroticEnergy, 42); assert.equal(result.profile.rank, "gravecaller");
   assert.deepEqual(result.profile.stats, createDefaultProfile().stats);
-  assert.deepEqual(result.profile.achievements, []); assert.deepEqual(result.profile.chronicle, []);\n  assert.deepEqual(result.profile.soulEssenceReceipts, []);
+  assert.deepEqual(result.profile.achievements, []); assert.deepEqual(result.profile.chronicle, []);
+  assert.deepEqual(result.profile.soulEssenceReceipts, []);
   assert.equal(readProfile(player).migrated, false);
 });
 
