@@ -14,10 +14,10 @@ const PROPERTY = "arcanum:active_title";
 class FakePlayer {
   constructor(profile = createDefaultProfile()) {
     this.properties = new Map([["arcanum:player_profile", JSON.stringify(profile)]]);
-    this.failReads = false;
+    this.failTitleReads = false;
     this.failWrites = false;
   }
-  getDynamicProperty(key) { if (this.failReads) throw new Error("read failed"); return this.properties.get(key); }
+  getDynamicProperty(key) { if (key === PROPERTY && this.failTitleReads) throw new Error("read failed"); return this.properties.get(key); }
   setDynamicProperty(key, value) { if (this.failWrites) throw new Error("write failed"); this.properties.set(key, value); }
 }
 
@@ -66,9 +66,9 @@ test("unknown titles and corrupt active title values fail closed", () => {
 
 test("failed reads and writes never claim a title changed", () => {
   const player = new FakePlayer();
-  player.failReads = true;
+  player.failTitleReads = true;
   assert.equal(getActivePlayerTitle(player).error, "player_title_read_failed");
-  player.failReads = false;
+  player.failTitleReads = false;
   player.failWrites = true;
   assert.equal(setActivePlayerTitle(player, DEFAULT_PLAYER_TITLE).error, "player_title_write_failed");
   assert.equal(player.properties.has(PROPERTY), false);
