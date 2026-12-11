@@ -12,7 +12,7 @@ const LEGENDARY_VISUALS = Object.freeze({
   grave_reaver: { visualRank: "legendary_soulrender_knight", event: "arcanum:visual_rank_legendary_soulrender_knight" },
 });
 function visualFor(rank, evolutionPath = null) {
-  if (rank === "champion") return CHAMPION_VISUALS[evolutionPath];
+  if (rank === "champion") return evolutionPath === null ? RANK_VISUALS.elite : CHAMPION_VISUALS[evolutionPath];
   if (rank === "legendary") return LEGENDARY_VISUALS[evolutionPath];
   return RANK_VISUALS[rank];
 }
