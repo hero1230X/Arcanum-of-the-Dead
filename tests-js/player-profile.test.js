@@ -33,7 +33,7 @@ test("new player receives a versioned profile with the initial magic reserve", (
   assert.equal(result.ok, true);
   assert.equal(result.created, true);
   assert.deepEqual(result.profile, createDefaultProfile());
-  assert.equal(JSON.parse(player.properties.get("arcanum:player_profile")).schemaVersion, 3);
+  assert.equal(JSON.parse(player.properties.get("arcanum:player_profile")).schemaVersion, 4);
 });
 
 test("existing profile loads without being rewritten", () => {
@@ -66,6 +66,7 @@ test("invalid balances, ranks, and extra fields fail validation", () => {
   assert.equal(validateProfile({ ...createDefaultProfile(), necroticEnergy: 1.5 }).ok, false);
   assert.equal(validateProfile({ ...createDefaultProfile(), rank: "admin" }).ok, false);
   assert.equal(validateProfile({ ...createDefaultProfile(), isAdmin: true }).ok, false);
+  assert.equal(validateProfile({ ...createDefaultProfile(), soulEssenceReceipts: ["x", "x"] }).ok, false);
 });
 
 test("resource credits and spends commit valid balances", () => {
