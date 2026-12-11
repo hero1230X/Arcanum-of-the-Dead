@@ -88,6 +88,12 @@ function handleEntityHurt(world, event) {
     const defense = recordSummonerDefense(world, hurtEntity, damagingEntity);
     if (!defense.ok) {
       logger.warn("Summoner-defense Merit could not be recorded.", { reason: "progression_write_failed" });
+      return;
+    }
+    for (const award of defense.results || []) {
+      if (award.ok && award.awarded > 0 && award.creditedEntity && award.ownerId) {
+        deliverNewNotifications(world, award.creditedEntity, award.ownerId);
+      }
     }
     return;
   }
