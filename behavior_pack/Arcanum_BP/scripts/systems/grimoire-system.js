@@ -557,7 +557,7 @@ async function confirmResurrection(player, world, record, page = 0) {
   try {
     const response = await form.show(player);
     if (response.canceled || response.selection !== 0) {
-      await showLegionMemorial(player, world);
+      await showLegionMemorial(player, world, page);
       return;
     }
     const result = resurrectSkeletonWarrior(world, player, record.recordId);
