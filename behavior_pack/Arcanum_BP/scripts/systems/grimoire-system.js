@@ -730,7 +730,6 @@ async function showSpellSlot(player, world, slotIndex) {
   for (const spell of options) form.button(spell.name + "\n" + spell.school);
   const clearIndex = options.length;
   form.button("Clear Slot");
-  const backIndex = options.length + 1;
   form.button("Back to Loadout");
   try {
     const response = await form.show(player);
