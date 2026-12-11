@@ -1,6 +1,6 @@
 # Arcanum of the Dead — implementation status and next sequence
 
-**Baseline:** 0.1.7 merged at `68410bb2d92849a3d908bdb62865cd356f167fc2`; this branch prepares the 0.1.8 Legion Memorial and resurrection release.  
+**Baseline:** 0.1.8 merged at `c88b04a2525416167c980e0a1d3f82f5d6b3e05a`; this branch prepares 0.1.9 player-rank progression.  
 **Target:** Minecraft Bedrock 1.26.70; stable Script API dependencies only.  
 **Purpose:** prevent design proposals, merged code, and live-game acceptance from being confused.
 
@@ -14,7 +14,7 @@ A status of **implemented** means the feature exists in the repository and is co
 | Security and release pipeline | Implemented | Static assurance, tests, CodeQL, Creator Tools validation, deterministic packaging, and a downloadable release artifact are configured in CI. |
 | Player profile | Implemented | Version 4 `arcanum:player_profile`; preserves balances/rank, statistics, achievements, Chronicle, six validated school-mastery tracks, and a bounded idempotent Soul Essence reward-receipt ledger with v1/v2/v3 migrations. |
 | Shared resource ledger | Implemented | Soul Essence and Necrotic Energy mutations use the central ledger. |
-| Player rank promotion helper | Partial | One-rank-forward transitions exist. Earn thresholds, prerequisites, costs, respec, death rules, and a player-facing promotion flow are not designed. |
+| Player rank progression | Implemented prototype | Five rank transitions have explicit lifetime Soul Essence, combined school mastery, mastery-spread, and action milestones. Grimoire displays missing requirements and requires a second confirmation. Promotion is free and advances exactly one rank. Thresholds need retail balance testing. |
 | Soul Essence economy | First source implemented; balance pending | Naturally spawned hostile kills reward 1 Soul Essence to the top direct player damage contributor (minimum 3 damage), capped at 10 per player per world day. Failed profile credits are queued and retried on join; profile receipts make retries idempotent. No sinks or progression costs exist; live rates are untested. |
 | Necrotic Energy loop | Implemented prototype | Starting balance 50, cap 100, passive 2 per 40 ticks for active players. No offline regeneration. Values remain playtest values. |
 | Soul Focus and Soul Drain | Implemented prototype | Soul Focus item and recipe; Soul Drain spell with server-side target validation, cost, damage, healing, cooldown, and refund/failure handling. Item icon remains a temporary vanilla texture. |
@@ -31,7 +31,7 @@ A status of **implemented** means the feature exists in the repository and is co
 | Recall, group orders, individual dismissal | Implemented prototype | Recall All is a server-validated Follow order; group commands affect only loaded registered same-owner Skeleton Warriors; individual dismissal confirms permanent loss and rolls back registry removal when entity removal fails. |
 | Legion Memorial and resurrection | Implemented prototype | Up to 64 persistent owner-scoped death records; Grimoire restoration preserves the unit's progression and branch, costs 25 Necrotic Energy, and uses a recoverable memorial-to-registry commit. Live runtime testing remains outstanding. |
 | Equipment upgrades and formations | Not implemented | Future army-management systems; not yet represented as working UI options. |
-| Player HUD, Dossier, status/progression UI | Partial | The Grimoire displays rank, resources, army count, lifetime activity counters, eight achievements, and the latest 12 Chronicle events. No HUD or rank progress/requirements are active. |
+| Player HUD, Dossier, status/progression UI | Partial | The Grimoire displays rank requirements, rank readiness, resources, army count, lifetime activity counters, eight achievements, and the latest 12 Chronicle events. No persistent HUD is implemented. |
 | Ritual tiers and ritual framework | Not implemented | Spell foci are direct cast items; the Grimoire exposes the spellbook. Transactional ritual stages/catalysts are not implemented. |
 | Workstations and expanded crafting | Not implemented | No dedicated forge/altar/crucible/spire station ecosystem. Soul Focus has one crafting recipe. |
 | Structures and world generation | Not implemented | Ancient Crypts, Ritual Chambers, Necromancer Fortresses, and Haunted Graveyards are planned only. |
