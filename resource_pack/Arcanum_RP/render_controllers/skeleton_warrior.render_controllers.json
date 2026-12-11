@@ -8,9 +8,10 @@
             "Geometry.default",
             "Geometry.advanced",
             "Geometry.elite",
-            "Geometry.champion",
-            "Geometry.oathbound_bulwark",
-            "Geometry.grave_reaver"
+            "Geometry.champion_oathbound_bulwark",
+            "Geometry.champion_grave_reaver",
+            "Geometry.legendary_sepulchral_warden",
+            "Geometry.legendary_soulrender_knight"
           ]
         },
         "textures": {
@@ -18,9 +19,10 @@
             "Texture.default",
             "Texture.advanced",
             "Texture.elite",
-            "Texture.champion",
-            "Texture.oathbound_bulwark",
-            "Texture.grave_reaver"
+            "Texture.champion_oathbound_bulwark",
+            "Texture.champion_grave_reaver",
+            "Texture.legendary_sepulchral_warden",
+            "Texture.legendary_soulrender_knight"
           ]
         }
       },
