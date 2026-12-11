@@ -14,8 +14,8 @@ import {
   isUndeadOwnedBy,
 } from "../behavior_pack/Arcanum_BP/scripts/core/army-ownership.js";
 import {
-  cycleArmyCommand,
   readArmyCommand,
+  setArmyCommand,
 } from "../behavior_pack/Arcanum_BP/scripts/core/army-commands.js";
 import {
   commandNearestSkeletonWarrior,
@@ -170,20 +170,20 @@ test("ownership binding rejects an entity without a tameable component", () => {
   assert.equal(bindUndeadOwner(unit, player).error, "ownership_component_unavailable");
 });
 
-test("command transitions are authorized by both tame ownership and registry", () => {
+test("explicit Grimoire command transitions are authorized by both tame ownership and registry", () => {
   const world = new FakeWorld();
   const owner = new FakePlayer("owner-1");
   const stranger = new FakePlayer("owner-2");
   const unit = new FakeUnit();
   assert.equal(bindUndeadOwner(unit, owner).ok, true);
-  assert.equal(cycleArmyCommand(world, unit, owner).error, "army_unit_not_registered");
+  assert.equal(setArmyCommand(world, unit, owner, "guard").error, "army_unit_not_registered");
 
   assert.equal(registerArmyUnit(world, unit.id, owner.id).ok, true);
-  assert.equal(cycleArmyCommand(world, unit, stranger).error, "army_owner_mismatch");
+  assert.equal(setArmyCommand(world, unit, stranger, "guard").error, "army_owner_mismatch");
   assert.equal(readArmyCommand(unit).command, "follow");
-  assert.equal(cycleArmyCommand(world, unit, owner).command, "guard");
-  assert.equal(cycleArmyCommand(world, unit, owner).command, "assault");
-  assert.equal(cycleArmyCommand(world, unit, owner).command, "follow");
+  assert.equal(setArmyCommand(world, unit, owner, "guard").command, "guard");
+  assert.equal(setArmyCommand(world, unit, owner, "assault").command, "assault");
+  assert.equal(setArmyCommand(world, unit, owner, "follow").command, "follow");
   assert.deepEqual(unit.events.slice(-3), [
     "arcanum:command_guard",
     "arcanum:command_assault",

@@ -1,6 +1,6 @@
 import { registerArmyUnit, readArmyRegistry, countOwnedUndead, unregisterArmyUnit, isRegisteredArmyUnit } from "./army-registry.js";
 import { bindUndeadOwner, isUndeadOwnedBy } from "./army-ownership.js";
-import { cycleArmyCommand, setArmyCommand } from "./army-commands.js";
+import { setArmyCommand } from "./army-commands.js";
 
 export const SKELETON_WARRIOR_ID = "arcanum:skeleton_warrior";
 export const COMMAND_TARGET_RANGE = 10;
@@ -80,8 +80,10 @@ export function summonSkeletonWarrior(world, player) {
   };
 }
 
-export function commandNearestSkeletonWarrior(world, player, nextCommand = undefined) {
+export function commandNearestSkeletonWarrior(world, player, nextCommand) {
   if (!isValidPlayer(player)) return { ok: false, error: "commander_invalid" };
+
+  if (typeof nextCommand !== "string") return { ok: false, error: "army_command_unknown" };
 
   let hits;
   try {
@@ -105,9 +107,7 @@ export function commandNearestSkeletonWarrior(world, player, nextCommand = undef
     const registered = isRegisteredArmyUnit(world, unit.id, player.id);
     if (!registered.ok) return registered;
     if (!registered.registered) return { ok: false, error: "army_unit_not_registered" };
-    return nextCommand === undefined
-      ? cycleArmyCommand(world, unit, player)
-      : setArmyCommand(world, unit, player, nextCommand);
+    return setArmyCommand(world, unit, player, nextCommand);
   }
   return { ok: false, error: "army_no_vanguard_in_sight" };
 }
