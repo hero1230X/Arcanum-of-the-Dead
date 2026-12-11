@@ -12,7 +12,7 @@ This roadmap distinguishes implemented code from design-only features and live-g
 
 ## Stage 2 — design specifications and first systems
 
-- [x] Document the v1 player-profile schema, resource identities, persistence policy, and mutation invariants.
+- [x] Document the v1/v2 player-profile schema, explicit migration, resource identities, persistence policy, and mutation invariants.
 - [x] Define provisional Necrotic Energy cap, regeneration, and first-spell playtest values.
 - [x] Specify army ownership, registry limits, command authority, and initial cleanup behavior.
 - [x] Create the Skeleton Warrior design sheet before modeling and behavior implementation.
@@ -26,7 +26,8 @@ This roadmap distinguishes implemented code from design-only features and live-g
 - [x] Implement guarded one-rank player-rank transitions (the progression criteria and player-facing promotion flow remain open).
 - [x] Implement passive Necrotic Energy regeneration and the first castable spell loop (Soul Focus → Soul Drain).
 - [x] Add the initial read-only Grimoire Dossier backed by the shared player profile and army registry.
-- [ ] Extend the Dossier with rank progress, milestones, achievements, and history as those systems are implemented.
+- [x] Extend the Dossier with lifetime statistics, eight persistent achievements, a bounded Chronicle, and Grimoire navigation.
+- [ ] Add player-rank progress only after rank requirements and sources are balanced.
 - [ ] Design and implement player-rank experience, unlock requirements, promotion feedback, and recovery rules.
 
 ## Stage 4 — first undead and shared army services
@@ -56,7 +57,8 @@ This roadmap distinguishes implemented code from design-only features and live-g
 - [ ] Playtest and balance Soul Essence acquisition before introducing costs or sinks.
 - [ ] Specify ritual tiers, interruption/cancellation behavior, and transaction guarantees.
 - [ ] Design original Arcanum workstations with distinct functions, recipes, progression gates, and mobile-safe UI.
-- [ ] Implement player-facing resource/rank status and Dossier navigation.
+- [x] Implement player-facing resource status, lifetime statistics, achievements, and Chronicle navigation.
+- [ ] Implement rank progress after requirements are finalized.
 
 ## Stage 7 — exploration, structures, collection, and release acceptance
 
@@ -75,6 +77,6 @@ The next work must first reconcile documentation and close the design gaps. Then
 3. School mastery and the next spell loop using the existing server-authoritative ledger.
 4. Ritual and workstation specifications, then one transactional station at a time.
 5. One structure family at a time, with bounded generation and discovery tracking.
-6. Relics, achievements, titles, collection, balancing, and exact-artifact Android acceptance.
+6. Relics, titles, broader collection, balancing, and exact-artifact Android acceptance.
 
 No Gravebound creature roster, creature concept, code, identifier, model, texture, geometry, or animation is in scope.
