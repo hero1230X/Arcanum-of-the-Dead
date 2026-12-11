@@ -1,4 +1,5 @@
-import { PLAYER_PROFILE_RANKS, transactProfile, readProfile } from "./player-profile.js";
+import { transactProfile, readProfile } from "./player-profile.js";
+import { getPlayerRankProgress, promotePlayerByMerit } from "./player-rank.js";
 
 const RESOURCE_RULES = Object.freeze({
   soul_essence: Object.freeze({ field: "soulEssence", cap: null }),
@@ -44,18 +45,12 @@ export function adjustResource(player, resource, amount, operation) {
 }
 
 export function promotePlayer(player, targetRank) {
-  const current = readProfile(player);
-  if (!current.ok) return current;
-
-  const currentIndex = PLAYER_PROFILE_RANKS.indexOf(current.profile.rank);
-  const targetIndex = PLAYER_PROFILE_RANKS.indexOf(targetRank);
-  if (targetIndex !== currentIndex + 1) {
+  const progress = getPlayerRankProgress(player);
+  if (!progress.ok) return progress;
+  if (progress.maxRank || progress.nextRank !== targetRank) {
     return { ok: false, error: "rank_transition_invalid" };
   }
-
-  return transactProfile(player, (draft) => {
-    draft.rank = targetRank;
-  });
+  return promotePlayerByMerit(player);
 }
 
 export function getPlayerProgress(player) {
