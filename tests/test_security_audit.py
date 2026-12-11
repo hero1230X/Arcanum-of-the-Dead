@@ -40,6 +40,10 @@ class SecurityAuditTests(unittest.TestCase):
         result = scan_javascript('import fs from "node:fs";')
         self.assertIn("SEC-JS-005", {item[1] for item in result})
 
+    def test_preview_only_block_is_solid_property_is_flagged(self):
+        result = scan_javascript("const safe = support.isSolid;")
+        self.assertIn("API-JS-011", {item[1] for item in result})
+
     def test_command_api_requires_review_warning(self):
         result = scan_javascript('player.runCommand("say hi");')
         self.assertIn("SEC-JS-010", {item[1] for item in result})
