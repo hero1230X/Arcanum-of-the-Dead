@@ -206,6 +206,28 @@ test("a failed memorial cleanup is reconciled without spawning or charging twice
   assert.equal(listArmyMemorialRecords(world, player.id).records.length, 0);
 });
 
+test("a resurrected warrior's later death replaces its old memorial instead of duplicating it", () => {
+  const world = new FakeWorld();
+  const player = new FakePlayer(world);
+  const fallen = createFallenWarrior(world, player);
+  world.failMemorialWriteAt = world.memorialWrites + 2;
+  const first = resurrectSkeletonWarrior(world, player, fallen.id);
+  assert.equal(first.error, "army_memorial_cleanup_failed");
+  const restored = world.getDimension("overworld").getEntities({ type: "arcanum:skeleton_warrior" })[0];
+  world.failMemorialWriteAt = null;
+  const death = recordUndeadDeath(world, restored);
+  assert.equal(death.ok, true);
+  assert.equal(death.memorialRecorded, true);
+  const records = listArmyMemorialRecords(world, player.id).records;
+  assert.equal(records.length, 1);
+  assert.equal(records[0].recordId, restored.id);
+  assert.notEqual(records[0].recordId, fallen.id);
+  assert.deepEqual(
+    { rank: records[0].rank, merit: records[0].battleMerit, path: records[0].evolutionPath },
+    { rank: "legendary", merit: 1000, path: "grave_reaver" },
+  );
+});
+
 test("another player cannot inspect or resurrect a memorial record", () => {
   const world = new FakeWorld();
   const owner = new FakePlayer(world, "owner-1");
