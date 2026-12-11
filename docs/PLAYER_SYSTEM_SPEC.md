@@ -31,7 +31,7 @@ This first gameplay foundation establishes one server-authoritative player profi
 
 ## Progression
 
-Rank order is Initiate → Gravecaller → Necromancer → Deathweaver → Lich Lord → Death Sovereign. The v1 promotion API permits only a one-rank forward transition. Unlock requirements, Soul Essence costs, and reset/respec rules remain to be designed before progression is exposed to players.
+The provisional rank order is Initiate → Gravecaller → Necromancer → Deathweaver → Lich Lord → Death Sovereign. The v1 promotion API permits only a one-rank forward transition. The names/order can be revised before progression is exposed to players. Unlock requirements, Soul Essence costs, and reset/respec rules remain to be designed.
 
 ## Multiplayer and authority
 
