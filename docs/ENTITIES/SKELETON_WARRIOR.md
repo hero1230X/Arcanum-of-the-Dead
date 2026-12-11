@@ -2,12 +2,13 @@
 
 **Identifier:** `arcanum:skeleton_warrior`  
 **Role:** frontline protector / first summonable undead  
-**Tier:** Initiate  
+**Base tier:** Tier 1  
+**Current rank:** Standard  
 **Visual direction:** high-fantasy rune-bound skeletal guard
 
 ## Baseline combat values
 
-| Attribute | Release baseline |
+| Attribute | Standard baseline |
 |---|---:|
 | Health | 32 points (16 hearts) |
 | Melee damage | 6 points (3 hearts) |
@@ -60,8 +61,21 @@ These are the authored baseline values. Final balance still requires real gamepl
 - Only the verified owner can issue an order.
 - The selected mode is stored as an entity dynamic property and applied through named entity events/component groups.
 
+## Undead rank and evolution design
+
+The Skeleton Warrior is **Tier 1, Standard rank** at its current baseline. Tier and rank are separate: Tier 1 defines this species' base identity, while its individual Standard → Advanced → Elite → Champion → Legendary rank is earned through its own performance.
+
+- Standard, Advanced, Elite, Champion, and Legendary are universal ranks for all undead.
+- Rank advancement is automatic and produces a chat notification for the owner.
+- Reaching Champion unlocks two Skeleton Warrior-specific evolution choices in the Grimoire. Selecting one changes the Champion form; that branch's Legendary form is reached through further automatic advancement.
+- The first proposed branches are the defensive **Oathbound Bulwark → Sepulchral Warden** and offensive **Grave Reaver → Soulrender Knight**.
+- Rank, merit, and evolution choice belong to each individual undead, not to the player's Necromancer progression.
+- Full proposed thresholds, merit awards, abilities, visual stages, branch profiles, and UI requirements are in [Undead Rank and Evolution Progression](../UNDEAD_PROGRESSION_SPEC.md).
+
+**Implementation status:** progression and evolution are design-only. They are not present in the current gameplay build.
+
 ## Remaining validation
 
-- Automated validation can verify JSON structure, references, filter contracts, and regression behavior.
+- Automated validation can verify JSON structure, references, filters, and regression behavior.
 - Minecraft runtime validation is still required for actual target acquisition, player retaliation, guard positioning, navigation, melee timing, attack animation playback, multiplayer ownership, and performance.
-- Recall/dismiss, resurrection, evolution, equipment upgrades, formation orders, and multi-unit selection are future army features, not part of this unit's current combat baseline.
+- Recall/dismiss, resurrection, evolution, equipment upgrades, formation orders, and multi-unit selection are future army features; evolution now has a design specification but is not implemented.

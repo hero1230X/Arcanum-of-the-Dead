@@ -4,10 +4,11 @@
 
 - The player receives one non-craftable `hero1230x_arcanum_of_the_dead:grimoire` starter artifact when their inventory has room.
 - Using the Grimoire opens two top-level sections: **Raise and Evolve Legion** and **Rituals, Schools & Spells**.
-- The Legion section lists only the currently unlocked recruit: Skeleton Warrior (Initiate).
+- The Legion section lists only the currently unlocked recruit: Skeleton Warrior (Tier 1, Standard).
 - The **Raise Dead** action performs the summon through the server-side army service. There are no per-undead crafting recipes or separate command items.
 - Follow, Guard, and Assault are explicit Grimoire orders. The player looks at an owned Skeleton Warrior within 10 blocks before selecting an order.
 - Future recruits, evolution, rituals, and mastery are intended to unlock through research, encounters, rank, and ritual progression. Locked recruits must not appear as selectable summons.
+- Undead rank and evolution are specified separately in [Undead Rank and Evolution Progression](UNDEAD_PROGRESSION_SPEC.md). The Grimoire remains the sole interface for selecting a Champion evolution.
 
 ## Ownership contract
 
@@ -54,6 +55,7 @@ Unprovoked players are not generic targets. Hostile-player targeting is limited 
 ## Skeleton Warrior prototype
 
 - Entity ID: `arcanum:skeleton_warrior`.
+- Base tier: Tier 1; current rank: Standard.
 - Health: 32 points.
 - Melee damage: 6 points.
 - Movement speed: 0.25.
@@ -72,7 +74,8 @@ Unprovoked players are not generic targets. Hostile-player targeting is limited 
 
 ## Not implemented yet
 
-- No recall/despawn, resurrection, evolution, equipment upgrade, multi-unit orders, or unlocked recruits beyond the Skeleton Warrior.
+- The universal undead rank, Battle Merit, automatic rank notifications, Champion choice, and branch-specific Legendary forms are design-only. See [Undead Rank and Evolution Progression](UNDEAD_PROGRESSION_SPEC.md).
+- No recall/despawn, resurrection, equipment upgrade, multi-unit orders, or unlocked recruits beyond the Skeleton Warrior.
 - No Soul Essence earning loop or summon cost.
 - Offline owner cleanup beyond unit death is not implemented.
 - The AI, home restrictions, named-event switching, pathing, form behavior, and animation playback still need in-game validation.
