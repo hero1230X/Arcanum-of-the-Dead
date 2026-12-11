@@ -686,7 +686,7 @@ async function showSchoolMastery(player, world) {
   const form = new ActionFormData()
     .title("School Mastery")
     .body(
-      "Mastery is tracked separately for each school. It does not increase player rank or spend Soul Essence.\n\n" +
+      "Mastery is tracked separately for each school and contributes to player-rank eligibility. It never promotes you automatically or spends Soul Essence.\n\n" +
       rows.join("\n\n")
     )
     .button("Back to Spellbook")
