@@ -69,7 +69,7 @@ function notifySpell(player, result, spellName, successMessage, errors = {}) {
   send(player, message);
 }
 
-export function registerMagicSystem(systemApi) {
+export function registerMagicSystem(systemApi, world) {
   const spells = {
     soulDrain: createSoulDrainService(),
     soulMend: createSoulMendService(),
@@ -124,7 +124,7 @@ export function registerMagicSystem(systemApi) {
     });
     registry.registerCustomComponent("arcanum:legion_rally_focus_use", {
       onUse(event) {
-        const result = spells.legionRally.cast(systemApi.world, event.source, systemApi.currentTick);
+        const result = spells.legionRally.cast(world, event.source, systemApi.currentTick);
         notifySpell(event.source, result, "Legion Rally",
           (value) => "§6Legion Rally strengthened " + value.buffedCount + " registered allies.",
           {
