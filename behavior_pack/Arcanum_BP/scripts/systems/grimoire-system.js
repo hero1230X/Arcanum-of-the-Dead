@@ -349,7 +349,8 @@ async function showRituals(player, world) {
       "KNOWN SPELL\nSoul Drain — cast with the Soul Focus. Costs 15 Necrotic Energy.\n\n" +
       "RITUAL DISCIPLINES\nSoulcraft • Necromancy • Death Magic • Blood Magic • Curses • Dominion\n\n" +
       "The Raise Dead rite currently calls the unlocked Skeleton Warrior through the Grimoire. " +
-      "Soul Essence costs will be introduced with a real in-world earning loop; no unavailable currency is charged."
+      "Soul Essence is earned from eligible natural hostile kills (1 per kill, top direct player contributor, minimum 3 damage, 10 per world day). " +
+      "No Soul Essence costs, school mastery, or additional spells are active yet."
     )
     .button("Back to Grimoire");
   try {
