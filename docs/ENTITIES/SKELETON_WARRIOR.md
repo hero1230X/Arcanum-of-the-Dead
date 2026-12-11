@@ -2,12 +2,12 @@
 
 **Identifier:** `arcanum:skeleton_warrior`  
 **Role:** frontline protector / first summonable undead  
-**Tier:** common  
-**Visual direction:** high fantasy, rune-bound skeletal guard
+**Tier:** Initiate  
+**Visual direction:** high-fantasy rune-bound skeletal guard
 
-## Combat specification
+## Baseline combat values
 
-| Attribute | Prototype value |
+| Attribute | Release baseline |
 |---|---:|
 | Health | 32 points (16 hearts) |
 | Melee damage | 6 points (3 hearts) |
@@ -16,46 +16,52 @@
 | Melee attack cooldown | 1.2 seconds |
 | Per-player army limit | 3 |
 
-These values are first-pass balancing values; they are not final.
+These are the authored baseline values. Final balance still requires real gameplay testing.
 
-## Visual specification
+## Appearance and animation
 
-- Humanoid skeleton silhouette with a readable skull, rib/torso mass, two arms, and two legs.
-- Weathered ivory bone with warm grey shadow pixels; avoid a plain vanilla-skeleton recolor.
-- Dark steel cuirass with aged bronze trim.
-- Teal soul-rune down the chest and in the eye sockets.
-- One short dark-steel sword and one compact rune shield.
-- Torn indigo waist cloth for a high-fantasy necromantic silhouette.
-- Custom 64×64 texture atlas, dedicated geometry, idle and walk animations.
+- Original humanoid skeletal model with a readable skull, rib/torso mass, arms, legs, sword, and shield.
+- Dedicated 64×64 texture atlas and Arcanum-specific geometry.
+- Weathered ivory bone, dark steel, aged bronze, teal soul-runes, and indigo cloth are the art direction.
+- Idle, walk, and melee attack animations are wired through the client animation controller.
+- The attack state is driven by the entity's attacking query; the animation swings the sword arm and moves the torso.
 - No Gravebound mesh, geometry, texture, animation, identifier, or other assets are used.
 
-## Behavior
+## Combat and hostile-player rules
 
-- Follows its summoner by default.
-- Protects its summoner from hostile monsters and assists against monsters the summoner attacks.
-- Never intentionally targets players.
-- Can be switched between three server-issued orders: **Follow**, **Guard**, and **Assault**.
-- Follow keeps the unit with its owner. Guard restricts it around its current home position while retaining owner-defense behavior. Assault follows the owner and proactively targets nearby entities in the `monster` family.
-- Uses a custom tame-owner association so Bedrock's owner-aware AI has a real player owner, not a display-name guess.
+- Uses server-authored melee damage and attack cooldown.
+- Acquires hostile monsters when in Assault mode; Guard acquires hostile monsters within its home-defense radius.
+- Defends its summoner when a monster or another player attacks the summoner.
+- Assists its summoner against a player or monster the summoner attacks.
+- Retaliates against players or monsters that directly damage the warrior.
+- The summoning owner is excluded from player target filters. Nearby players are not automatically hostile targets.
+- No generic player-hunting behavior is enabled: player hostility is established by an attack against the owner/warrior or by the owner's own attack.
 
-## Summoning and ownership
+## Orders
 
-- The Grimoire's Raise Dead rite summons one unlocked Skeleton Warrior at a safe point in front of the user. No separate summoning item or crafting recipe is used.
+- **Follow:** follows the summoner, with teleport recovery, and protects them from hostile attackers.
+- **Guard:** holds around its home point, attacks hostile monsters within its defense radius, and protects its summoner.
+- **Assault:** follows the summoner and proactively targets nearby hostile monsters; player targets are engaged only through the hostile-player rules above.
+- Orders are explicit Grimoire-issued Follow, Guard, or Assault commands. There is no legacy command cycling.
+
+## Summoning, ownership, and persistence
+
+- The Grimoire's Raise Dead rite summons one unlocked Skeleton Warrior in front of the user. No separate summoning item or crafting recipe is used.
 - The unit is tamed to the summoning player through the stable `EntityTameableComponent.tame(player)` API.
-- Ownership is checked using both the engine's tame-owner ID and the unit's own dynamic owner property.
-- A bounded world-level roster records entity IDs and owner IDs. The roster is capped at 128 units globally and 3 per player.
-- Unit death removes the entity from the registry, even if its owner is offline.
+- Ownership checks require both the engine tame-owner ID and the unit's custom owner property.
+- A bounded world-level roster records entity IDs and owner IDs. The registry caps the army at 128 units globally and 3 per player.
+- Unit death removes the entity from the registry, freeing its capacity slot.
 - Invalid/corrupt registry data fails closed; summoning and commands are rejected rather than replacing the data.
 
 ## Commands
 
-- Open the Grimoire's Raise and Evolve Legion section and look at an owned Skeleton Warrior within 10 blocks.
-- Select Follow, Guard, or Assault directly; orders are explicit rather than cycling through an item use.
+- Open the Grimoire's Raise and Evolve Legion section and look directly at an owned Skeleton Warrior within 10 blocks.
+- Select Follow, Guard, or Assault directly.
 - Only the verified owner can issue an order.
-- The selected mode is stored as an entity dynamic property and applied through the entity's named event/component groups.
+- The selected mode is stored as an entity dynamic property and applied through named entity events/component groups.
 
-## Prototype limitations
+## Remaining validation
 
-- The introductory Grimoire rite currently has no Soul Essence cost because the project does not yet have a Soul Essence earning loop. The per-player limit prevents unlimited summons while that source is being designed.
-- No recall/despawn command, evolution, equipment upgrades, resurrection, formation orders, or multi-unit target selection yet.
-- A final in-game test is still required for component-group transitions, AI targeting, pathing, owner persistence, and animation playback.
+- Automated validation can verify JSON structure, references, filter contracts, and regression behavior.
+- Minecraft runtime validation is still required for actual target acquisition, player retaliation, guard positioning, navigation, melee timing, attack animation playback, multiplayer ownership, and performance.
+- Recall/dismiss, resurrection, evolution, equipment upgrades, formation orders, and multi-unit selection are future army features, not part of this unit's current combat baseline.
