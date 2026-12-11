@@ -177,13 +177,19 @@ export function recordUndeadDeath(world, entity) {
   let memorial = { ok: true, recorded: false };
   if (ownerId) {
     let engineOwnerVerified = false;
+    let previousMemorialId;
     try {
       const tameable = entity.getComponent("minecraft:tameable");
       engineOwnerVerified = Boolean(tameable && tameable.isTamed && tameable.tamedToPlayerId === ownerId);
+      const marker = entity.getDynamicProperty(ARMY_MEMORIAL_RESURRECTION_PROPERTY);
+      if (typeof marker === "string" && marker.length > 0) previousMemorialId = marker;
     } catch { /* Unverifiable engine ownership is not eligible for resurrection. */ }
+    if (previousMemorialId) {
+      memorial = removeArmyMemorialRecord(world, ownerId, previousMemorialId);
+    }
     const registration = isRegisteredArmyUnit(world, entity.id, ownerId);
     const progression = readUndeadProgression(entity);
-    if (engineOwnerVerified && registration.ok && registration.registered && progression.ok) {
+    if (memorial.ok && engineOwnerVerified && registration.ok && registration.registered && progression.ok) {
       memorial = recordArmyDeath(world, entity, ownerId, progression.progression);
     }
   }
