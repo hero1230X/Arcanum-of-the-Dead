@@ -3,7 +3,7 @@ const PREFIX = "[Arcanum of the Dead]";
 function formatDetails(details) {
   if (details === undefined) return "";
   try {
-    return \` \${JSON.stringify(details)}\`;
+    return " " + JSON.stringify(details);
   } catch {
     return " [details unavailable]";
   }
@@ -11,9 +11,9 @@ function formatDetails(details) {
 
 export const logger = Object.freeze({
   info(message, details) {
-    console.warn(\`\${PREFIX} \${message}\${formatDetails(details)}\`);
+    console.warn(PREFIX + " " + message + formatDetails(details));
   },
   error(message, details) {
-    console.error(\`\${PREFIX} \${message}\${formatDetails(details)}\`);
+    console.error(PREFIX + " " + message + formatDetails(details));
   },
 });
