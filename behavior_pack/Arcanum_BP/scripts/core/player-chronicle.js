@@ -39,6 +39,15 @@ function appendEvent(profile, eventId) {
   }
 }
 
+function notifyUnlockedAchievements(player, unlockedIds) {
+  for (const id of unlockedIds) {
+    const achievement = PLAYER_ACHIEVEMENTS.find((entry) => entry.id === id);
+    if (!achievement) continue;
+    try { player.sendMessage("§6Achievement unlocked: §f" + achievement.name + "§6."); }
+    catch { /* Persisted achievement remains unlocked if the player disconnects. */ }
+  }
+}
+
 function unlockAchievements(profile) {
   const unlocked = [];
   for (const item of PLAYER_ACHIEVEMENTS) {
@@ -63,7 +72,9 @@ export function recordPlayerEvent(player, eventId) {
     appendEvent(draft, eventId);
     unlockedAchievements = unlockAchievements(draft);
   });
-  return result.ok ? { ok: true, profile: result.profile, unlockedAchievements } : result;
+  if (!result.ok) return result;
+  notifyUnlockedAchievements(player, unlockedAchievements);
+  return { ok: true, profile: result.profile, unlockedAchievements };
 }
 
 export function creditSoulEssenceReward(player) {
@@ -78,7 +89,9 @@ export function creditSoulEssenceReward(player) {
     appendEvent(draft, "soul_essence_earned");
     unlockedAchievements = unlockAchievements(draft);
   });
-  return result.ok ? { ok: true, profile: result.profile, unlockedAchievements } : result;
+  if (!result.ok) return result;
+  notifyUnlockedAchievements(player, unlockedAchievements);
+  return { ok: true, profile: result.profile, unlockedAchievements };
 }
 
 export function getPlayerChronicle(player) {
