@@ -49,6 +49,11 @@ class FakeTarget {
     this.id = id;
     this.typeId = typeId;
     this.isValid = true;
+    this.families = typeId === "minecraft:passive"
+      ? ["animal"]
+      : typeId === "arcanum:skeleton_warrior"
+        ? ["monster", "arcanum_undead"]
+        : typeId === "minecraft:player" ? ["player"] : ["monster"];
     this.health = { currentValue: health, effectiveMax: 20 };
     this.effects = [];
     this.rejectDamage = false;
@@ -57,10 +62,8 @@ class FakeTarget {
   }
   getComponent(id) { return id === "minecraft:health" ? this.health : undefined; }
   matches(filter) {
-    return filter.families.includes("monster") &&
-      !filter.excludeFamilies.includes("arcanum_undead") &&
-      this.typeId !== "minecraft:player" &&
-      this.typeId !== "minecraft:passive";
+    return filter.families.every((family) => this.families.includes(family)) &&
+      !(filter.excludeFamilies || []).some((family) => this.families.includes(family));
   }
   applyDamage(amount) {
     if (this.throwDamage) throw new Error("ambiguous damage");
