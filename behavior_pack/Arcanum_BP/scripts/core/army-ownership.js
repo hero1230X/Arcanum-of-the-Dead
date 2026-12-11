@@ -24,11 +24,10 @@ export function bindUndeadOwner(unit, player) {
       return { ok: false, error: "ownership_verification_failed" };
     }
 
-    unit.setDynamicProperties({
-      [ARMY_OWNER_PROPERTY]: player.id,
-      [ARMY_COMMAND_PROPERTY]: DEFAULT_ARMY_COMMAND,
-    });
+    unit.setDynamicProperty(ARMY_OWNER_PROPERTY, player.id);
+    unit.setDynamicProperty(ARMY_COMMAND_PROPERTY, DEFAULT_ARMY_COMMAND);
     unit.addTag("arcanum:summoned_undead");
+    unit.triggerEvent("arcanum:command_follow");
   } catch {
     return { ok: false, error: "ownership_binding_failed" };
   }
