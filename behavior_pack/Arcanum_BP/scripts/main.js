@@ -4,9 +4,11 @@ import { logger } from "./core/logger.js";
 import { initializeSystems } from "./core/registry.js";
 import { registerPlayerSystem } from "./systems/player-system.js";
 import { registerMagicSystem } from "./systems/magic-system.js";
+import { registerArmySystem } from "./systems/army-system.js";
 
 registerPlayerSystem();
 registerMagicSystem(system);
+registerArmySystem(system, world);
 
 system.run(() => {
   logger.info("Script entry loaded; player profile persistence is active.", {

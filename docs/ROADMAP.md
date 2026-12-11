@@ -14,8 +14,8 @@ This roadmap is ordered to prevent gameplay work from being built on an unstable
 - [x] Document the v1 player-profile schema, resource identities, persistence policy, and mutation invariants; keep rank ordering provisional until progression design is approved.
 - [x] Define provisional playtest values for Necrotic Energy cap, regeneration, and the first spell cost; final balance remains open.
 - [ ] Finalize progression unlock costs and death/recovery rules.
-- [ ] Specify command capacity, ownership, and multiplayer recovery rules.
-- [ ] Create complete entity design sheets before modeling or behavior implementation.
+- [x] Specify command capacity, ownership verification, and initial multiplayer recovery/cleanup rules.
+- [x] Create the Skeleton Warrior entity design sheet before modeling and behavior implementation.
 
 ## Stage 3 — player systems
 
@@ -27,14 +27,15 @@ This roadmap is ordered to prevent gameplay work from being built on an unstable
 
 ## Stage 4 — first undead roster
 
-- [ ] Implement one complete frontline unit from behavior through final visual assets.
+- [x] Implement the first Skeleton Warrior frontline prototype from behavior through BP/RP assets; in-game AI/animation validation remains open.
 - [ ] Implement one ranged unit and one defensive unit using the shared ownership/command services.
-- [ ] Add behavior, animation, model, texture, identifier, and reference regression checks for every unit.
+- [ ] Add behavior, animation, model, texture, identifier, and reference regression checks for every unit; the current PR adds first-pass coverage for the vanguard.
 
 ## Stage 5 — evolution and army management
 
 - [ ] Implement rank evolution with transactional safeguards.
-- [ ] Implement command orders, capacity, recall, and ownership recovery.
+- [x] Implement initial Follow/Guard/Assault orders, a three-unit per-player capacity, owner verification, and death cleanup.
+- [ ] Add recall/despawn, evolution, and richer ownership recovery.
 - [ ] Verify persistence and multiplayer edge cases.
 
 ## Stage 6 — world content and release
