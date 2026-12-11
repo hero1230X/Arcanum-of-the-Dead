@@ -8,6 +8,20 @@ export const MAGIC_REGENERATION = Object.freeze({
   resourceCap: RESOURCE_CAPS.necrotic_energy,
 });
 
+export function regenerateNecroticEnergy(player) {
+  const progress = getPlayerProgress(player);
+  if (!progress.ok) return progress;
+  if (progress.progress.necroticEnergy >= MAGIC_REGENERATION.resourceCap) {
+    return { ok: false, error: "resource_at_cap" };
+  }
+  return adjustResource(
+    player,
+    "necrotic_energy",
+    MAGIC_REGENERATION.amount,
+    "credit",
+  );
+}
+
 function notify(player, result) {
   if (!result || result.error === "cooldown") return;
   let message;
@@ -75,16 +89,7 @@ export function registerMagicSystem(systemApi) {
       if (!Array.isArray(players)) return;
 
       for (const player of players) {
-        const progress = getPlayerProgress(player);
-        if (!progress.ok || progress.progress.necroticEnergy >= MAGIC_REGENERATION.resourceCap) {
-          continue;
-        }
-        adjustResource(
-          player,
-          "necrotic_energy",
-          MAGIC_REGENERATION.amount,
-          "credit",
-        );
+        regenerateNecroticEnergy(player);
       }
     }, MAGIC_REGENERATION.intervalTicks);
   });
