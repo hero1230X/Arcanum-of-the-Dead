@@ -203,8 +203,8 @@ export function recordUndeadDeath(world, entity) {
   const removed = unregisterArmyUnit(world, entity.id);
   if (!removed.ok) return removed;
   if (!memorial.ok) return { ok: false, error: memorial.error, removed: removed.removed };
-  return memorial.recorded === true
-    ? { ok: true, removed: removed.removed, memorialRecorded: true }
+  return memorial.recorded === true || memorial.refreshed === true
+    ? { ok: true, removed: removed.removed, memorialRecorded: true, memorialRefreshed: memorial.refreshed === true }
     : { ok: true, removed: removed.removed };
 }
 
