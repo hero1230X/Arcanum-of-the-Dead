@@ -29,7 +29,7 @@ A status of **implemented** means the feature exists in the repository and is co
 | Soulrender cleave | Implemented prototype | Bounded secondary-target sweep; excludes players and Arcanum undead; recursion guard and cooldown. |
 | Additional undead recruits | Not implemented | No ranged, caster, or defensive recruit beyond Skeleton Warrior. Do not revive or import the previous addon's roster. |
 | Recall, resurrection, equipment, multi-unit orders | Not implemented | These remain future army-management systems. |
-| Player HUD, Dossier, status/progression UI | Not implemented | No player-facing profile summary or complete player-rank progression view. |
+| Player HUD, Dossier, status/progression UI | Partial | The read-only Grimoire Dossier displays saved player rank, Soul Essence, Necrotic Energy, and registered army count. No HUD, rank progress/requirements, milestones, achievements, or history yet. |
 | Ritual tiers and ritual framework | Not implemented | Current Grimoire ritual page is informational; Raise Dead is a direct army service operation. |
 | Workstations and expanded crafting | Not implemented | No dedicated forge/altar/crucible/spire station ecosystem. Soul Focus has one crafting recipe. |
 | Structures and world generation | Not implemented | Ancient Crypts, Ritual Chambers, Necromancer Fortresses, and Haunted Graveyards are planned only. |
@@ -62,7 +62,7 @@ See `ARMY_SYSTEM_SPEC.md`, `UNDEAD_BATTLE_MERIT.md`, `UNDEAD_LEGION_BONUSES.md`,
 
 ### Step 1 — player-facing information and Grimoire integration
 
-Build a compact player status/Dossier view using the existing profile and ledger. It should expose current rank, Soul Essence, Necrotic Energy, and the actual state of unlocked systems. Extend Grimoire navigation incrementally; preserve the working Legion flow and keep unavailable sections informational until their functionality exists.
+Extend the newly implemented read-only Dossier into a fuller player record as progression systems are approved. The current page already exposes rank, Soul Essence, Necrotic Energy, and registered army count. Next add milestone history, rank progress, and unlock status only when those underlying records exist. Extend Grimoire navigation incrementally; preserve the working Legion flow and keep unavailable sections informational until functional.
 
 Acceptance conditions:
 - No new resource costs.

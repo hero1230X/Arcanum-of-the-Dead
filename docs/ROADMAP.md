@@ -25,7 +25,8 @@ This roadmap distinguishes implemented code from design-only features and live-g
 - [x] Implement centralized Soul Essence and Necrotic Energy ledger operations.
 - [x] Implement guarded one-rank player-rank transitions (the progression criteria and player-facing promotion flow remain open).
 - [x] Implement passive Necrotic Energy regeneration and the first castable spell loop (Soul Focus → Soul Drain).
-- [ ] Add player-facing status UI/Dossier.
+- [x] Add the initial read-only Grimoire Dossier backed by the shared player profile and army registry.
+- [ ] Extend the Dossier with rank progress, milestones, achievements, and history as those systems are implemented.
 - [ ] Design and implement player-rank experience, unlock requirements, promotion feedback, and recovery rules.
 
 ## Stage 4 — first undead and shared army services
@@ -68,7 +69,7 @@ This roadmap distinguishes implemented code from design-only features and live-g
 
 The next work must first reconcile documentation and close the design gaps. Then proceed in this order:
 
-1. Player-facing status/Dossier and a useful Grimoire information architecture, without charging new resources.
+1. Extend the read-only Dossier with accurate milestone/rank information as its underlying systems are implemented, and continue Grimoire integration without charging new resources.
 2. Player rank requirements and a tested Soul Essence source; only then add progression costs.
 3. School mastery and the next spell loop using the existing server-authoritative ledger.
 4. Ritual and workstation specifications, then one transactional station at a time.
