@@ -52,10 +52,3 @@ export function setArmyCommand(world, unit, player, nextCommand) {
   return { ok: true, command: nextCommand, changed: true };
 }
 
-export function cycleArmyCommand(world, unit, player) {
-  const current = readArmyCommand(unit);
-  if (!current.ok) return current;
-  const index = ARMY_COMMANDS.indexOf(current.command);
-  const next = ARMY_COMMANDS[(index + 1) % ARMY_COMMANDS.length];
-  return setArmyCommand(world, unit, player, next);
-}
