@@ -112,6 +112,7 @@ test("Soul Drain damages the nearest valid target, spends energy, and heals safe
   assert.equal(getPlayerProgress(player).progress.necroticEnergy, 35);
   assert.equal(near.damageCalls[0].options.cause, "magic");
   assert.equal(near.damageCalls[0].options.damagingEntity, player);
+  assert.equal(readProfile(player).profile.schoolMastery.death_magic, 5);
 });
 
 test("Soul Drain does not spend energy when no valid target exists", () => {
