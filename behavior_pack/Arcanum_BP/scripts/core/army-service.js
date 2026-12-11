@@ -1,6 +1,7 @@
 import { MAX_ARMY_ENTRIES, registerArmyUnit, readArmyRegistry, countOwnedUndead, unregisterArmyUnit, isRegisteredArmyUnit } from "./army-registry.js";
 import { bindUndeadOwner, isUndeadOwnedBy } from "./army-ownership.js";
 import { setArmyCommand } from "./army-commands.js";
+import { initializeUndeadProgression } from "./undead-progression.js";
 
 export const SKELETON_WARRIOR_ID = "arcanum:skeleton_warrior";
 export const COMMAND_TARGET_RANGE = 10;
@@ -86,6 +87,12 @@ export function summonSkeletonWarrior(world, player) {
   if (!ownership.ok) {
     try { unit.remove(); } catch { /* Failed spawn cleanup is best-effort. */ }
     return ownership;
+  }
+
+  const progression = initializeUndeadProgression(unit, "tier_1");
+  if (!progression.ok) {
+    try { unit.remove(); } catch { /* Do not keep an owned unit without valid progression state. */ }
+    return progression;
   }
 
   const registration = registerArmyUnit(world, unit.id, player.id);
