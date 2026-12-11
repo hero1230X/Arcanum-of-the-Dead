@@ -5,6 +5,7 @@ import { getSchoolMasteries } from "../core/school-mastery.js";
 import { getPlayerRankProgress, promotePlayerByMerit } from "../core/player-rank.js";
 import { EQUIPPABLE_SPELLS, readSpellLoadout, setSpellLoadoutSlot } from "../core/spell-loadout.js";
 import { getActivePlayerTitle, getPlayerTitles, setActivePlayerTitle } from "../core/player-titles.js";
+import { getRitualReadiness, isNearRitualTable, performRitual } from "../core/ritual-service.js";
 import { getPlayerChronicle, recordPlayerEvent } from "../core/player-chronicle.js";
 import { commandAllOwnedSkeletonWarriors, commandNearestSkeletonWarrior, dismissOwnedSkeletonWarrior, listOwnedArmyMemorial, recallOwnedSkeletonWarriors, resurrectSkeletonWarrior, SKELETON_WARRIOR_RESURRECTION_COST, summonSkeletonWarrior } from "../core/army-service.js";
 import { isUndeadOwnedBy } from "../core/army-ownership.js";
@@ -724,17 +725,95 @@ async function showRituals(player, world) {
   const form = new ActionFormData()
     .title("Rituals, Schools & Spellbook")
     .body(body)
+    .button("Ritual Chamber — Enchanting Table")
     .button("Manage Spell Loadout")
     .button("View School Mastery")
     .button("Back to Grimoire");
   try {
     const response = await form.show(player);
     if (response.canceled || response.selection === undefined) return;
-    if (response.selection === 0) await showSpellLoadout(player, world);
-    else if (response.selection === 1) await showSchoolMastery(player, world);
+    if (response.selection === 0) await showRitualChamber(player, world);
+    else if (response.selection === 1) await showSpellLoadout(player, world);
+    else if (response.selection === 2) await showSchoolMastery(player, world);
     else showMain(player, world);
   } catch {
     notify(player, "§7The spellbook could not be opened. Try again.");
+  }
+}
+
+function ritualStatus(player, world, ritualId, currentTick) {
+  const readiness = getRitualReadiness(player, ritualId, currentTick);
+  if (!readiness.ok) return readiness.error === "ritual_table_required" ? "Ritual Table required" : "Unavailable";
+  if (readiness.cooldown) return "Cooling down";
+  if (!readiness.ready) {
+    if (readiness.energyAfter !== null && readiness.energyAfter > 100) return "Necrotic Energy reserve too high";
+    return "Missing ingredients";
+  }
+  return "Ready";
+}
+
+async function showRitualChamber(player, world) {
+  if (!isUsablePlayer(player)) return;
+  if (!isNearRitualTable(player)) {
+    notify(player, "§7Stand beside an Enchanting Table to use it as an Arcanum Ritual Table.");
+    await showRituals(player, world);
+    return;
+  }
+  let currentTick = 0;
+  try {
+    const tick = world.getAbsoluteTime();
+    if (Number.isSafeInteger(tick) && tick >= 0) currentTick = tick;
+  } catch {
+    notify(player, "§cThe current world tick could not be read. No ritual was performed.");
+    return;
+  }
+  const soul = ritualStatus(player, world, "soul_convergence", currentTick);
+  const ward = ritualStatus(player, world, "crypt_ward", currentTick);
+  const form = new ActionFormData()
+    .title("Ritual Chamber")
+    .body(
+      "The Enchanting Table is attuned as your Ritual Table. Rituals consume physical ingredients only after all checks pass.\n\n" +
+      "SOUL CONVERGENCE — " + soul +
+      "\nConverts Ghast Tear ×1, Amethyst Shard ×2, and Bone ×4 into 30 Necrotic Energy. " +
+      "Requires enough room below the 100 Energy cap. Cooldown: 30 seconds.\n\n" +
+      "CRYPT WARD — " + ward +
+      "\nConsumes Soul Sand ×2, Glowstone Dust ×1, and Iron Ingot ×1 to grant Resistance I for 30 seconds. " +
+      "Cooldown: 60 seconds."
+    );
+  if (soul === "Ready") form.button("Perform Soul Convergence");
+  if (ward === "Ready") form.button("Perform Crypt Ward");
+  form.button("Back to Spellbook");
+  try {
+    const response = await form.show(player);
+    if (response.canceled || response.selection === undefined) return;
+    const actions = [];
+    if (soul === "Ready") actions.push("soul_convergence");
+    if (ward === "Ready") actions.push("crypt_ward");
+    if (response.selection >= actions.length) {
+      await showRituals(player, world);
+      return;
+    }
+    const ritualId = actions[response.selection];
+    const result = performRitual(player, ritualId, currentTick);
+    if (result.ok) {
+      notify(player, ritualId === "soul_convergence"
+        ? "§5Soul Convergence complete. Restored 30 Necrotic Energy."
+        : "§5Crypt Ward raised. Resistance I will last 30 seconds.");
+    } else {
+      const messages = {
+        ritual_table_required: "The Ritual Table is no longer in range.",
+        ritual_ingredients_missing: "The required ingredients are no longer in your inventory.",
+        ritual_energy_near_cap: "Your Necrotic Energy reserve is too high for Soul Convergence.",
+        ritual_cooldown: "That ritual is still cooling down.",
+        profile_write_failed: "The ritual could not save its resource change. Its ingredients were restored where possible.",
+        ritual_inventory_rollback_failed: "A ritual transaction needs recovery. Check your inventory before retrying.",
+        ritual_effect_ambiguous: "The ward's effect outcome was uncertain. Ingredients were retained as spent to prevent a free duplicate ritual.",
+      };
+      notify(player, "§c" + (messages[result.error] || "Ritual failed safely (" + String(result.error) + ")."));
+    }
+    await showRitualChamber(player, world);
+  } catch {
+    notify(player, "§7The Ritual Chamber could not be opened. Try again.");
   }
 }
 
