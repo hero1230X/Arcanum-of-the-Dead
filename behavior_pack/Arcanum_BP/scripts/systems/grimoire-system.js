@@ -1,5 +1,6 @@
 import { ActionFormData, MessageFormData } from "@minecraft/server-ui";
 import { countOwnedUndead, isRegisteredArmyUnit } from "../core/army-registry.js";
+import { getPlayerProgress } from "../core/economy.js";
 import { commandNearestSkeletonWarrior, summonSkeletonWarrior } from "../core/army-service.js";
 import { isUndeadOwnedBy } from "../core/army-ownership.js";
 import { acknowledgeRankNotification } from "../core/undead-battle-merit.js";
@@ -65,12 +66,56 @@ function showMain(player, world) {
     .title("Grimoire of the Grave")
     .body("Forbidden knowledge is divided into two disciplines. Study the dead, perform rites, and command the legion.")
     .button("Raise and Evolve Legion")
-    .button("Rituals, Schools & Spells");
+    .button("Rituals, Schools & Spells")
+    .button("Necromancer Dossier");
   void form.show(player).then((response) => {
     if (response.canceled || response.selection === undefined) return;
     if (response.selection === 0) void showLegion(player, world);
     if (response.selection === 1) void showRituals(player, world);
+    if (response.selection === 2) void showDossier(player, world);
   }).catch(() => notify(player, "§7The Grimoire cannot open while another screen is active. Try again."));
+}
+
+
+function displayPlayerRank(rank) {
+  return rank.split("_").map((word) =>
+    word.charAt(0).toUpperCase() + word.slice(1)
+  ).join(" ");
+}
+
+async function showDossier(player, world) {
+  if (!isUsablePlayer(player)) return;
+  const loaded = getPlayerProgress(player);
+  if (!loaded.ok) {
+    notify(player, "§cYour Dossier could not be loaded. Your saved profile was not changed.");
+    return;
+  }
+
+  const progress = loaded.progress;
+  const army = countOwnedUndead(world, player.id);
+  const armyText = army.ok
+    ? army.count + "/3 registered units"
+    : "Unavailable — the army registry could not be read";
+  const body =
+    "NECROMANCER RANK\\n" + displayPlayerRank(progress.rank) +
+    "\\n\\nSOUL ESSENCE\\n" + progress.soulEssence +
+    "\\n\\nNECROTIC ENERGY\\n" + progress.necroticEnergy + "/100" +
+    "\\nRegeneration: 2 every 2 seconds while online. No offline regeneration." +
+    "\\n\\nLEGION\\n" + armyText +
+    "\\n\\nPROGRESSION\\nPlayer-rank requirements and Soul Essence earning are not finalized yet. " +
+    "Your saved rank and balances are shown here; no costs or rank changes are applied by this page.";
+
+  const form = new ActionFormData()
+    .title("Necromancer Dossier")
+    .body(body)
+    .button("Back to Grimoire");
+  try {
+    const response = await form.show(player);
+    if (response.canceled || response.selection === undefined) return;
+    showMain(player, world);
+  } catch {
+    notify(player, "§7The Dossier could not be opened. Try again when other screens are closed.");
+  }
 }
 
 async function showLegion(player, world) {
