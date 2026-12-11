@@ -1,4 +1,13 @@
-# Army ownership and first frontline unit
+# Grimoire-led legion and first frontline unit
+
+## Grimoire interface
+
+- The player receives one non-craftable `arcanum:grimoire` starter artifact when their inventory has room.
+- Using the Grimoire opens two top-level sections: **Raise and Evolve Legion** and **Rituals, Schools & Spells**.
+- The Legion section lists only the currently unlocked recruit: Skeleton Warrior (Initiate).
+- The **Raise Dead** action performs the summon through the server-side army service. There are no per-undead crafting recipes or separate command items.
+- Follow, Guard, and Assault are explicit Grimoire orders. The player looks at an owned Skeleton Warrior within 10 blocks before selecting an order.
+- Future recruits, evolution, rituals, and mastery are intended to unlock through research, encounters, rank, and ritual progression. Locked recruits must not appear as selectable summons.
 
 ## Ownership contract
 
@@ -7,7 +16,7 @@
 - The entity stores the owner's player ID in `arcanum:owner_id` and carries the `arcanum:summoned_undead` tag.
 - A unit is considered owned only if the custom owner ID, the engine tame-owner ID, and the Arcanum summoned tag all agree.
 - Display names are never used as owner identities.
-- Item inputs, player names, and client-supplied entity IDs are not treated as proof of ownership.
+- Client-supplied entity IDs and player names are not treated as proof of ownership.
 
 ## Persistent world registry
 
@@ -20,21 +29,27 @@
 - A dead Skeleton Warrior is removed from the registry on the server's entity-death event, freeing its slot even if its owner is offline.
 - An entity is removed from the world if owner binding or registry persistence fails during summoning.
 
-## Commands
+## Summoning and resource policy
 
-The Command Seal targets the nearest Skeleton Warrior in the player's view up to 10 blocks. A command is accepted only when:
+- The introductory Raise Dead rite summons the unlocked Skeleton Warrior through the Grimoire.
+- No Soul Essence is charged yet. Player profiles start with zero Soul Essence and the project does not yet have a validated earning loop; charging it now would create an impossible progression gate.
+- The introductory rite is bounded by the three-unit per-player capacity and the 128-unit world registry cap.
+- Soul Essence costs will be added only alongside a real, tested source of Soul Essence and explicit transaction tests.
 
-1. The target is a Skeleton Warrior.
+## Orders
+
+A Grimoire order is accepted only when:
+
+1. The target is a Skeleton Warrior in the player's view within 10 blocks.
 2. Its engine tame-owner ID and custom owner ID both match the player.
 3. The target appears in the validated world registry under that same owner.
-
-Valid uses cycle the unit through:
+4. The requested order is exactly Follow, Guard, or Assault.
 
 - **Follow:** follow the summoner and defend them against hostile monsters.
 - **Guard:** keep random wandering close to the original summoning point and return toward that point when outside its home radius; still defend the summoner.
 - **Assault:** follow the summoner and proactively attack nearby hostile monsters.
 
-Players are excluded from all unit acquisition filters. All order requests and registry writes run in the server script.
+Players are excluded from all unit acquisition filters. Order requests and registry writes run in the server script.
 
 ## Skeleton Warrior prototype
 
@@ -44,13 +59,7 @@ Players are excluded from all unit acquisition filters. All order requests and r
 - Movement speed: 0.25.
 - Follow range: 28 blocks.
 - Three units per player; 128 units per world.
-- Bone Sigil summons one warrior at a point in front of the summoner.
-- The Bone Sigil is reusable and has an eight-second item cooldown.
-- Bone Sigil recipe: amethyst shard + bone + iron ingot, arranged vertically.
-- Command Seal recipe: amethyst shard + compass + gold ingot, arranged vertically.
-- Command Seal has a short item cooldown to prevent repeated-use spam.
-
-All combat values and recipes are first-pass prototype choices.
+- The Grimoire's Raise Dead rite summons one warrior at a point in front of the summoner.
 
 ## Persistence and failure handling
 
@@ -63,7 +72,7 @@ All combat values and recipes are first-pass prototype choices.
 
 ## Not implemented yet
 
-- No Soul Essence summoning cost: the addon does not yet have a Soul Essence earning loop. The three-unit cap is the temporary balance and abuse boundary.
-- No recall/despawn, resurrection, evolution, equipment upgrade, command wheel, target-marking, or multi-unit orders.
+- No recall/despawn, resurrection, evolution, equipment upgrade, multi-unit orders, or unlocked recruits beyond the Skeleton Warrior.
+- No Soul Essence earning loop or summon cost.
 - Offline owner cleanup beyond unit death is not implemented.
-- The AI, home restrictions, named-event switching, pathing, and animation playback still need in-game validation.
+- The AI, home restrictions, named-event switching, pathing, form behavior, and animation playback still need in-game validation.
