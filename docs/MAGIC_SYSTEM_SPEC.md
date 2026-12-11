@@ -63,7 +63,7 @@ The first ritual station uses a vanilla Enchanting Table as an Arcanum Ritual Ta
 - Soul Convergence credits Necrotic Energy through the shared resource ledger. A failed profile write attempts to restore the ingredients.
 - Crypt Ward restores ingredients after an explicit effect rejection. If effect application throws ambiguously, ingredients remain spent to avoid granting a possible free ritual.
 - No Soul Essence is spent or generated. These first rituals are material-funded prototypes.
-- Ritual cooldowns are currently in-memory per-player gates and reset when the script runtime restarts. Persistent cooldowns and crash-recovery journals remain outstanding.
+- Ritual cooldowns persist per player in a separate schema-v1 dynamic property and use the world absolute tick. A cooldown is reserved before ingredients are consumed; known in-session failures restore the prior cooldown state when inventory rollback succeeds. Crash-recovery journals for interruption between inventory and resource/effect commits remain outstanding.
 - The Enchanting Table is a temporary vanilla station integration, not a new Arcanum block. Original high-fantasy station geometry, textures, block identifiers, and dedicated station progression remain future work.
 
 ## Profile persistence and migration
