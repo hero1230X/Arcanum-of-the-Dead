@@ -8,7 +8,7 @@
       }
     },
     "components": {
-      "minecraft:icon": "arcanum_command_seal",
+      "minecraft:icon": "hero1230x_arcanum_of_the_dead_command_seal",
       "minecraft:display_name": {
         "value": "item.arcanum:command_seal.name"
       },
