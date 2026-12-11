@@ -75,6 +75,8 @@ test("top direct player contributor earns one essence on an eligible hostile dea
   assert.deepEqual({ ok: result.ok, awarded: result.awarded, playerId: result.playerId },
     { ok: true, awarded: 1, playerId: "player-1" });
   assert.equal(readProfile(player).profile.soulEssence, 1);
+  assert.equal(readProfile(player).profile.stats.soulEssenceEarned, 1);
+  assert.equal(readProfile(player).profile.chronicle.at(-1), "soul_essence_earned");
   assert.equal(readProfile(other).profile.soulEssence, 0);
   assert.equal(target.getDynamicProperty(SOUL_ESSENCE_CLAIMED_PROPERTY), true);
   assert.equal(player.messages.length, 1);
