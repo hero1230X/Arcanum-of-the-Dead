@@ -75,7 +75,7 @@ export function createSanguineBoltService(config = SANGUINE_BOLT_CONFIG) {
         cooldown.commit(player.id, currentTick);
         return { ok: false, error: "health_payment_ambiguous", energySpent: true };
       }
-      if (!sacrificed) {
+      if (sacrificed !== true) {
         const refund = adjustResource(player, config.resource, config.energyCost, "credit");
         return refund.ok
           ? { ok: false, error: "health_payment_rejected" }
