@@ -3,7 +3,7 @@ import { countOwnedUndead, isRegisteredArmyUnit } from "../core/army-registry.js
 import { getPlayerProgress } from "../core/economy.js";
 import { getSchoolMasteries } from "../core/school-mastery.js";
 import { getPlayerChronicle, recordPlayerEvent } from "../core/player-chronicle.js";
-import { commandNearestSkeletonWarrior, summonSkeletonWarrior } from "../core/army-service.js";
+import { commandAllOwnedSkeletonWarriors, commandNearestSkeletonWarrior, dismissOwnedSkeletonWarrior, recallOwnedSkeletonWarriors, summonSkeletonWarrior } from "../core/army-service.js";
 import { isUndeadOwnedBy } from "../core/army-ownership.js";
 import { acknowledgeRankNotification } from "../core/undead-battle-merit.js";
 import { readUndeadProgression, selectUndeadEvolution } from "../core/undead-progression.js";
@@ -197,6 +197,9 @@ async function showLegion(player, world) {
     .button("Command: Follow")
     .button("Command: Guard")
     .button("Command: Assault")
+    .button("Recall All — Follow")
+    .button("Group Order: Guard")
+    .button("Group Order: Assault")
     .button("Back");
   try {
     const response = await form.show(player);
@@ -231,6 +234,23 @@ async function showLegion(player, world) {
         : result.error === "army_no_vanguard_in_sight"
           ? "§7Look at one of your Skeleton Warriors within 10 blocks, then choose an order."
           : "§cThe order was rejected (" + String(result.error || "unknown_error") + ").");
+      await showLegion(player, world);
+      return;
+    }
+    if (response.selection >= 5 && response.selection <= 7) {
+      const command = ["follow", "guard", "assault"][response.selection - 5];
+      const result = command === "follow"
+        ? recallOwnedSkeletonWarriors(world, player)
+        : commandAllOwnedSkeletonWarriors(world, player, command);
+      const label = command === "follow" ? "Recall — all loaded warriors ordered to Follow."
+        : command === "guard" ? "Group Guard — loaded warriors ordered to Guard."
+          : "Group Assault — loaded warriors ordered to Assault.";
+      notify(player, result.ok
+        ? "§5" + label + " §7Updated: " + result.succeeded + "/" + result.total +
+          (result.failed ? " (" + result.failed + " rejected)." : ".")
+        : result.error === "army_no_loaded_owned_units"
+          ? "§7No registered warriors are currently loaded to receive this order."
+          : "§cThe group order was rejected (" + String(result.error || "unknown_error") + ").");
       await showLegion(player, world);
       return;
     }
@@ -302,6 +322,8 @@ async function showWarriorProfile(player, world, entity) {
   const form = new ActionFormData().title(entityName(entity)).body(body);
   const canChoose = p.rank === "champion" && p.evolutionPath === null;
   if (canChoose) form.button("Choose Champion Evolution");
+  const dismissIndex = canChoose ? 1 : 0;
+  form.button("Dismiss this Warrior");
   form.button("Back to Legion Roster");
   try {
     const response = await form.show(player);
@@ -310,9 +332,47 @@ async function showWarriorProfile(player, world, entity) {
       await showEvolutionChoices(player, world, entity);
       return;
     }
+    if (response.selection === dismissIndex) {
+      await confirmDismissWarrior(player, world, entity);
+      return;
+    }
     await showOwnedWarriors(player, world);
   } catch {
     notify(player, "§7The warrior profile could not be opened. Try again.");
+  }
+}
+
+async function confirmDismissWarrior(player, world, entity) {
+  if (!isUsablePlayer(player) || !entity || entity.isValid === false ||
+      entity.typeId !== SKELETON_WARRIOR_ID || !isUndeadOwnedBy(entity, player)) {
+    notify(player, "§cThis warrior is no longer eligible for dismissal.");
+    return;
+  }
+  const form = new MessageFormData()
+    .title("Dismiss Skeleton Warrior")
+    .body(
+      "Permanently dismiss " + entityName(entity) + "?\n\n" +
+      "The entity will be removed and its command-capacity slot freed. Its Battle Merit and evolution record will be lost.\n\n" +
+      "This cannot be undone."
+    )
+    .button1("Dismiss Warrior")
+    .button2("Keep Warrior");
+  try {
+    const response = await form.show(player);
+    if (response.canceled || response.selection !== 0) {
+      await showWarriorProfile(player, world, entity);
+      return;
+    }
+    const result = dismissOwnedSkeletonWarrior(world, player, entity);
+    if (result.ok) {
+      notify(player, "§7" + entityName(entity) + " was dismissed. Legion capacity has been freed.");
+      await showOwnedWarriors(player, world);
+      return;
+    }
+    notify(player, "§cDismissal failed safely (" + String(result.error || "unknown_error") + ").");
+    await showWarriorProfile(player, world, entity);
+  } catch {
+    notify(player, "§7The dismissal confirmation failed. The warrior was not intentionally dismissed.");
   }
 }
 
