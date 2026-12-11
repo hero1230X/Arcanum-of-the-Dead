@@ -3,6 +3,7 @@ import { countOwnedUndead, isRegisteredArmyUnit } from "../core/army-registry.js
 import { getPlayerProgress } from "../core/economy.js";
 import { getSchoolMasteries } from "../core/school-mastery.js";
 import { getPlayerRankProgress, promotePlayerByMerit } from "../core/player-rank.js";
+import { EQUIPPABLE_SPELLS, readSpellLoadout, setSpellLoadoutSlot } from "../core/spell-loadout.js";
 import { getPlayerChronicle, recordPlayerEvent } from "../core/player-chronicle.js";
 import { commandAllOwnedSkeletonWarriors, commandNearestSkeletonWarrior, dismissOwnedSkeletonWarrior, listOwnedArmyMemorial, recallOwnedSkeletonWarriors, resurrectSkeletonWarrior, SKELETON_WARRIOR_RESURRECTION_COST, summonSkeletonWarrior } from "../core/army-service.js";
 import { isUndeadOwnedBy } from "../core/army-ownership.js";
@@ -637,11 +638,23 @@ async function confirmResurrection(player, world, record, page = 0) {
   }
 }
 
+function spellLoadoutSummary(loadout) {
+  return loadout.slots.map((spellId, index) => {
+    const spell = spellId ? EQUIPPABLE_SPELLS[spellId] : null;
+    return "Slot " + (index + 1) + ": " + (spell ? spell.name + " — " + spell.school : "Empty");
+  }).join("\n");
+}
+
 async function showRituals(player, world) {
   if (!isUsablePlayer(player)) return;
   const mastery = getSchoolMasteries(player);
   if (!mastery.ok) {
     notify(player, "§cSchool mastery could not be loaded. Your saved profile was not changed.");
+    return;
+  }
+  const loadout = readSpellLoadout(player);
+  if (!loadout.ok) {
+    notify(player, "§cYour spell loadout could not be read. Its saved data was not changed.");
     return;
   }
   const body =
@@ -652,20 +665,93 @@ async function showRituals(player, world) {
     "BLOOD MAGIC\nSanguine Bolt Focus — sacrifice 3 health (must remain at least 4), then deal 8 magic damage. Cost: 10 Necrotic Energy. Cooldown: 12 seconds.\n\n" +
     "CURSES\nWithering Hex Focus — apply Weakness I and Slowness I for 6 seconds. Cost: 18 Necrotic Energy. Cooldown: 16 seconds.\n\n" +
     "DOMINION\nLegion Rally Focus — grant Strength I and Speed I to your living registered Skeleton Warriors within 12 blocks for 8 seconds. Cost: 25 Necrotic Energy. Cooldown: 30 seconds.\n\n" +
-    "All spell targets exclude players. Hostile-target spells require a hostile monster. Values are initial tuning and need retail playtesting. " +
+    "SPELL LOADOUT\n" + spellLoadoutSummary(loadout.loadout) + "\n\n" +
+    "Focus items can cast only spells equipped in these three slots. Soul Drain is equipped by default. " +
     "Each successful discipline action grants 5 mastery points in that school's independent track.";
   const form = new ActionFormData()
     .title("Rituals, Schools & Spellbook")
     .body(body)
+    .button("Manage Spell Loadout")
     .button("View School Mastery")
     .button("Back to Grimoire");
   try {
     const response = await form.show(player);
     if (response.canceled || response.selection === undefined) return;
-    if (response.selection === 0) await showSchoolMastery(player, world);
+    if (response.selection === 0) await showSpellLoadout(player, world);
+    else if (response.selection === 1) await showSchoolMastery(player, world);
     else showMain(player, world);
   } catch {
     notify(player, "§7The spellbook could not be opened. Try again.");
+  }
+}
+
+async function showSpellLoadout(player, world) {
+  if (!isUsablePlayer(player)) return;
+  const loaded = readSpellLoadout(player);
+  if (!loaded.ok) {
+    notify(player, "§cYour spell loadout could not be read. Its saved data was not changed.");
+    return;
+  }
+  const form = new ActionFormData()
+    .title("Grimoire Spell Loadout")
+    .body("Choose a slot to assign or clear. Each spell may occupy only one slot.\n\n" +
+      spellLoadoutSummary(loaded.loadout));
+  for (let index = 0; index < loaded.loadout.slots.length; index += 1) {
+    const spellId = loaded.loadout.slots[index];
+    const spell = spellId ? EQUIPPABLE_SPELLS[spellId] : null;
+    form.button("Configure Slot " + (index + 1) + (spell ? "\n" + spell.name : "\nEmpty"));
+  }
+  form.button("Back to Spellbook");
+  try {
+    const response = await form.show(player);
+    if (response.canceled || response.selection === undefined) return;
+    if (response.selection < 3) {
+      await showSpellSlot(player, world, response.selection);
+      return;
+    }
+    await showRituals(player, world);
+  } catch {
+    notify(player, "§7The spell loadout could not be opened. Try again.");
+  }
+}
+
+async function showSpellSlot(player, world, slotIndex) {
+  if (!isUsablePlayer(player) || !Number.isInteger(slotIndex) || slotIndex < 0 || slotIndex > 2) return;
+  const loaded = readSpellLoadout(player);
+  if (!loaded.ok) {
+    notify(player, "§cYour spell loadout could not be read. Its saved data was not changed.");
+    return;
+  }
+  const occupiedElsewhere = new Set(loaded.loadout.slots.filter((id, index) => index !== slotIndex && id));
+  const options = Object.values(EQUIPPABLE_SPELLS).filter((spell) => !occupiedElsewhere.has(spell.id));
+  const form = new ActionFormData()
+    .title("Configure Spell Slot " + (slotIndex + 1))
+    .body("Select a spell for this slot. A spell already assigned to another slot is unavailable.");
+  for (const spell of options) form.button(spell.name + "\n" + spell.school);
+  const clearIndex = options.length;
+  form.button("Clear Slot");
+  const backIndex = options.length + 1;
+  form.button("Back to Loadout");
+  try {
+    const response = await form.show(player);
+    if (response.canceled || response.selection === undefined) return;
+    let spellId = null;
+    if (response.selection < options.length) spellId = options[response.selection].id;
+    else if (response.selection !== clearIndex) {
+      await showSpellLoadout(player, world);
+      return;
+    }
+    const saved = setSpellLoadoutSlot(player, slotIndex, spellId);
+    if (!saved.ok) {
+      notify(player, "§cThe spell slot was not changed (" + String(saved.error) + ").");
+    } else {
+      const spell = spellId ? EQUIPPABLE_SPELLS[spellId] : null;
+      notify(player, spell ? "§5Equipped " + spell.name + " in slot " + (slotIndex + 1) + "."
+        : "§7Spell slot " + (slotIndex + 1) + " cleared.");
+    }
+    await showSpellLoadout(player, world);
+  } catch {
+    notify(player, "§7The spell slot could not be configured. Try again.");
   }
 }
 
