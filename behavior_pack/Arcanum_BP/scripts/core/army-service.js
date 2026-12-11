@@ -8,6 +8,7 @@ import {
   getArmyMemorialRecord,
   listArmyMemorialRecords,
   recordArmyDeath,
+  refreshArmyMemorialRecord,
   removeArmyMemorialRecord,
   setArmyResurrectionEntity,
 } from "./army-memorial.js";
@@ -184,13 +185,19 @@ export function recordUndeadDeath(world, entity) {
       const marker = entity.getDynamicProperty(ARMY_MEMORIAL_RESURRECTION_PROPERTY);
       if (typeof marker === "string" && marker.length > 0) previousMemorialId = marker;
     } catch { /* Unverifiable engine ownership is not eligible for resurrection. */ }
-    if (previousMemorialId) {
-      memorial = removeArmyMemorialRecord(world, ownerId, previousMemorialId);
-    }
     const registration = isRegisteredArmyUnit(world, entity.id, ownerId);
     const progression = readUndeadProgression(entity);
-    if (memorial.ok && engineOwnerVerified && registration.ok && registration.registered && progression.ok) {
-      memorial = recordArmyDeath(world, entity, ownerId, progression.progression);
+    if (engineOwnerVerified && registration.ok && registration.registered && progression.ok) {
+      if (previousMemorialId) {
+        const refreshed = refreshArmyMemorialRecord(
+          world, ownerId, previousMemorialId, entity, progression.progression
+        );
+        memorial = refreshed.error === "army_memorial_record_not_found"
+          ? recordArmyDeath(world, entity, ownerId, progression.progression)
+          : refreshed;
+      } else {
+        memorial = recordArmyDeath(world, entity, ownerId, progression.progression);
+      }
     }
   }
   const removed = unregisterArmyUnit(world, entity.id);
