@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createDefaultProfile, readProfile } from "../behavior_pack/Arcanum_BP/scripts/core/player-profile.js";
 import { adjustResource, getPlayerProgress } from "../behavior_pack/Arcanum_BP/scripts/core/economy.js";
 import { createSoulDrainService, SOUL_DRAIN_CONFIG } from "../behavior_pack/Arcanum_BP/scripts/spells/soul-drain.js";
-import { regenerateNecroticEnergy, MAGIC_REGENERATION } from "../behavior_pack/Arcanum_BP/scripts/systems/magic-system.js";
+import { regenerateNecroticEnergy, MAGIC_REGENERATION, registerMagicSystem } from "../behavior_pack/Arcanum_BP/scripts/systems/magic-system.js";
 
 class FakePlayer {
   constructor(profile = createDefaultProfile()) {
@@ -20,6 +20,7 @@ class FakePlayer {
       },
     };
     this.hits = [];
+    this.dimension = { getEntities: () => [] };
     this.messages = [];
   }
   getDynamicProperty(key) {
@@ -56,6 +57,8 @@ class FakeTarget {
   getComponent(id) {
     return id === "minecraft:health" ? this.health : undefined;
   }
+  matches(filter) { return filter.families.includes("monster") && this.typeId !== "arcanum:skeleton_warrior"; }
+  addEffect() { this.effectsApplied = (this.effectsApplied || 0) + 1; }
   applyDamage(amount, options) {
     this.damageCalls.push({ amount, options });
     if (this.throwDamage) throw new Error("simulated engine exception");
@@ -109,6 +112,7 @@ test("Soul Drain damages the nearest valid target, spends energy, and heals safe
   assert.equal(getPlayerProgress(player).progress.necroticEnergy, 35);
   assert.equal(near.damageCalls[0].options.cause, "magic");
   assert.equal(near.damageCalls[0].options.damagingEntity, player);
+  assert.equal(readProfile(player).profile.schoolMastery.death_magic, 5);
 });
 
 test("Soul Drain does not spend energy when no valid target exists", () => {
@@ -179,4 +183,34 @@ test("healing never exceeds effective maximum health", () => {
   const result = createSoulDrainService().cast(player, 100);
   assert.equal(result.healed, 1);
   assert.equal(player.health.currentValue, 20);
+});
+
+test("startup registers every spell focus component exactly once", () => {
+  const registered = new Map();
+  const system = {
+    currentTick: 10,
+    beforeEvents: {
+      startup: {
+        subscribe(callback) {
+          callback({
+            itemComponentRegistry: {
+              registerCustomComponent(id, component) {
+                assert.equal(registered.has(id), false);
+                registered.set(id, component);
+              },
+            },
+          });
+        },
+      },
+    },
+  };
+  const world = { getAllPlayers: () => [] };
+  registerMagicSystem(system, world);
+  assert.deepEqual([...registered.keys()].sort(), [
+    "arcanum:legion_rally_focus_use",
+    "arcanum:sanguine_bolt_focus_use",
+    "arcanum:soul_focus_use",
+    "arcanum:soul_mend_focus_use",
+    "arcanum:withering_hex_focus_use",
+  ]);
 });

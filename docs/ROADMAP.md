@@ -12,7 +12,7 @@ This roadmap distinguishes implemented code from design-only features and live-g
 
 ## Stage 2 — design specifications and first systems
 
-- [x] Document the v1/v2 player-profile schema, explicit migration, resource identities, persistence policy, and mutation invariants.
+- [x] Document the v1/v2/v3 player-profile schemas, explicit migrations, resource identities, persistence policy, and mutation invariants.
 - [x] Define provisional Necrotic Energy cap, regeneration, and first-spell playtest values.
 - [x] Specify army ownership, registry limits, command authority, and initial cleanup behavior.
 - [x] Create the Skeleton Warrior design sheet before modeling and behavior implementation.
@@ -51,8 +51,8 @@ This roadmap distinguishes implemented code from design-only features and live-g
 ## Stage 6 — player-facing magic, rituals, economy, and stations
 
 - [x] Implement the initial Soul Drain spell and Soul Focus casting item.
-- [x] Add an informational Grimoire index for the known spell and six planned magical disciplines.
-- [ ] Design school mastery, spell unlocks, spell slots/loadouts, and additional spells.
+- [x] Add a Grimoire spellbook index with the six school actions, costs, effects, and a separate school-mastery page.
+- [x] Implement six independent school-mastery tracks, five tiers, and successful-action integration across the six school actions.\n- [x] Add Soul Mend, Sanguine Bolt, Withering Hex, and Legion Rally as castable focus-item services alongside Soul Drain.\n- [ ] Design mastery-gated spell unlocks and spell slots/loadouts after playtesting the current spell roster.
 - [x] Implement the first bounded Soul Essence source: natural hostile kills, top direct player contributor, one reward per target, and a 10-per-player-per-world-day cap.
 - [ ] Playtest and balance Soul Essence acquisition before introducing costs or sinks.
 - [ ] Specify ritual tiers, interruption/cancellation behavior, and transaction guarantees.
@@ -74,7 +74,7 @@ The next work must first reconcile documentation and close the design gaps. Then
 
 1. Extend the read-only Dossier with accurate milestone/rank information as its underlying systems are implemented, and continue Grimoire integration without charging new resources.
 2. Playtest the bounded Soul Essence combat source, then design player-rank requirements and progression sinks; only then add costs.
-3. School mastery and the next spell loop using the existing server-authoritative ledger.
+3. Expand and balance the six-school spell roster and mastery rewards using the existing server-authoritative ledger.
 4. Ritual and workstation specifications, then one transactional station at a time.
 5. One structure family at a time, with bounded generation and discovery tracking.
 6. Relics, titles, broader collection, balancing, and exact-artifact Android acceptance.

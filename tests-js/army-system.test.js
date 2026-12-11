@@ -1,4 +1,5 @@
 import test from "node:test";
+import { readProfile } from "../behavior_pack/Arcanum_BP/scripts/core/player-profile.js";
 import assert from "node:assert/strict";
 import {
   MAX_UNDEAD_PER_PLAYER,
@@ -86,6 +87,8 @@ class FakePlayer {
   constructor(id = "player-1", unit = undefined) {
     this.id = id;
     this.typeId = "minecraft:player";
+    this.properties = new Map();
+    this.messages = [];
     this.isValid = true;
     this.location = { x: 0, y: 64, z: 0 };
     this.spawned = [];
@@ -104,6 +107,9 @@ class FakePlayer {
       },
     };
   }
+  getDynamicProperty(key) { return this.properties.get(key); }
+  setDynamicProperty(key, value) { this.properties.set(key, value); }
+  sendMessage(message) { this.messages.push(message); }
   getViewDirection() {
     return { x: 0, y: 0, z: 1 };
   }
@@ -208,6 +214,8 @@ test("Grimoire Raise Dead summons a persistent owned unit and registers it", () 
   assert.equal(player.spawned[0].identifier, "arcanum:skeleton_warrior");
   assert.deepEqual(player.spawned[0].location, { x: 0, y: 64, z: 1.8 });
   assert.equal(countOwnedUndead(world, player.id).count, 1);
+  assert.equal(readProfile(player).profile.schoolMastery.necromancy, 5);
+  assert.equal(result.schoolMasteryRecorded, true);
 });
 
 test("summoning stops at the three-unit cap before spawning another entity", () => {

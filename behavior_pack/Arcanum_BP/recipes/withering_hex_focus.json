@@ -1,0 +1,36 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "arcanum:withering_hex_focus"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ],
+    "pattern": [
+      " F ",
+      " B ",
+      " C "
+    ],
+    "key": {
+      "F": {
+        "item": "minecraft:fermented_spider_eye"
+      },
+      "B": {
+        "item": "minecraft:bone"
+      },
+      "C": {
+        "item": "minecraft:coal"
+      }
+    },
+    "result": {
+      "item": "arcanum:withering_hex_focus",
+      "count": 1
+    }
+  }
+}

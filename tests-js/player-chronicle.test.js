@@ -15,10 +15,26 @@ test("valid v1 profile migrates once and preserves balances and rank", () => {
   const player = new FakePlayer(JSON.stringify(v1Profile()));
   const result = readProfile(player);
   assert.equal(result.ok, true); assert.equal(result.migrated, true);
-  assert.equal(result.profile.schemaVersion, 2); assert.equal(result.profile.soulEssence, 17);
+  assert.equal(result.profile.schemaVersion, 3); assert.equal(result.profile.soulEssence, 17);
   assert.equal(result.profile.necroticEnergy, 42); assert.equal(result.profile.rank, "gravecaller");
   assert.deepEqual(result.profile.stats, createDefaultProfile().stats);
   assert.deepEqual(result.profile.achievements, []); assert.deepEqual(result.profile.chronicle, []);
+  assert.equal(readProfile(player).migrated, false);
+});
+
+test("valid v2 profiles migrate once and initialize all six school masteries", () => {
+  const player = new FakePlayer(JSON.stringify({
+    schemaVersion: 2, soulEssence: 9, necroticEnergy: 31, rank: "necromancer",
+    stats: createDefaultProfile().stats, achievements: ["first_soul_drain"],
+    chronicle: ["soul_drain_cast"],
+  }));
+  const result = readProfile(player);
+  assert.equal(result.ok, true); assert.equal(result.migrated, true);
+  assert.equal(result.profile.schemaVersion, 3);
+  assert.equal(result.profile.soulEssence, 9);
+  assert.equal(result.profile.necroticEnergy, 31);
+  assert.equal(result.profile.rank, "necromancer");
+  assert.deepEqual(result.profile.schoolMastery, createDefaultProfile().schoolMastery);
   assert.equal(readProfile(player).migrated, false);
 });
 

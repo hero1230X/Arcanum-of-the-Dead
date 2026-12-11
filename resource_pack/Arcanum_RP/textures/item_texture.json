@@ -7,6 +7,18 @@
     },
     "hero1230x_arcanum_of_the_dead_grimoire": {
       "textures": "textures/items/book_enchanted"
+    },
+    "arcanum_soul_mend_focus": {
+      "textures": "textures/items/ghast_tear"
+    },
+    "arcanum_sanguine_bolt_focus": {
+      "textures": "textures/items/spider_eye"
+    },
+    "arcanum_withering_hex_focus": {
+      "textures": "textures/items/fermented_spider_eye"
+    },
+    "arcanum_legion_rally_focus": {
+      "textures": "textures/items/iron_sword"
     }
   }
 }

@@ -1,28 +1,28 @@
-# Player profile and resource system — v2
+# Player profile and resource system — v3
 
 ## Scope and implementation status
 
-This specification separates persistent player identity from player-rank balance. The profile stores the original resource/rank fields plus a bounded lifetime-stat record, achievement unlocks, and a recent event Chronicle. Player-rank experience thresholds, promotion requirements, Soul Essence costs, and school mastery remain inactive.
+This specification separates persistent player identity from player-rank balance. The profile stores the original resource/rank fields plus a bounded lifetime-stat record, achievement unlocks, and a recent event Chronicle. Player-rank experience thresholds, promotion requirements, Soul Essence costs, and school mastery is now tracked as a separate progression dimension, but rank promotion rules remain inactive.
 
-Implemented: v2 profile persistence; explicit v1-to-v2 migration; centralized Soul Essence and Necrotic Energy mutations; active-player Necrotic Energy regeneration; Soul Focus and Soul Drain; bounded Soul Essence combat rewards; persistent player event statistics; eight achievement definitions; a 32-event Chronicle; and Grimoire Dossier/Chronicle navigation.
+Implemented: v3 profile persistence; explicit v1-to-v3 and v2-to-v3 migration; centralized Soul Essence and Necrotic Energy mutations; active-player Necrotic Energy regeneration; Soul Focus and Soul Drain; bounded Soul Essence combat rewards; persistent player event statistics; eight achievement definitions; a 32-event Chronicle; six bounded school-mastery tracks; five castable spell actions across four additional focuses plus Soul Drain; and Grimoire Dossier/Chronicle/Spellbook/Mastery navigation.
 
-Not implemented: player-rank experience/requirements, promotion costs/rewards, school mastery, spell selection/loadouts, additional castable spells, death/recovery gameplay, rituals, workstations, and structures.
+Not implemented: player-rank experience/requirements, promotion costs/rewards, spell selection/loadouts, mastery-gated spell unlocks, mastery combat bonuses, additional spells beyond the current six school actions, death/recovery gameplay, ritual services, workstations, and structures.
 
 ## Persistent profile
 
 - Storage: one namespaced dynamic property on the player entity, `arcanum:player_profile`.
-- Current schema: `2`. The v1 schema is migrated once, preserving Soul Essence, Necrotic Energy, and rank.
-- Fields: `schemaVersion`, `soulEssence`, `necroticEnergy`, `rank`, `stats`, `achievements`, and `chronicle`.
+- Current schema: `3`. Valid v1 data migrates directly to v3; valid v2 data migrates to v3. Both migrations preserve existing balances and rank, and v2 migration also preserves statistics, achievements, and Chronicle.
+- Fields: `schemaVersion`, `soulEssence`, `necroticEnergy`, `rank`, `stats`, `achievements`, `chronicle`, and `schoolMastery`.
 - Initial values remain Soul Essence `0`, Necrotic Energy `50`, rank `initiate`, zero lifetime statistics, and empty achievement/Chronicle arrays.
 - `stats` contains four non-negative safe-integer counters: total Soul Essence earned, successful Soul Drain casts, Skeleton Warriors raised, and Champion paths chosen.
 - Achievement IDs are allow-listed, unique, and bounded to eight definitions. Chronicle entries are allow-listed event IDs and retain only the latest 32 events.
-- The serialized profile remains limited to 2 KiB. All collections and counters are validated on every read/write.
+- The serialized profile remains limited to 2 KiB. All collections, counters, school IDs, and mastery values are validated on every read/write. Each of the six allow-listed school tracks is a safe integer from 0 to 1,000.
 - The profile belongs to the player entity, not a display name.
 
 ## Migration and failure policy
 
-- Missing data creates the v2 default once.
-- A valid v1 record migrates by preserving the original balances/rank and initializing new counters/collections to empty values.
+- Missing data creates the v3 default once.
+- A valid v1 record migrates directly to v3 by preserving original balances/rank and initializing counters, achievements, Chronicle, and six school tracks. A valid v2 record migrates to v3 while preserving its balances/rank/counters/achievements/Chronicle and initializing six school tracks.
 - Malformed v1 data, malformed JSON, wrong field types, extra fields, invalid values, oversized data, invalid event/achievement IDs, and unknown schema versions fail closed.
 - Invalid stored data is never silently replaced with a fresh profile.
 - Mutations use a validated draft; the record is written only after all invariants pass.
@@ -65,7 +65,7 @@ The Chronicle stores the latest 32 event IDs and the Grimoire displays the lates
 
 Rank names remain Initiate → Gravecaller → Necromancer → Deathweaver → Lich Lord → Death Sovereign. The guarded one-rank promotion helper still exists, but rank requirements, costs, rewards, respec rules, and a player-facing promotion flow are not active. The Dossier labels this honestly; the Chronicle does not auto-advance rank.
 
-The six schools remain Soulcraft, Necromancy, Death Magic, Blood Magic, Curses, and Dominion. They are taxonomy/lore only; no mastery values or extra spell unlocks are active.
+The six schools are Soulcraft, Necromancy, Death Magic, Blood Magic, Curses, and Dominion. Each has an independent 0–1,000 mastery track: Novice (0), Adept (100), Expert (300), Master (600), and Grandmaster (1,000). Successful school actions award 5 points. Mastery currently does not gate spells, grant combat bonuses, spend Soul Essence, or promote player rank.
 
 ## Multiplayer and authority
 
@@ -79,7 +79,7 @@ The six schools remain Soulcraft, Necromancy, Death Magic, Blood Magic, Curses, 
 
 - Finalize rank requirements and progression pacing from live playtesting.
 - Balance Soul Essence source rates against future sinks before adding costs.
-- Add mastery and spell unlocks as separate progression dimensions.
-- Add a ritual framework and original Arcanum stations.
+- Add mastery-gated spell unlocks only after the initial spell roster and balance are playtested.
+- Add transactional ritual services and original Arcanum stations.
 - Add structures, exploration records, relics, titles, and broader collection systems.
 - Validate the exact packaged artifact in retail Bedrock on Android; automated gates do not constitute runtime acceptance.

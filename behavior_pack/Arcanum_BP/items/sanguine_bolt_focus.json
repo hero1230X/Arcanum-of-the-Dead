@@ -1,0 +1,30 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "arcanum:sanguine_bolt_focus",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:icon": "arcanum_sanguine_bolt_focus",
+      "minecraft:display_name": {
+        "value": "Sanguine Bolt Focus"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:hand_equipped": true,
+      "minecraft:use_animation": "none",
+      "minecraft:use_modifiers": {
+        "use_duration": 0.1,
+        "movement_modifier": 1
+      },
+      "minecraft:cooldown": {
+        "category": "arcanum:sanguine_bolt_focus",
+        "duration": 12,
+        "type": "use"
+      },
+      "arcanum:sanguine_bolt_focus_use": {}
+    }
+  }
+}

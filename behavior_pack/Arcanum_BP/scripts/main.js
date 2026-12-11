@@ -11,7 +11,7 @@ import { registerUndeadLegionBonusSystem } from "./systems/undead-legion-bonus-s
 import { registerSoulEssenceSystem } from "./systems/soul-essence-system.js";
 
 registerPlayerSystem();
-registerMagicSystem(system);
+registerMagicSystem(system, world);
 registerArmySystem(system, world);
 registerGrimoireSystem(system, world);
 registerUndeadProgressionSystem(system, world);

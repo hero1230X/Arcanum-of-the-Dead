@@ -1,81 +1,65 @@
-# Magic system — current implementation and design boundaries
+# Magic system — six schools, spellcasting, and mastery
 
-## Implemented spell loop
+## Core casting rules
 
-Soul Focus (arcanum:soul_focus) is the first non-consumed casting item. It currently casts Soul Drain.
+Soul Focus is the first non-consumed focus. Four additional craftable foci now provide the other spell-school actions. Each focus is bound to one server-registered item custom component. Spell execution, target checks, costs, cooldowns, effects, and mastery writes are server-authoritative.
 
-| Rule | Current prototype |
+| Shared rule | Current prototype |
 |---|---:|
 | Starting Necrotic Energy | 50 |
 | Maximum Necrotic Energy | 100 |
-| Passive regeneration | 2 every 40 ticks (2 seconds) |
-| Soul Drain cost | 15 Necrotic Energy |
-| Soul Drain range | 12 blocks |
-| Soul Drain damage | 6 health points |
-| Soul Drain healing | Up to 3 health points |
-| Successful-cast cooldown | 120 ticks (6 seconds) |
+| Passive regeneration | 2 every 40 ticks (2 seconds) while online |
+| Offline regeneration | None |
+| Resource ledger | Shared player profile and `adjustResource` |
 
-The values are initial playtest values, not final balance commitments.
+Spell costs use Necrotic Energy only. No spell spends Soul Essence. Values are first-pass balancing values and require testing in retail Bedrock 1.26.70 on Android.
 
-## Soul Focus
+## Spellbook
 
-- Identifier: arcanum:soul_focus.
-- Non-consumed casting item with an item cooldown and matching server-side cooldown.
-- Recipe: one amethyst shard, one bone, and one stick in a vertical column.
-- Its icon still temporarily uses a vanilla stick texture; dedicated high-fantasy art is outstanding.
+| School | Focus/action | Effect | Cost | Cooldown |
+|---|---|---|---:|---:|
+| Soulcraft | Soul Mend Focus | Restore up to 4 health, capped by effective maximum health | 18 NE | 300 ticks / 15 sec |
+| Necromancy | Grimoire: Raise Dead | Summon and register one Skeleton Warrior, subject to 3/player and 128/world caps | No current cost | — |
+| Death Magic | Soul Focus: Soul Drain | Nearest valid living target in 12 blocks; 6 magic damage and up to 3 self-healing | 15 NE | 120 ticks / 6 sec |
+| Blood Magic | Sanguine Bolt Focus | Sacrifice 3 health, never below 4 remaining; deal 8 magic damage to a hostile monster within 12 blocks | 10 NE + 3 HP | 240 ticks / 12 sec |
+| Curses | Withering Hex Focus | Apply Weakness I and Slowness I to a hostile monster for 120 ticks / 6 sec | 18 NE | 320 ticks / 16 sec |
+| Dominion | Legion Rally Focus | Strength I and Speed I for 160 ticks / 8 sec to living registered Skeleton Warriors owned by the caster within 12 blocks | 25 NE | 600 ticks / 30 sec |
 
-## Soul Drain server contract
+All player-targeting is excluded. Soul Mend is self-targeted. Sanguine Bolt and Withering Hex require a valid hostile monster-family target and exclude Arcanum undead. Soul Drain preserves its prior nearest-valid-living-non-player target contract; it awards Death Magic mastery only when its target is a hostile monster and not Arcanum undead. Legion Rally checks both persistent owner binding and the world army registry; foreign or unregistered units are never buffed.
 
-1. Validate caster, profile, cooldown, and full energy cost.
-2. Raycast up to 12 blocks and select the nearest valid living entity.
-3. Exclude players from targeting; PvP spell targeting is not designed.
-4. Deduct through the shared resource ledger only after target validation.
-5. Apply 6 magic damage. Refund through the same ledger if damage is rejected.
-6. On a successful hit, heal the caster by up to 3, capped at effective maximum health.
-7. Start the server cooldown only after a successful hit.
-8. Treat an exception during damage resolution as ambiguous; do not automatically refund because damage may already have applied.
+## School mastery
 
-## Regeneration and persistence
+School mastery is independent from player rank, undead Battle Merit, Soul Essence, and Necrotic Energy. It is stored in the same validated player profile; there is no second progression database.
 
-- Server-side regeneration: 2 Necrotic Energy every 40 ticks for active players only.
-- No offline regeneration.
-- Necrotic Energy is capped at 100 by the shared ledger.
-- Corrupt player profiles fail closed and are never silently replaced.
-- Future spells must use the same profile, ledger, validation, cooldown, and server-authoritative execution patterns.
+- Each of the six tracks starts at 0 and caps at 1,000.
+- Successful school actions award 5 points: Soul Mend → Soulcraft; Raise Dead → Necromancy; eligible Soul Drain → Death Magic; Sanguine Bolt → Blood Magic; Withering Hex → Curses; successful Legion Rally → Dominion.
+- Failed, rejected, invalid, or cancelled actions award no mastery.
+- Mastery is not currently a spell-unlock gate and does not modify damage, health, cooldown, or cost. It is a progression record only.
+- Tier thresholds: Novice 0; Adept 100; Expert 300; Master 600; Grandmaster 1,000.
+- Threshold-crossing notifications are sent only after the profile write succeeds. Points are capped and tier state is derived from the numeric score.
 
-## Soul Essence — implemented acquisition source
+## Profile persistence and migration
 
-Soul Essence is separate from Necrotic Energy. It is a long-term progression/ritual candidate resource; no costs or sinks are active.
+Player profile schema is v3. A valid v1 profile migrates directly to v3 preserving Soul Essence, Necrotic Energy, and rank while initializing statistics, achievements, Chronicle, and school mastery. A valid v2 profile migrates to v3 preserving balances, rank, statistics, achievements, and Chronicle while initializing all six mastery tracks to zero. Malformed and unsupported profiles fail closed and are not replaced.
 
-- Eligible target: a hostile entity matching the monster family and not arcanum_undead, marked only when the stable spawn event reports natural cause Spawned.
-- Player must deal at least 3 direct damage and be the top direct player damage contributor when the eligible hostile dies.
-- Reward: 1 Soul Essence.
-- Daily limit: 10 per player per Minecraft world day.
-- Exclusions: passive mobs, player entities/PvP, Arcanum undead, event-created/player-triggered spawns, bred entities, and entities that existed before the reward system observed their natural spawn.
-- Projectile attribution is not enabled until its damage-source attribution is separately validated.
-- The top contributor must be online when the target dies.
-- Per-target eligibility/claim and per-player daily count are persisted separately from the player-profile balance. Daily quota and target claim are committed before credit; failure may lose a reward but cannot replay it for duplicate credit. Corrupt state fails closed.
+School mastery values must be safe integers between 0 and 1,000, and the mastery object must contain exactly the six allow-listed schools. The profile retains its 2 KiB serialized-size limit. All profile writes pass shared shape/range validation.
 
-The rate and target mix require retail Bedrock playtesting. Do not introduce progression costs until measured acquisition rates and a complete reward/sink budget are reviewed.
+## Cost and failure semantics
 
-## Six magical disciplines — taxonomy, not yet mechanics
+- Validate player, profile, cooldown, resource balance, health/target requirements, and eligible owner state before committing costs.
+- Deduct only after the action is eligible to execute.
+- When a health/effect/damage operation explicitly rejects execution, refund through the shared ledger where the operation is known not to have applied.
+- When an API exception leaves the effect ambiguous, do not automatically refund if doing so could grant a free cast after an action was applied.
+- Partial multi-effect success (for example one curse debuff applied but the second rejected) is treated as a completed partial cast; no double refund.
+- Mastery persistence failure does not reverse an already-completed spell or summon. The service reports whether mastery was recorded.
+- Cooldowns are bounded server-side per-player maps; stale entries expire and map growth is capped.
 
-| Discipline | Intended domain | Current state |
-|---|---|---|
-| Soulcraft | Soul refinement, binding, imprints, relic crafting | Design only |
-| Necromancy | Raising, sustaining, and shaping undead | Grimoire Raise Dead currently summons the unlocked Skeleton Warrior; broader school mastery is not implemented |
-| Death Magic | Direct damage, execution, decay, life-drain spells | Soul Drain is the only implemented spell and is not yet gated by school mastery |
-| Blood Magic | Health-for-power exchanges, sacrifice, risk/reward rites | Design only; no health-cost mechanics implemented |
-| Curses | Debuffs, marks, weakening, area denial | Design only |
-| Dominion | Command, formations, army-wide enhancements | Current Follow/Guard/Assault orders are army commands, not a Dominion mastery system |
+## Soul Essence economy boundary
 
-## Remaining systems
+Soul Essence remains a separate long-term progression/ritual resource. Its current source is one per eligible naturally spawned hostile monster death when the player is the top direct damage contributor and contributed at least 3 damage, capped at 10 per player per Minecraft world day. Player-created/event-created, bred, passive, PvP, and Arcanum undead targets are excluded. Projectile attribution remains disabled. The acquisition rate has not been live-balanced; no Soul Essence costs or sinks are active.
 
-- School mastery, spell unlock requirements, spell slots/loadouts, and additional spells.
-- Spell-specific targeting and multiplayer consent rules.
-- Ritual tiers, interruption/cancellation, catalysts, and transactional guarantees.
-- Resource HUD and richer spellbook navigation.
-- Dedicated Soul Focus art and spell VFX/audio.
-- Balance testing for energy regeneration, spell costs, and Soul Essence acquisition.
+## Visual/audio state and remaining work
 
-No preview APIs, parallel resource stores, client-authoritative damage, or unvalidated costs are permitted.
+The four new foci currently use vanilla item texture placeholders in the Arcanum item atlas; dedicated original high-fantasy icons, spell particles, animations, sounds, and a richer HUD remain outstanding. The Grimoire has spellbook and school mastery pages. Ritual tiers, workstation services, spell loadouts/slots, player-rank progression criteria, additional spells, world structures, exploration records, relics, and titles remain future work.
+
+No preview APIs, parallel resource stores, client-authoritative damage, unbounded cooldown maps, or unvalidated costs are permitted.

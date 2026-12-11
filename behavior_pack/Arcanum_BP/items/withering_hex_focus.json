@@ -1,0 +1,30 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "arcanum:withering_hex_focus",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:icon": "arcanum_withering_hex_focus",
+      "minecraft:display_name": {
+        "value": "Withering Hex Focus"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:hand_equipped": true,
+      "minecraft:use_animation": "none",
+      "minecraft:use_modifiers": {
+        "use_duration": 0.1,
+        "movement_modifier": 1
+      },
+      "minecraft:cooldown": {
+        "category": "arcanum:withering_hex_focus",
+        "duration": 16,
+        "type": "use"
+      },
+      "arcanum:withering_hex_focus_use": {}
+    }
+  }
+}
