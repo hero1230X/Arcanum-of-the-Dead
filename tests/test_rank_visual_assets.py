@@ -62,7 +62,7 @@ class RankVisualAssetsTests(unittest.TestCase):
             self.assertIn(rank, self.client["geometry"])
             self.assertIn(rank, self.client["textures"])
         self.assertEqual(self.controller["arrays"]["geometries"]["Array.geometries"], ["Geometry.default", "Geometry.advanced", "Geometry.elite", "Geometry.champion", "Geometry.oathbound_bulwark", "Geometry.grave_reaver"])
-        self.assertEqual(self.controller["arrays"]["textures"]["Array.textures"], ["Texture.default", "Texture.advanced", "Texture.elite"])
+        self.assertEqual(self.controller["arrays"]["textures"]["Array.textures"], ["Texture.default", "Texture.advanced", "Texture.elite", "Texture.champion", "Texture.oathbound_bulwark", "Texture.grave_reaver"])
 
     def test_behavior_variant_events(self):
         groups = self.entity["component_groups"]
