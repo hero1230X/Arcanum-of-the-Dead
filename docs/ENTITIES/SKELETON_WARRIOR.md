@@ -59,6 +59,9 @@ These are the authored baseline values. Final balance still requires gameplay te
 - **Guard:** holds around its home point, attacks hostile monsters within its defense radius, and protects its summoner.
 - **Assault:** follows the summoner and proactively targets nearby hostile monsters; player targets are engaged only through the hostile-player rules above.
 - Orders are explicit Grimoire-issued Follow, Guard, or Assault commands. There is no legacy command cycling.
+- To issue an order, open the Grimoire's **Raise and Evolve Legion** section and target an owned Skeleton Warrior within 10 blocks. Select **Follow**, **Guard**, or **Assault** directly.
+- Only the verified summoning owner can issue an order. The selected order is stored on the unit and applied through its named behavior event.
+
 
 ## Summoning, ownership, and persistence
 
