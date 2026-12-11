@@ -36,7 +36,8 @@ export function createDefaultProfile() {
 function hasExactKeys(value, expected) {
   if (value === null || typeof value !== "object" || Array.isArray(value)) return false;
   const keys = Object.keys(value).sort();
-  return keys.length === expected.length && keys.every((key, index) => key === expected[index]);
+  const expectedKeys = [...expected].sort();
+  return keys.length === expectedKeys.length && keys.every((key, index) => key === expectedKeys[index]);
 }
 
 function validateLegacyV1(profile) {
