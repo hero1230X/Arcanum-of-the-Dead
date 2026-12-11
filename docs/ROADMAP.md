@@ -12,7 +12,7 @@ This roadmap distinguishes implemented code from design-only features and live-g
 
 ## Stage 2 — design specifications and first systems
 
-- [x] Document the v1/v2/v3 player-profile schemas, explicit migrations, resource identities, persistence policy, and mutation invariants.
+- [x] Document the v1/v2/v3/v4 player-profile schemas, explicit migrations, resource identities, persistence policy, and mutation invariants.
 - [x] Define provisional Necrotic Energy cap, regeneration, and first-spell playtest values.
 - [x] Specify army ownership, registry limits, command authority, and initial cleanup behavior.
 - [x] Create the Skeleton Warrior design sheet before modeling and behavior implementation.
@@ -21,8 +21,9 @@ This roadmap distinguishes implemented code from design-only features and live-g
 
 ## Stage 3 — player systems
 
-- [x] Implement versioned player profile persistence.
+- [x] Implement versioned player profile persistence through schema v4 with explicit v1/v2/v3 migrations.
 - [x] Implement centralized Soul Essence and Necrotic Energy ledger operations.
+- [x] Add idempotent Soul Essence reward receipts, bounded pending-credit recovery, and login recovery after failed profile writes.
 - [x] Implement guarded one-rank player-rank transitions (the progression criteria and player-facing promotion flow remain open).
 - [x] Implement passive Necrotic Energy regeneration and the first castable spell loop (Soul Focus → Soul Drain).
 - [x] Add the initial read-only Grimoire Dossier backed by the shared player profile and army registry.
