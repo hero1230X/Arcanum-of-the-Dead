@@ -1,4 +1,4 @@
-# Player profile and resource system — v4
+# Player profile, rank progression and resource system — v4
 
 ## Scope and implementation status
 
@@ -72,9 +72,27 @@ The Chronicle stores the latest 32 event IDs and the Grimoire displays the lates
 
 ## Player rank and magic-school separation
 
-Rank names remain Initiate → Gravecaller → Necromancer → Deathweaver → Lich Lord → Death Sovereign. The guarded one-rank promotion helper still exists, but rank requirements, costs, rewards, respec rules, and a player-facing promotion flow are not active. The Dossier labels this honestly; the Chronicle does not auto-advance rank.
+Rank names remain Initiate → Gravecaller → Necromancer → Deathweaver → Lich Lord → Death Sovereign. The Grimoire now exposes a guarded, one-rank-at-a-time promotion flow. Promotion requirements are based on lifetime Soul Essence earned (not current balance), combined school mastery, the number of schools meeting a rank-specific mastery threshold, and selected lifetime actions. Promotions are free and never spend Soul Essence or Necrotic Energy. Players must explicitly review and confirm each promotion; rank never advances automatically. The current thresholds are a first progression prototype and are not yet live-balanced.
 
 The six schools are Soulcraft, Necromancy, Death Magic, Blood Magic, Curses, and Dominion. Each has an independent 0–1,000 mastery track: Novice (0), Adept (100), Expert (300), Master (600), and Grandmaster (1,000). Successful school actions award 5 points. Mastery currently does not gate spells, grant combat bonuses, spend Soul Essence, or promote player rank.
+
+## Player-rank requirements — prototype 0.1.9
+
+| Current rank | Next rank | Lifetime Soul Essence earned | Combined mastery | Schools at minimum mastery | Additional milestone |
+|---|---|---:|---:|---:|---|
+| Initiate | Gravecaller | 3 | 100 | 1 at 100 | Raise 1 Skeleton Warrior |
+| Gravecaller | Necromancer | 10 | 300 | 2 at 100 | Raise 3 Skeleton Warriors over time |
+| Necromancer | Deathweaver | 25 | 600 | 2 at 200 | Cast Soul Drain successfully 25 times |
+| Deathweaver | Lich Lord | 50 | 1,200 | 3 at 300 | Choose 1 permanent Champion path |
+| Lich Lord | Death Sovereign | 100 | 2,000 | 4 at 400 | Choose 3 permanent Champion paths |
+
+- Requirements use lifetime earned Soul Essence, not the spendable balance. Future costs must not erase qualification.
+- Combined mastery is the sum of the six independent school tracks.
+- Rank promotion is a separate explicit Grimoire action with a second confirmation screen.
+- Each promotion advances exactly one rank. Maximum rank has no further promotion action.
+- Promotion preserves every resource, stat, achievement, mastery track, army unit, and Chronicle entry.
+- Requirements are checked again at commit time; stale UI state cannot bypass them.
+- No promotion grants a resource or combat stat yet. These thresholds are provisional until the acquisition rate and full progression loop receive retail playtesting.
 
 ## Multiplayer and authority
 
