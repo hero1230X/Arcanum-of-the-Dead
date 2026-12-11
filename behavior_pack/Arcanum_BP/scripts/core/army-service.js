@@ -1,0 +1,118 @@
+import { registerArmyUnit, readArmyRegistry, countOwnedUndead, unregisterArmyUnit, isRegisteredArmyUnit } from "./army-registry.js";
+import { bindUndeadOwner, isUndeadOwnedBy } from "./army-ownership.js";
+import { cycleArmyCommand } from "./army-commands.js";
+
+export const SKELETON_WARRIOR_ID = "arcanum:skeleton_warrior";
+export const COMMAND_SEAL_RANGE = 10;
+
+function isValidPlayer(player) {
+  return Boolean(player && typeof player.id === "string" && player.isValid !== false &&
+    player.dimension && player.location &&
+    Number.isFinite(player.location.x) && Number.isFinite(player.location.y) &&
+    Number.isFinite(player.location.z));
+}
+
+function spawnLocationFor(player) {
+  let view;
+  try {
+    view = player.getViewDirection();
+  } catch {
+    return undefined;
+  }
+  if (!view || !Number.isFinite(view.x) || !Number.isFinite(view.z)) return undefined;
+  const horizontalLength = Math.hypot(view.x, view.z);
+  const direction = horizontalLength > 0.001
+    ? { x: view.x / horizontalLength, z: view.z / horizontalLength }
+    : { x: 0, z: 1 };
+  return {
+    x: player.location.x + direction.x * 1.8,
+    y: player.location.y,
+    z: player.location.z + direction.z * 1.8,
+  };
+}
+
+export function summonSkeletonWarrior(world, player) {
+  if (!isValidPlayer(player)) return { ok: false, error: "summoner_invalid" };
+
+  const roster = readArmyRegistry(world);
+  if (!roster.ok) return roster;
+  const ownedCount = countOwnedUndead(world, player.id);
+  if (!ownedCount.ok) return ownedCount;
+  if (ownedCount.count >= 3) return { ok: false, error: "army_capacity_reached" };
+  if (roster.registry.units.length >= 512) {
+    return { ok: false, error: "army_world_capacity_reached" };
+  }
+
+  const location = spawnLocationFor(player);
+  if (!location) return { ok: false, error: "summon_location_invalid" };
+
+  let unit;
+  try {
+    unit = player.dimension.spawnEntity(SKELETON_WARRIOR_ID, location);
+  } catch {
+    return { ok: false, error: "summon_spawn_failed" };
+  }
+  if (!unit || typeof unit.id !== "string") {
+    return { ok: false, error: "summon_spawn_failed" };
+  }
+
+  const ownership = bindUndeadOwner(unit, player);
+  if (!ownership.ok) {
+    try { unit.remove(); } catch { /* Failed spawn cleanup is best-effort. */ }
+    return ownership;
+  }
+
+  const registration = registerArmyUnit(world, unit.id, player.id);
+  if (!registration.ok) {
+    try { unit.remove(); } catch { /* Do not keep an unregistered owned unit. */ }
+    return registration;
+  }
+
+  try {
+    unit.nameTag = "Skeleton Warrior";
+  } catch {
+    // Name presentation is optional; ownership and registry are already committed.
+  }
+  return {
+    ok: true,
+    entityId: unit.id,
+    ownedCount: registration.count,
+  };
+}
+
+export function commandNearestSkeletonWarrior(world, player) {
+  if (!isValidPlayer(player)) return { ok: false, error: "commander_invalid" };
+
+  let hits;
+  try {
+    hits = player.getEntitiesFromViewDirection({ maxDistance: COMMAND_SEAL_RANGE });
+  } catch {
+    return { ok: false, error: "command_target_query_failed" };
+  }
+  if (!Array.isArray(hits)) return { ok: false, error: "command_target_query_failed" };
+
+  const candidates = hits
+    .filter((hit) => hit && hit.entity && hit.entity.typeId === SKELETON_WARRIOR_ID &&
+      Number.isFinite(hit.distance) && hit.distance >= 0 && hit.distance <= COMMAND_SEAL_RANGE)
+    .sort((left, right) => left.distance - right.distance);
+
+  for (const hit of candidates) {
+    const unit = hit.entity;
+    if (!unit || unit.isValid === false) continue;
+    if (!isUndeadOwnedBy(unit, player)) {
+      return { ok: false, error: "army_owner_mismatch" };
+    }
+    const registered = isRegisteredArmyUnit(world, unit.id, player.id);
+    if (!registered.ok) return registered;
+    if (!registered.registered) return { ok: false, error: "army_unit_not_registered" };
+    return cycleArmyCommand(world, unit, player);
+  }
+  return { ok: false, error: "army_no_vanguard_in_sight" };
+}
+
+export function recordUndeadDeath(world, entity) {
+  if (!entity || entity.typeId !== SKELETON_WARRIOR_ID || typeof entity.id !== "string") {
+    return { ok: true, removed: false };
+  }
+  return unregisterArmyUnit(world, entity.id);
+}
