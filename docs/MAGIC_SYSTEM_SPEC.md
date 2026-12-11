@@ -49,6 +49,23 @@ School mastery is independent from undead Battle Merit, Soul Essence, and Necrot
 - Invalid, corrupt, oversized, or unreadable loadouts fail closed and are never silently replaced. Failed writes do not claim the slot was changed.
 - The loadout is a preparation limit, not a second spell progression or resource system. No Soul Essence cost is charged for changing slots.
 
+## Ritual Chamber — first station prototype
+
+The first ritual station uses a vanilla Enchanting Table as an Arcanum Ritual Table. The Grimoire only offers execution when the player is within four horizontal blocks and one vertical block of the table.
+
+| Ritual | Ingredients | Result | Cooldown |
+|---|---|---|---:|
+| Soul Convergence | 1 Ghast Tear, 2 Amethyst Shards, 4 Bones | Restore 30 Necrotic Energy; rejected if the result would exceed 100 | 600 ticks / 30 sec |
+| Crypt Ward | 2 Soul Sand, 1 Glowstone Dust, 1 Iron Ingot | Resistance I to the ritualist for 600 ticks / 30 sec | 1,200 ticks / 60 sec |
+
+- Server-side validation checks station range, player/profile, cooldown, inventory contents, and energy headroom before consuming ingredients.
+- Ingredients are planned by inventory slot and exact item identity. In-session inventory write failures attempt restoration from cloned stack snapshots.
+- Soul Convergence credits Necrotic Energy through the shared resource ledger. A failed profile write attempts to restore the ingredients.
+- Crypt Ward restores ingredients after an explicit effect rejection. If effect application throws ambiguously, ingredients remain spent to avoid granting a possible free ritual.
+- No Soul Essence is spent or generated. These first rituals are material-funded prototypes.
+- Ritual cooldowns are currently in-memory per-player gates and reset when the script runtime restarts. Persistent cooldowns and crash-recovery journals remain outstanding.
+- The Enchanting Table is a temporary vanilla station integration, not a new Arcanum block. Original high-fantasy station geometry, textures, block identifiers, and dedicated station progression remain future work.
+
 ## Profile persistence and migration
 
 Player profile schema is v4. Valid v1, v2, and v3 profiles migrate to v4 preserving supported balances, rank, statistics, achievements, Chronicle, and school mastery while initializing only fields introduced by later schemas. Malformed and unsupported profiles fail closed and are not replaced.
@@ -71,6 +88,6 @@ Soul Essence remains a separate long-term progression/ritual resource. Its curre
 
 ## Visual/audio state and remaining work
 
-The four new foci currently use vanilla item texture placeholders in the Arcanum item atlas; dedicated original high-fantasy icons, spell particles, animations, sounds, and a richer HUD remain outstanding. The Grimoire has spellbook and school mastery pages. Three persistent Grimoire spell slots are implemented. Soul Drain is equipped by default; the other focus spells must be assigned through the Spellbook. Unassigned focus items cannot cast. Player-rank criteria and confirmed promotion are implemented as a provisional prototype. Ritual tiers, workstation services, mastery-gated spell unlocks, additional spells, world structures, exploration records, relics, and titles remain future work.
+The four new foci currently use vanilla item texture placeholders in the Arcanum item atlas; dedicated original high-fantasy icons, spell particles, animations, sounds, and a richer HUD remain outstanding. The Grimoire has spellbook and school mastery pages. Three persistent Grimoire spell slots are implemented. Soul Drain is equipped by default; the other focus spells must be assigned through the Spellbook. Unassigned focus items cannot cast. Player-rank criteria and confirmed promotion are implemented as a provisional prototype. The first material-funded Ritual Chamber and two rituals are implemented using an Enchanting Table. Persistent ritual cooldowns, crash-recovery journals, custom Arcanum workstation blocks, mastery-gated spell unlocks, additional spells, world structures, exploration records, and relics remain future work.
 
 No preview APIs, parallel resource stores, client-authoritative damage, unbounded cooldown maps, or unvalidated costs are permitted.
