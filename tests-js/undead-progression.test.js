@@ -128,7 +128,7 @@ test("rejects extra keys, missing keys, and unsupported schema versions", () => 
 
 test("rejects invalid tiers, ranks, and merit values", () => {
   const initial = createInitialUndeadProgression();
-  assert.equal(validateUndeadProgression({ ...initial, baseTier: "tier_99" }).error,
+  assert.equal(validateUndeadProgression({ ...initial, baseTier: "tier_0" }).error,
     "undead_progression_tier_invalid");
   assert.equal(validateUndeadProgression({ ...initial, rank: "initiate" }).error,
     "undead_progression_rank_invalid");
