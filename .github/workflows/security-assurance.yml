@@ -44,6 +44,8 @@ jobs:
           while IFS= read -r -d '' file; do
             node --check "$file"
           done < <(find behavior_pack -type f -name '*.js' -print0)
+      - name: Build and verify deterministic mcaddon archive
+        run: python tools/package_addon.py
 
   creator-tools-validation:
     name: creator-tools-validation
