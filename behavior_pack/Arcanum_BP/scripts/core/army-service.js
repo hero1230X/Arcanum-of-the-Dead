@@ -204,7 +204,12 @@ export function recordUndeadDeath(world, entity) {
   if (!removed.ok) return removed;
   if (!memorial.ok) return { ok: false, error: memorial.error, removed: removed.removed };
   return memorial.recorded === true || memorial.refreshed === true
-    ? { ok: true, removed: removed.removed, memorialRecorded: true, memorialRefreshed: memorial.refreshed === true }
+    ? {
+      ok: true,
+      removed: removed.removed,
+      memorialRecorded: true,
+      ...(memorial.refreshed === true ? { memorialRefreshed: true } : {}),
+    }
     : { ok: true, removed: removed.removed };
 }
 
