@@ -1,16 +1,25 @@
 const PROFILE_PROPERTY = "arcanum:player_profile";
-const PROFILE_SCHEMA_VERSION = 1;
+const PROFILE_SCHEMA_VERSION = 2;
 const MAX_PROFILE_BYTES = 2048;
 const MAX_RESOURCE_BALANCE = Number.MAX_SAFE_INTEGER;
 const RESOURCE_FIELDS = new Set(["soulEssence", "necroticEnergy"]);
-const RANKS = Object.freeze([
-  "initiate",
-  "gravecaller",
-  "necromancer",
-  "deathweaver",
-  "lich_lord",
-  "death_sovereign",
+const RANKS = Object.freeze(["initiate", "gravecaller", "necromancer", "deathweaver", "lich_lord", "death_sovereign"]);
+
+export const PLAYER_PROFILE_ACHIEVEMENT_IDS = Object.freeze([
+  "essence_awakening", "tenfold_tithe", "fifty_souls", "first_soul_drain",
+  "adept_drainer", "first_vanguard", "triumvirate", "champion_path",
 ]);
+export const PLAYER_PROFILE_EVENT_IDS = Object.freeze([
+  "soul_essence_earned", "soul_drain_cast", "skeleton_warrior_raised", "champion_path_chosen",
+]);
+const ACHIEVEMENT_IDS = new Set(PLAYER_PROFILE_ACHIEVEMENT_IDS);
+const EVENT_IDS = new Set(PLAYER_PROFILE_EVENT_IDS);
+const STAT_FIELDS = Object.freeze(["soulEssenceEarned", "soulDrainsCast", "skeletonWarriorsRaised", "championPathsChosen"]);
+const LEGACY_V1_KEYS = Object.freeze(["necroticEnergy", "rank", "schemaVersion", "soulEssence"]);
+
+function defaultStats() {
+  return { soulEssenceEarned: 0, soulDrainsCast: 0, skeletonWarriorsRaised: 0, championPathsChosen: 0 };
+}
 
 export function createDefaultProfile() {
   return {
@@ -18,30 +27,74 @@ export function createDefaultProfile() {
     soulEssence: 0,
     necroticEnergy: 50,
     rank: RANKS[0],
+    stats: defaultStats(),
+    achievements: [],
+    chronicle: [],
+  };
+}
+
+function hasExactKeys(value, expected) {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) return false;
+  const keys = Object.keys(value).sort();
+  const expectedKeys = [...expected].sort();
+  return keys.length === expectedKeys.length && keys.every((key, index) => key === expectedKeys[index]);
+}
+
+function validateLegacyV1(profile) {
+  if (!hasExactKeys(profile, LEGACY_V1_KEYS)) return { ok: false, error: "profile_fields_invalid" };
+  if (profile.schemaVersion !== 1) return { ok: false, error: "profile_version_unsupported" };
+  for (const field of RESOURCE_FIELDS) {
+    if (!Number.isSafeInteger(profile[field]) || profile[field] < 0 || profile[field] > MAX_RESOURCE_BALANCE) {
+      return { ok: false, error: "profile_resource_invalid" };
+    }
+  }
+  if (!RANKS.includes(profile.rank)) return { ok: false, error: "profile_rank_invalid" };
+  return { ok: true };
+}
+
+function migrateV1(profile) {
+  const valid = validateLegacyV1(profile);
+  if (!valid.ok) return valid;
+  return {
+    ok: true,
+    profile: { ...createDefaultProfile(), soulEssence: profile.soulEssence,
+      necroticEnergy: profile.necroticEnergy, rank: profile.rank },
   };
 }
 
 export function validateProfile(profile) {
-  if (profile === null || typeof profile !== "object" || Array.isArray(profile)) {
-    return { ok: false, error: "profile_not_object" };
-  }
-
-  const keys = Object.keys(profile).sort();
-  const expected = ["necroticEnergy", "rank", "schemaVersion", "soulEssence"];
-  if (keys.length !== expected.length || keys.some((key, index) => key !== expected[index])) {
+  if (!hasExactKeys(profile, ["achievements", "chronicle", "necroticEnergy", "rank",
+      "schemaVersion", "soulEssence", "stats"])) {
     return { ok: false, error: "profile_fields_invalid" };
   }
-  if (profile.schemaVersion !== PROFILE_SCHEMA_VERSION) {
-    return { ok: false, error: "profile_version_unsupported" };
-  }
+  if (profile.schemaVersion !== PROFILE_SCHEMA_VERSION) return { ok: false, error: "profile_version_unsupported" };
   for (const field of RESOURCE_FIELDS) {
     const value = profile[field];
     if (!Number.isSafeInteger(value) || value < 0 || value > MAX_RESOURCE_BALANCE) {
       return { ok: false, error: "profile_resource_invalid" };
     }
   }
-  if (!RANKS.includes(profile.rank)) {
-    return { ok: false, error: "profile_rank_invalid" };
+  if (!RANKS.includes(profile.rank)) return { ok: false, error: "profile_rank_invalid" };
+  if (!hasExactKeys(profile.stats, STAT_FIELDS)) return { ok: false, error: "profile_stats_invalid" };
+  for (const field of STAT_FIELDS) {
+    const value = profile.stats[field];
+    if (!Number.isSafeInteger(value) || value < 0 || value > MAX_RESOURCE_BALANCE) {
+      return { ok: false, error: "profile_stats_invalid" };
+    }
+  }
+  if (!Array.isArray(profile.achievements) || profile.achievements.length > PLAYER_PROFILE_ACHIEVEMENT_IDS.length) {
+    return { ok: false, error: "profile_achievements_invalid" };
+  }
+  const seen = new Set();
+  for (const id of profile.achievements) {
+    if (typeof id !== "string" || !ACHIEVEMENT_IDS.has(id) || seen.has(id)) {
+      return { ok: false, error: "profile_achievements_invalid" };
+    }
+    seen.add(id);
+  }
+  if (!Array.isArray(profile.chronicle) || profile.chronicle.length > 32 ||
+      profile.chronicle.some((id) => typeof id !== "string" || !EVENT_IDS.has(id))) {
+    return { ok: false, error: "profile_chronicle_invalid" };
   }
   return { ok: true };
 }
@@ -49,10 +102,8 @@ export function validateProfile(profile) {
 export function writeProfile(player, profile) {
   const validation = validateProfile(profile);
   if (!validation.ok) return validation;
-
-  let serialized;
   try {
-    serialized = JSON.stringify(profile);
+    const serialized = JSON.stringify(profile);
     if (typeof serialized !== "string" || serialized.length > MAX_PROFILE_BYTES) {
       return { ok: false, error: "profile_size_invalid" };
     }
@@ -65,47 +116,51 @@ export function writeProfile(player, profile) {
 
 export function readProfile(player) {
   let stored;
-  try {
-    stored = player.getDynamicProperty(PROFILE_PROPERTY);
-  } catch {
-    return { ok: false, error: "profile_read_failed" };
-  }
+  try { stored = player.getDynamicProperty(PROFILE_PROPERTY); }
+  catch { return { ok: false, error: "profile_read_failed" }; }
 
   if (stored === undefined) {
     const profile = createDefaultProfile();
     const saved = writeProfile(player, profile);
-    return saved.ok ? { ok: true, profile, created: true } : saved;
+    return saved.ok ? { ok: true, profile, created: true, migrated: false } : saved;
   }
   if (typeof stored !== "string" || stored.length > MAX_PROFILE_BYTES) {
     return { ok: false, error: "profile_storage_invalid" };
   }
 
   let profile;
-  try {
-    profile = JSON.parse(stored);
-  } catch {
-    return { ok: false, error: "profile_json_invalid" };
+  try { profile = JSON.parse(stored); }
+  catch { return { ok: false, error: "profile_json_invalid" }; }
+
+  if (profile && typeof profile === "object" && profile.schemaVersion === 1) {
+    const migration = migrateV1(profile);
+    if (!migration.ok) return migration;
+    const saved = writeProfile(player, migration.profile);
+    return saved.ok ? { ok: true, profile: migration.profile, created: false, migrated: true } : saved;
   }
+
   const validation = validateProfile(profile);
-  return validation.ok ? { ok: true, profile, created: false } : validation;
+  return validation.ok
+    ? { ok: true, profile, created: false, migrated: false }
+    : validation;
 }
 
 export function transactProfile(player, mutate) {
   if (typeof mutate !== "function") return { ok: false, error: "mutation_invalid" };
-
   const loaded = readProfile(player);
   if (!loaded.ok) return loaded;
-
-  const draft = { ...loaded.profile };
+  const draft = {
+    ...loaded.profile,
+    stats: { ...loaded.profile.stats },
+    achievements: [...loaded.profile.achievements],
+    chronicle: [...loaded.profile.chronicle],
+  };
   try {
     const outcome = mutate(draft);
-    if (outcome && outcome.ok === false && typeof outcome.error === "string") {
-      return outcome;
-    }
+    if (outcome && outcome.ok === false && typeof outcome.error === "string") return outcome;
   } catch {
     return { ok: false, error: "mutation_failed" };
   }
-
   const validation = validateProfile(draft);
   if (!validation.ok) return validation;
   const saved = writeProfile(player, draft);

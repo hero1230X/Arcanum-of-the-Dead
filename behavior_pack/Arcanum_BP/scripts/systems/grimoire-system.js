@@ -1,6 +1,7 @@
 import { ActionFormData, MessageFormData } from "@minecraft/server-ui";
 import { countOwnedUndead, isRegisteredArmyUnit } from "../core/army-registry.js";
 import { getPlayerProgress } from "../core/economy.js";
+import { getPlayerChronicle, recordPlayerEvent } from "../core/player-chronicle.js";
 import { commandNearestSkeletonWarrior, summonSkeletonWarrior } from "../core/army-service.js";
 import { isUndeadOwnedBy } from "../core/army-ownership.js";
 import { acknowledgeRankNotification } from "../core/undead-battle-merit.js";
@@ -67,12 +68,14 @@ function showMain(player, world) {
     .body("Forbidden knowledge is divided into two disciplines. Study the dead, perform rites, and command the legion.")
     .button("Raise and Evolve Legion")
     .button("Rituals, Schools & Spells")
-    .button("Necromancer Dossier");
+    .button("Necromancer Dossier")
+    .button("Achievements & Chronicle");
   void form.show(player).then((response) => {
     if (response.canceled || response.selection === undefined) return;
     if (response.selection === 0) void showLegion(player, world);
     if (response.selection === 1) void showRituals(player, world);
     if (response.selection === 2) void showDossier(player, world);
+    if (response.selection === 3) void showPlayerChronicle(player, world);
   }).catch(() => notify(player, "§7The Grimoire cannot open while another screen is active. Try again."));
 }
 
@@ -92,6 +95,12 @@ async function showDossier(player, world) {
   }
 
   const progress = loaded.progress;
+  const chronicle = getPlayerChronicle(player);
+  if (!chronicle.ok) {
+    notify(player, "§cYour Chronicle could not be loaded. Your saved profile was not changed.");
+    return;
+  }
+  const stats = chronicle.summary.stats;
   const army = countOwnedUndead(world, player.id);
   const armyText = army.ok
     ? army.count + "/3 registered units"
@@ -102,19 +111,70 @@ async function showDossier(player, world) {
     "\n\nNECROTIC ENERGY\n" + progress.necroticEnergy + "/100" +
     "\nRegeneration: 2 every 2 seconds while online. No offline regeneration." +
     "\n\nLEGION\n" + armyText +
+    "\n\nLIFETIME RECORD\nSoul Essence recovered: " + stats.soulEssenceEarned +
+    "\nSoul Drain casts: " + stats.soulDrainsCast +
+    "\nSkeleton Warriors raised: " + stats.skeletonWarriorsRaised +
+    "\nChampion paths chosen: " + stats.championPathsChosen +
+    "\nAchievements: " + chronicle.summary.unlockedAchievementCount + "/" + chronicle.summary.totalAchievementCount +
     "\n\nSOUL ESSENCE SOURCE\nEarn 1 from an eligible naturally spawned hostile monster when you are the top direct player damage contributor and deal at least 3 damage. Daily limit: 10. " +
     "\n\nPROGRESSION\nPlayer-rank requirements, school mastery, and spending costs are not implemented; no costs or rank changes are applied by this page."
 
   const form = new ActionFormData()
     .title("Necromancer Dossier")
     .body(body)
+    .button("Achievements & Chronicle")
     .button("Back to Grimoire");
   try {
     const response = await form.show(player);
     if (response.canceled || response.selection === undefined) return;
+    if (response.selection === 0) {
+      await showPlayerChronicle(player, world);
+      return;
+    }
     showMain(player, world);
   } catch {
     notify(player, "§7The Dossier could not be opened. Try again when other screens are closed.");
+  }
+}
+
+async function showPlayerChronicle(player, world) {
+  if (!isUsablePlayer(player)) return;
+  const loaded = getPlayerChronicle(player);
+  if (!loaded.ok) {
+    notify(player, "§cYour Chronicle could not be read. Your saved data was not changed.");
+    return;
+  }
+
+  const s = loaded.summary.stats;
+  const achievementText = loaded.achievements.map((entry) =>
+    (entry.unlocked ? "§a[UNLOCKED] " : "§8[LOCKED] ") + entry.name +
+    "\n§7" + entry.description
+  ).join("\n\n");
+  const eventText = loaded.recentEvents.length
+    ? loaded.recentEvents.map((entry) => "§7• " + entry.label).join("\n")
+    : "No recorded milestones yet.";
+  const body =
+    "LIFETIME RECORD\n" +
+    "Soul Essence recovered: " + s.soulEssenceEarned +
+    "\nSoul Drain casts: " + s.soulDrainsCast +
+    "\nSkeleton Warriors raised: " + s.skeletonWarriorsRaised +
+    "\nChampion paths chosen: " + s.championPathsChosen +
+    "\n\nACHIEVEMENTS (" + loaded.summary.unlockedAchievementCount + "/" +
+    loaded.summary.totalAchievementCount + ")\n" + achievementText +
+    "\n\nRECENT CHRONICLE\n" + eventText +
+    "\n\nPlayer rank remains " + displayPlayerRank(loaded.summary.rank) +
+    ". Rank requirements and promotion rewards are not yet active.";
+  const form = new ActionFormData()
+    .title("Achievements & Chronicle")
+    .body(body)
+    .button("Back to Dossier");
+  try {
+    const response = await form.show(player);
+    if (!response.canceled && response.selection !== undefined) {
+      await showDossier(player, world);
+    }
+  } catch {
+    notify(player, "§7The Chronicle could not be opened. Try again.");
   }
 }
 
@@ -322,6 +382,7 @@ async function confirmEvolutionChoice(player, world, entity, path) {
       await showWarriorProfile(player, world, entity);
       return;
     }
+    recordPlayerEvent(player, "champion_path_chosen");
     notify(player, "§5Permanent path locked: §f" + profile.name + "§5. Champion form applied.");
     if (result.progression.rank === "legendary") {
       const finalForm = getUndeadEvolutionProfile("legendary", path);

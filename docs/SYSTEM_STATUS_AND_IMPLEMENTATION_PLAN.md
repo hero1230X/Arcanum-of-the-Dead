@@ -1,6 +1,6 @@
 # Arcanum of the Dead — implementation status and next sequence
 
-**Baseline:** repository state reconciled against current `main` after the 0.1.2 Soul Essence reward merge.  
+**Baseline:** repository state reconciled against current `main` after the 0.1.3 foundation reconciliation merge.  
 **Target:** Minecraft Bedrock 1.26.70; stable Script API dependencies only.  
 **Purpose:** prevent design proposals, merged code, and live-game acceptance from being confused.
 
@@ -12,7 +12,7 @@ A status of **implemented** means the feature exists in the repository and is co
 |---|---|---|
 | Public repository, protected main, BP/RP foundation | Implemented | Separate addon repository and pack manifests are present. |
 | Security and release pipeline | Implemented | Static assurance, tests, CodeQL, Creator Tools validation, deterministic packaging, and a downloadable release artifact are configured in CI. |
-| Player profile | Implemented | Versioned `arcanum:player_profile`; fields are schema version, Soul Essence, Necrotic Energy, and player rank. |
+| Player profile | Implemented | Version 2 `arcanum:player_profile`; preserves balances/rank and adds validated statistics, achievements, and Chronicle with explicit v1 migration. |
 | Shared resource ledger | Implemented | Soul Essence and Necrotic Energy mutations use the central ledger. |
 | Player rank promotion helper | Partial | One-rank-forward transitions exist. Earn thresholds, prerequisites, costs, respec, death rules, and a player-facing promotion flow are not designed. |
 | Soul Essence economy | First source implemented; balance pending | Naturally spawned hostile kills reward 1 Soul Essence to the top direct player damage contributor (minimum 3 damage), capped at 10 per player per world day. No sinks or progression costs exist; live rates are untested. |
@@ -29,12 +29,12 @@ A status of **implemented** means the feature exists in the repository and is co
 | Soulrender cleave | Implemented prototype | Bounded secondary-target sweep; excludes players and Arcanum undead; recursion guard and cooldown. |
 | Additional undead recruits | Not implemented | No ranged, caster, or defensive recruit beyond Skeleton Warrior. Do not revive or import the previous addon's roster. |
 | Recall, resurrection, equipment, multi-unit orders | Not implemented | These remain future army-management systems. |
-| Player HUD, Dossier, status/progression UI | Partial | The read-only Grimoire Dossier displays saved player rank, Soul Essence, Necrotic Energy, and registered army count. No HUD, rank progress/requirements, milestones, achievements, or history yet. |
+| Player HUD, Dossier, status/progression UI | Partial | The Grimoire displays rank, resources, army count, lifetime activity counters, eight achievements, and the latest 12 Chronicle events. No HUD or rank progress/requirements are active. |
 | Ritual tiers and ritual framework | Not implemented | Current Grimoire ritual page is informational; Raise Dead is a direct army service operation. |
 | Workstations and expanded crafting | Not implemented | No dedicated forge/altar/crucible/spire station ecosystem. Soul Focus has one crafting recipe. |
 | Structures and world generation | Not implemented | Ancient Crypts, Ritual Chambers, Necromancer Fortresses, and Haunted Graveyards are planned only. |
 | Exploration records and rewards | Not implemented | No discovery/completion ledger or structure reward loop. |
-| Relics, achievements, titles, collection | Not implemented | Candidate systems only. |
+| Achievements and Chronicle | Implemented foundation | Eight persistent achievements, four successful-action event types, lifetime counters, and a bounded 32-entry event history. Broader relic/title/collection systems remain unimplemented. |
 | Android/Minecraft runtime acceptance of current build | Not yet verified | Automated checks and Creator Tools validation are not a substitute for importing and testing the exact current artifact in retail Bedrock. |
 
 ## 2. Canonical mechanics that must not be regressed
@@ -62,7 +62,9 @@ See `ARMY_SYSTEM_SPEC.md`, `UNDEAD_BATTLE_MERIT.md`, `UNDEAD_LEGION_BONUSES.md`,
 
 ### Step 1 — player-facing information and Grimoire integration
 
-Extend the newly implemented read-only Dossier into a fuller player record as progression systems are approved. The current page already exposes rank, Soul Essence, Necrotic Energy, and registered army count. Next add milestone history, rank progress, and unlock status only when those underlying records exist. Extend Grimoire navigation incrementally; preserve the working Legion flow and keep unavailable sections informational until functional.
+Completed in 0.1.4: v2 profile migration, successful-action statistics, eight achievements, a 32-event Chronicle, and Dossier/Chronicle navigation. The journal grants no player-rank XP and introduces no costs.
+
+The Dossier now exposes rank, Soul Essence, Necrotic Energy, registered army count, four lifetime counters, eight achievements, and the latest 12 events. Rank progress remains unavailable until its requirements and sources are balanced. Extend Grimoire navigation incrementally; preserve the working Legion flow and keep unavailable sections informational until functional.
 
 Acceptance conditions:
 - No new resource costs.

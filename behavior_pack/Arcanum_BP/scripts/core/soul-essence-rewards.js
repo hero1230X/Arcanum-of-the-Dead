@@ -1,4 +1,4 @@
-import { adjustResource } from "./economy.js";
+import { creditSoulEssenceReward } from "./player-chronicle.js";
 
 export const SOUL_ESSENCE_ELIGIBILITY_PROPERTY = "arcanum:soul_essence_eligible";
 export const SOUL_ESSENCE_CLAIMED_PROPERTY = "arcanum:soul_essence_claimed";
@@ -187,7 +187,7 @@ export function awardSoulEssenceForHostileDeath(world, target) {
     return { ok: false, error: "soul_essence_claim_write_failed" };
   }
 
-  const credit = adjustResource(player, "soul_essence", SOUL_ESSENCE_REWARD_PER_KILL, "credit");
+  const credit = creditSoulEssenceReward(player);
   if (!credit.ok) return { ok: false, error: "soul_essence_credit_failed", cause: credit.error };
 
   try {

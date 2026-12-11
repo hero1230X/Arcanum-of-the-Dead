@@ -1,4 +1,5 @@
 import { adjustResource, getPlayerProgress } from "../core/economy.js";
+import { recordPlayerEvent } from "../core/player-chronicle.js";
 
 export const SOUL_DRAIN_CONFIG = Object.freeze({
   resource: "necrotic_energy",
@@ -110,11 +111,14 @@ export function createSoulDrainService(config = SOUL_DRAIN_CONFIG) {
       }
 
       lastCastByPlayer.set(player.id, currentTick);
+      const chronicle = recordPlayerEvent(player, "soul_drain_cast");
       return {
         ok: true,
         damage: config.damage,
         healed,
         targetId: selection.target.id,
+        chronicleRecorded: chronicle.ok,
+        unlockedAchievements: chronicle.ok ? chronicle.unlockedAchievements : [],
       };
     },
   });
