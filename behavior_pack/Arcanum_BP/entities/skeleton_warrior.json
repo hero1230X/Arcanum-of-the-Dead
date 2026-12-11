@@ -104,6 +104,21 @@
         "minecraft:variant": {
           "value": 2
         }
+      },
+      "arcanum:visual_rank_champion": {
+        "minecraft:variant": {
+          "value": 3
+        }
+      },
+      "arcanum:visual_rank_oathbound_bulwark": {
+        "minecraft:variant": {
+          "value": 4
+        }
+      },
+      "arcanum:visual_rank_grave_reaver": {
+        "minecraft:variant": {
+          "value": 5
+        }
       }
     },
     "components": {
@@ -360,7 +375,10 @@
         "remove": {
           "component_groups": [
             "arcanum:visual_rank_advanced",
-            "arcanum:visual_rank_elite"
+            "arcanum:visual_rank_elite",
+            "arcanum:visual_rank_champion",
+            "arcanum:visual_rank_oathbound_bulwark",
+            "arcanum:visual_rank_grave_reaver"
           ]
         },
         "add": {
@@ -373,7 +391,10 @@
         "remove": {
           "component_groups": [
             "arcanum:visual_rank_standard",
-            "arcanum:visual_rank_elite"
+            "arcanum:visual_rank_elite",
+            "arcanum:visual_rank_champion",
+            "arcanum:visual_rank_oathbound_bulwark",
+            "arcanum:visual_rank_grave_reaver"
           ]
         },
         "add": {
@@ -386,12 +407,63 @@
         "remove": {
           "component_groups": [
             "arcanum:visual_rank_standard",
-            "arcanum:visual_rank_advanced"
+            "arcanum:visual_rank_advanced",
+            "arcanum:visual_rank_champion",
+            "arcanum:visual_rank_oathbound_bulwark",
+            "arcanum:visual_rank_grave_reaver"
           ]
         },
         "add": {
           "component_groups": [
             "arcanum:visual_rank_elite"
+          ]
+        }
+      },
+      "arcanum:visual_rank_champion": {
+        "remove": {
+          "component_groups": [
+            "arcanum:visual_rank_standard",
+            "arcanum:visual_rank_advanced",
+            "arcanum:visual_rank_elite",
+            "arcanum:visual_rank_oathbound_bulwark",
+            "arcanum:visual_rank_grave_reaver"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "arcanum:visual_rank_champion"
+          ]
+        }
+      },
+      "arcanum:visual_rank_oathbound_bulwark": {
+        "remove": {
+          "component_groups": [
+            "arcanum:visual_rank_standard",
+            "arcanum:visual_rank_advanced",
+            "arcanum:visual_rank_elite",
+            "arcanum:visual_rank_champion",
+            "arcanum:visual_rank_grave_reaver"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "arcanum:visual_rank_oathbound_bulwark"
+          ]
+        }
+      },
+      "arcanum:visual_rank_grave_reaver": {
+        "remove": {
+          "component_groups": [
+            "arcanum:visual_rank_standard",
+            "arcanum:visual_rank_advanced",
+            "arcanum:visual_rank_elite",
+            "arcanum:visual_rank_champion",
+            "arcanum:visual_rank_oathbound_bulwark"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "arcanum:visual_rank_grave_reaver"
           ]
         }
       }

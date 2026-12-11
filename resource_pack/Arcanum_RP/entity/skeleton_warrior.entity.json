@@ -9,12 +9,18 @@
       "textures": {
         "default": "textures/hero1230x/arcanum_of_the_dead/entities/skeleton_warrior",
         "advanced": "textures/hero1230x/arcanum_of_the_dead/entities/skeleton_warrior_advanced",
-        "elite": "textures/hero1230x/arcanum_of_the_dead/entities/skeleton_warrior_elite"
+        "elite": "textures/hero1230x/arcanum_of_the_dead/entities/skeleton_warrior_elite",
+        "champion": "textures/hero1230x/arcanum_of_the_dead/entities/skeleton_warrior_elite",
+        "oathbound_bulwark": "textures/hero1230x/arcanum_of_the_dead/entities/skeleton_warrior_elite",
+        "grave_reaver": "textures/hero1230x/arcanum_of_the_dead/entities/skeleton_warrior_elite"
       },
       "geometry": {
         "default": "geometry.hero1230x_arcanum_of_the_dead.skeleton_warrior",
         "advanced": "geometry.hero1230x_arcanum_of_the_dead.skeleton_warrior_advanced",
-        "elite": "geometry.hero1230x_arcanum_of_the_dead.skeleton_warrior_elite"
+        "elite": "geometry.hero1230x_arcanum_of_the_dead.skeleton_warrior_elite",
+        "champion": "geometry.hero1230x_arcanum_of_the_dead.skeleton_warrior_champion",
+        "oathbound_bulwark": "geometry.hero1230x_arcanum_of_the_dead.skeleton_warrior_legendary_oathbound_bulwark",
+        "grave_reaver": "geometry.hero1230x_arcanum_of_the_dead.skeleton_warrior_legendary_grave_reaver"
       },
       "animations": {
         "idle": "animation.hero1230x_arcanum_of_the_dead.skeleton_warrior.idle",

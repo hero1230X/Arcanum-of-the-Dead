@@ -7,25 +7,31 @@
           "Array.geometries": [
             "Geometry.default",
             "Geometry.advanced",
-            "Geometry.elite"
+            "Geometry.elite",
+            "Geometry.champion",
+            "Geometry.oathbound_bulwark",
+            "Geometry.grave_reaver"
           ]
         },
         "textures": {
           "Array.textures": [
             "Texture.default",
             "Texture.advanced",
-            "Texture.elite"
+            "Texture.elite",
+            "Texture.champion",
+            "Texture.oathbound_bulwark",
+            "Texture.grave_reaver"
           ]
         }
       },
-      "geometry": "Array.geometries[math.clamp(query.variant, 0, 2)]",
+      "geometry": "Array.geometries[math.clamp(query.variant, 0, 5)]",
       "materials": [
         {
           "*": "Material.default"
         }
       ],
       "textures": [
-        "Array.textures[math.clamp(query.variant, 0, 2)]"
+        "Array.textures[math.clamp(query.variant, 0, 5)]"
       ]
     }
   }
