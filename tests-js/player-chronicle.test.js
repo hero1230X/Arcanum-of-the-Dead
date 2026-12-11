@@ -4,9 +4,10 @@ import { createDefaultProfile, readProfile, validateProfile } from "../behavior_
 import { creditSoulEssenceReward, getPlayerChronicle, PLAYER_CHRONICLE_MAX_EVENTS, recordPlayerEvent } from "../behavior_pack/Arcanum_BP/scripts/core/player-chronicle.js";
 
 class FakePlayer {
-  constructor(value) { this.properties = new Map(); if (value !== undefined) this.properties.set("arcanum:player_profile", value); this.failWrites = false; }
+  constructor(value) { this.properties = new Map(); if (value !== undefined) this.properties.set("arcanum:player_profile", value); this.failWrites = false; this.messages = []; }
   getDynamicProperty(key) { return this.properties.get(key); }
   setDynamicProperty(key, value) { if (this.failWrites) throw new Error("simulated storage failure"); this.properties.set(key, value); }
+  sendMessage(message) { this.messages.push(message); }
 }
 function v1Profile(overrides = {}) { return { schemaVersion: 1, soulEssence: 17, necroticEnergy: 42, rank: "gravecaller", ...overrides }; }
 
@@ -45,6 +46,7 @@ test("Soul Essence reward updates balance, lifetime statistic, Chronicle and ach
   assert.equal(result.profile.stats.soulEssenceEarned, 1);
   assert.deepEqual(result.unlockedAchievements, ["essence_awakening"]);
   assert.equal(result.profile.chronicle.at(-1), "soul_essence_earned");
+  assert.deepEqual(player.messages, ["§6Achievement unlocked: §fFirst Echo§6."]);
 });
 
 test("successful action events unlock achievements once and update lifetime counters", () => {
