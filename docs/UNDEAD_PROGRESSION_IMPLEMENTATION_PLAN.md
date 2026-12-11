@@ -237,3 +237,14 @@ The implementation order is **PR A → PR B → PR C → PR D → PR E → PR F*
 The Android/Minecraft installation test is the final stage. It must cover summon and persistence, combat merit, each rank transition, rank chat notifications, each branch's visual/behavioral transformation, Legendary transformation, Grimoire portraits/details, multiplayer owner checks, and reload/rejoin persistence.
 
 Until that final device/world test passes, automated success must be described as static/automated validation only—not proof that every form and ability works in Minecraft.
+
+
+## 11. API references checked for this plan
+
+- Microsoft Learn — [Entity dynamic properties](https://learn.microsoft.com/en-us/minecraft/creator/scriptapi/minecraft/server/entity?view=minecraft-bedrock-stable): entity-level dynamic property read/write and byte-count inspection.
+- Microsoft Learn — [EntityHurtAfterEvent](https://learn.microsoft.com/en-us/minecraft/creator/scriptapi/minecraft/server/entityhurtafterevent?view=minecraft-bedrock-stable): actual damage amount, hurt entity, and damage source.
+- Microsoft Learn — [EntityTypeFamilyComponent](https://learn.microsoft.com/en-us/minecraft/creator/scriptapi/minecraft/server/entitytypefamilycomponent?view=minecraft-bedrock-stable): checking type-family membership from the server script.
+- Microsoft Learn — [ActionFormData](https://learn.microsoft.com/en-us/minecraft/creator/scriptapi/minecraft/server-ui/actionformdata?view=minecraft-bedrock-stable): buttons accept resource-pack icon paths.
+- Microsoft Learn / Mojang samples — [Render controller documentation](https://github.com/MicrosoftDocs/minecraft-creator/blob/main/creator/Documents/Animations/AnimationRenderController.md): geometry, texture, and material arrays can select visual assets using Molang queries such as `query.variant`.
+
+These references validate the planned API approach; they do not replace Creator Tools or Minecraft runtime testing against the project's exact Bedrock 26.70 build and pinned stable module versions.
