@@ -1,3 +1,5 @@
+import { applyUndeadVisualRank } from "./undead-visual-rank.js";
+
 export const UNDEAD_PROGRESSION_PROPERTY = "arcanum:undead_progression";
 export const UNDEAD_PROGRESSION_SCHEMA_VERSION = 1;
 export const MAX_UNDEAD_PROGRESSION_LENGTH = 4096;
@@ -170,7 +172,9 @@ export function selectUndeadEvolution(entity, evolutionPath) {
   if (loaded.progression.evolutionPath !== null) return { ok: false, error: "undead_progression_evolution_already_selected" };
   const updated = { ...loaded.progression, evolutionPath, rank: loaded.progression.battleMerit >= MAX_UNDEAD_BATTLE_MERIT ? "legendary" : "champion" };
   const saved = writeUndeadProgression(entity, updated);
-  return saved.ok ? { ok: true, progression: updated } : saved;
+  if (!saved.ok) return saved;
+  const visualSync = applyUndeadVisualRank(entity, updated.rank, updated.evolutionPath);
+  return { ok: true, progression: updated, visualSync };
 }
 
 export function initializeUndeadProgression(entity, baseTier = "tier_1") {
