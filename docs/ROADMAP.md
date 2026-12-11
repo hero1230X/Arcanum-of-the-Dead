@@ -63,7 +63,9 @@ This roadmap distinguishes implemented code from design-only features and live-g
 - [ ] Design mastery-gated spell unlocks after playtesting the current spell roster.
 - [x] Implement the first bounded Soul Essence source: natural hostile kills, top direct player contributor, one reward per target, and a 10-per-player-per-world-day cap.
 - [ ] Playtest and balance Soul Essence acquisition before introducing costs or sinks.
-- [x] Implement the first Ritual Chamber at an Enchanting Table with Soul Convergence and Crypt Ward, ingredient validation, cooldowns, and in-session rollback.\n- [x] Persist per-player ritual cooldowns and reserve them before ingredient consumption.\n- [ ] Add crash-recovery journals, ritual tiers, interruption/cancellation behavior, and durable transaction guarantees.
+- [x] Implement the first Ritual Chamber at an Enchanting Table with Soul Convergence and Crypt Ward, ingredient validation, cooldowns, and in-session rollback.
+- [x] Persist per-player ritual cooldowns and reserve them before ingredient consumption.
+- [ ] Add crash-recovery journals, ritual tiers, interruption/cancellation behavior, and durable transaction guarantees.
 - [ ] Design original Arcanum workstation blocks with dedicated high-fantasy assets, distinct functions, recipes, progression gates, and mobile-safe UI.
 - [x] Implement player-facing resource status, lifetime statistics, achievements, and Chronicle navigation.
 - [x] Implement the first player-rank progress and promotion prototype; threshold balance remains open.
@@ -72,7 +74,8 @@ This roadmap distinguishes implemented code from design-only features and live-g
 
 - [ ] Specify and implement Ancient Crypts, Ritual Chambers, Necromancer Fortresses, and Haunted Graveyards one family at a time.
 - [ ] Add exploration discovery/completion records, loot, lore, recipes, and structure performance limits.
-- [x] Add eight achievement/rank-earned player titles with persistent active-title selection in the Grimoire.\n- [ ] Design relics and collection records as extensions of the shared profile/ledger.
+- [x] Add eight achievement/rank-earned player titles with persistent active-title selection in the Grimoire.
+- [ ] Design relics and collection records as extensions of the shared profile/ledger.
 - [x] Maintain automated validation, security audit, CodeQL, Creator Tools validation, package integrity checks, and release artifact generation in CI.
 - [ ] Perform Android/Minecraft testing of the exact packaged artifact only after automated gates pass; record client version, artifact hash, test world, and Content Log results.
 
