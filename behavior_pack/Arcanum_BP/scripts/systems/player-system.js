@@ -3,7 +3,7 @@ import { logger } from "../core/logger.js";
 import { readProfile } from "../core/player-profile.js";
 import { registerSystem } from "../core/registry.js";
 
-const GRIMOIRE_ISSUED_PROPERTY = "arcanum:grimoire_issued";
+const GRIMOIRE_ISSUED_PROPERTY = "hero1230x_arcanum_of_the_dead:grimoire_issued";
 
 function ensureGrimoire(player) {
   let issued = false;
@@ -17,12 +17,12 @@ function ensureGrimoire(player) {
     const inventory = player.getComponent("minecraft:inventory")?.container;
     if (!inventory) return;
     for (let slot = 0; slot < inventory.size; slot += 1) {
-      if (inventory.getItem(slot)?.typeId === "arcanum:grimoire") {
+      if (inventory.getItem(slot)?.typeId === "hero1230x_arcanum_of_the_dead:grimoire") {
         player.setDynamicProperty(GRIMOIRE_ISSUED_PROPERTY, true);
         return;
       }
     }
-    const remainder = inventory.addItem(new ItemStack("arcanum:grimoire", 1));
+    const remainder = inventory.addItem(new ItemStack("hero1230x_arcanum_of_the_dead:grimoire", 1));
     if (!remainder) {
       player.setDynamicProperty(GRIMOIRE_ISSUED_PROPERTY, true);
       player.sendMessage("§5The Grimoire of the Grave has been placed in your inventory.");
