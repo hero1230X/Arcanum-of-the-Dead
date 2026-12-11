@@ -97,12 +97,12 @@ async function showDossier(player, world) {
     ? army.count + "/3 registered units"
     : "Unavailable — the army registry could not be read";
   const body =
-    "NECROMANCER RANK\\n" + displayPlayerRank(progress.rank) +
-    "\\n\\nSOUL ESSENCE\\n" + progress.soulEssence +
-    "\\n\\nNECROTIC ENERGY\\n" + progress.necroticEnergy + "/100" +
-    "\\nRegeneration: 2 every 2 seconds while online. No offline regeneration." +
-    "\\n\\nLEGION\\n" + armyText +
-    "\\n\\nPROGRESSION\\nPlayer-rank requirements and Soul Essence earning are not finalized yet. " +
+    "NECROMANCER RANK\n" + displayPlayerRank(progress.rank) +
+    "\n\nSOUL ESSENCE\n" + progress.soulEssence +
+    "\n\nNECROTIC ENERGY\n" + progress.necroticEnergy + "/100" +
+    "\nRegeneration: 2 every 2 seconds while online. No offline regeneration." +
+    "\n\nLEGION\n" + armyText +
+    "\n\nPROGRESSION\nPlayer-rank requirements and Soul Essence earning are not finalized yet. " +
     "Your saved rank and balances are shown here; no costs or rank changes are applied by this page.";
 
   const form = new ActionFormData()
