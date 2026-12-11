@@ -153,7 +153,7 @@ export function validateProfile(profile) {
   }
   const receiptIds = new Set();
   for (const id of profile.soulEssenceReceipts) {
-    if (typeof id !== "string" || id.length === 0 || id.length > 128 || receiptIds.has(id)) {
+    if (typeof id !== "string" || id.length === 0 || id.length > 64 || receiptIds.has(id)) {
       return { ok: false, error: "profile_soul_essence_receipts_invalid" };
     }
     receiptIds.add(id);
@@ -240,6 +240,7 @@ export function transactProfile(player, mutate) {
     achievements: [...loaded.profile.achievements],
     chronicle: [...loaded.profile.chronicle],
     schoolMastery: { ...loaded.profile.schoolMastery },
+    soulEssenceReceipts: [...loaded.profile.soulEssenceReceipts],
   };
   try {
     const outcome = mutate(draft);
