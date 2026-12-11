@@ -38,8 +38,8 @@ These limits are currently hard capacity rules, not a spendable Command Capacity
 ## Summoning and resource policy
 
 - Raise Dead summons the currently unlocked Skeleton Warrior through the Grimoire's server-side army service.
-- No Soul Essence is charged. Profiles start at zero and there is no validated in-world Soul Essence earning loop yet.
-- Do not add Soul Essence costs until a real earning source, reward deduplication, and purchase transaction tests are implemented.
+- No Soul Essence is charged for Raise Dead. A bounded earning source now exists: 1 Soul Essence for the top direct player damage contributor to an eligible naturally spawned hostile kill (minimum 3 player damage), capped at 10 rewards per player per Minecraft world day.
+- This source is not yet economy-balanced in retail Bedrock. Do not add summon costs, recruit fees, or other sinks until acquisition rates are measured and purchase transactions are tested.
 
 ## Orders
 
@@ -144,6 +144,6 @@ There is no generic Champion model. After reaching Champion but before choosing 
 ## Not implemented / not yet runtime accepted
 
 - No recall/despawn, resurrection, equipment upgrade, multi-unit orders, or additional unlocked recruits.
-- No in-world Soul Essence source or summon cost.
+- No Soul Essence summon cost. The first bounded natural-hostile-kill earning source is implemented; its live acquisition rate is not yet balanced.
 - Offline owner cleanup beyond unit death is not implemented.
 - AI pathing, Guard home behavior, animation playback, visual fidelity, combat balance, aura effects, and live Bedrock event ordering still require in-game testing on the target retail version. Automated checks and Creator Tools validation do not replace that acceptance test.
