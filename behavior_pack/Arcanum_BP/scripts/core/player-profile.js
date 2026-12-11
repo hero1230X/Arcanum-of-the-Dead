@@ -1,5 +1,5 @@
 const PROFILE_PROPERTY = "arcanum:player_profile";
-const PROFILE_SCHEMA_VERSION = 2;
+const PROFILE_SCHEMA_VERSION = 3;
 const MAX_PROFILE_BYTES = 2048;
 const MAX_RESOURCE_BALANCE = Number.MAX_SAFE_INTEGER;
 const RESOURCE_FIELDS = new Set(["soulEssence", "necroticEnergy"]);
@@ -12,13 +12,24 @@ export const PLAYER_PROFILE_ACHIEVEMENT_IDS = Object.freeze([
 export const PLAYER_PROFILE_EVENT_IDS = Object.freeze([
   "soul_essence_earned", "soul_drain_cast", "skeleton_warrior_raised", "champion_path_chosen",
 ]);
+export const PLAYER_PROFILE_SCHOOL_IDS = Object.freeze([
+  "soulcraft", "necromancy", "death_magic", "blood_magic", "curses", "dominion",
+]);
+
 const ACHIEVEMENT_IDS = new Set(PLAYER_PROFILE_ACHIEVEMENT_IDS);
 const EVENT_IDS = new Set(PLAYER_PROFILE_EVENT_IDS);
 const STAT_FIELDS = Object.freeze(["soulEssenceEarned", "soulDrainsCast", "skeletonWarriorsRaised", "championPathsChosen"]);
 const LEGACY_V1_KEYS = Object.freeze(["necroticEnergy", "rank", "schemaVersion", "soulEssence"]);
+const LEGACY_V2_KEYS = Object.freeze([
+  "achievements", "chronicle", "necroticEnergy", "rank", "schemaVersion", "soulEssence", "stats",
+]);
 
 function defaultStats() {
   return { soulEssenceEarned: 0, soulDrainsCast: 0, skeletonWarriorsRaised: 0, championPathsChosen: 0 };
+}
+
+export function createDefaultSchoolMastery() {
+  return Object.fromEntries(PLAYER_PROFILE_SCHOOL_IDS.map((school) => [school, 0]));
 }
 
 export function createDefaultProfile() {
@@ -30,6 +41,7 @@ export function createDefaultProfile() {
     stats: defaultStats(),
     achievements: [],
     chronicle: [],
+    schoolMastery: createDefaultSchoolMastery(),
   };
 }
 
@@ -57,17 +69,38 @@ function migrateV1(profile) {
   if (!valid.ok) return valid;
   return {
     ok: true,
-    profile: { ...createDefaultProfile(), soulEssence: profile.soulEssence,
-      necroticEnergy: profile.necroticEnergy, rank: profile.rank },
+    profile: {
+      ...createDefaultProfile(),
+      soulEssence: profile.soulEssence,
+      necroticEnergy: profile.necroticEnergy,
+      rank: profile.rank,
+    },
   };
 }
 
+function migrateV2(profile) {
+  if (!hasExactKeys(profile, LEGACY_V2_KEYS)) return { ok: false, error: "profile_fields_invalid" };
+  if (profile.schemaVersion !== 2) return { ok: false, error: "profile_version_unsupported" };
+  const migrated = {
+    ...profile,
+    schemaVersion: PROFILE_SCHEMA_VERSION,
+    schoolMastery: createDefaultSchoolMastery(),
+  };
+  const validation = validateProfile(migrated);
+  return validation.ok ? { ok: true, profile: migrated } : validation;
+}
+
 export function validateProfile(profile) {
-  if (!hasExactKeys(profile, ["achievements", "chronicle", "necroticEnergy", "rank",
-      "schemaVersion", "soulEssence", "stats"])) {
+  if (!hasExactKeys(profile, [
+    "achievements", "chronicle", "necroticEnergy", "rank", "schemaVersion",
+    "schoolMastery", "soulEssence", "stats",
+  ])) {
     return { ok: false, error: "profile_fields_invalid" };
   }
-  if (profile.schemaVersion !== PROFILE_SCHEMA_VERSION) return { ok: false, error: "profile_version_unsupported" };
+  if (profile.schemaVersion !== PROFILE_SCHEMA_VERSION) {
+    return { ok: false, error: "profile_version_unsupported" };
+  }
+
   for (const field of RESOURCE_FIELDS) {
     const value = profile[field];
     if (!Number.isSafeInteger(value) || value < 0 || value > MAX_RESOURCE_BALANCE) {
@@ -75,6 +108,7 @@ export function validateProfile(profile) {
     }
   }
   if (!RANKS.includes(profile.rank)) return { ok: false, error: "profile_rank_invalid" };
+
   if (!hasExactKeys(profile.stats, STAT_FIELDS)) return { ok: false, error: "profile_stats_invalid" };
   for (const field of STAT_FIELDS) {
     const value = profile.stats[field];
@@ -82,6 +116,7 @@ export function validateProfile(profile) {
       return { ok: false, error: "profile_stats_invalid" };
     }
   }
+
   if (!Array.isArray(profile.achievements) || profile.achievements.length > PLAYER_PROFILE_ACHIEVEMENT_IDS.length) {
     return { ok: false, error: "profile_achievements_invalid" };
   }
@@ -92,9 +127,20 @@ export function validateProfile(profile) {
     }
     seen.add(id);
   }
+
   if (!Array.isArray(profile.chronicle) || profile.chronicle.length > 32 ||
       profile.chronicle.some((id) => typeof id !== "string" || !EVENT_IDS.has(id))) {
     return { ok: false, error: "profile_chronicle_invalid" };
+  }
+
+  if (!hasExactKeys(profile.schoolMastery, PLAYER_PROFILE_SCHOOL_IDS)) {
+    return { ok: false, error: "profile_school_mastery_invalid" };
+  }
+  for (const school of PLAYER_PROFILE_SCHOOL_IDS) {
+    const value = profile.schoolMastery[school];
+    if (!Number.isSafeInteger(value) || value < 0 || value > 1000) {
+      return { ok: false, error: "profile_school_mastery_invalid" };
+    }
   }
   return { ok: true };
 }
@@ -138,6 +184,12 @@ export function readProfile(player) {
     const saved = writeProfile(player, migration.profile);
     return saved.ok ? { ok: true, profile: migration.profile, created: false, migrated: true } : saved;
   }
+  if (profile && typeof profile === "object" && profile.schemaVersion === 2) {
+    const migration = migrateV2(profile);
+    if (!migration.ok) return migration;
+    const saved = writeProfile(player, migration.profile);
+    return saved.ok ? { ok: true, profile: migration.profile, created: false, migrated: true } : saved;
+  }
 
   const validation = validateProfile(profile);
   return validation.ok
@@ -154,6 +206,7 @@ export function transactProfile(player, mutate) {
     stats: { ...loaded.profile.stats },
     achievements: [...loaded.profile.achievements],
     chronicle: [...loaded.profile.chronicle],
+    schoolMastery: { ...loaded.profile.schoolMastery },
   };
   try {
     const outcome = mutate(draft);
