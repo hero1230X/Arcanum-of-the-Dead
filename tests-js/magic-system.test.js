@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createDefaultProfile, readProfile } from "../behavior_pack/Arcanum_BP/scripts/core/player-profile.js";
 import { adjustResource, getPlayerProgress } from "../behavior_pack/Arcanum_BP/scripts/core/economy.js";
+import { setSpellLoadoutSlot } from "../behavior_pack/Arcanum_BP/scripts/core/spell-loadout.js";
 import { createSoulDrainService, SOUL_DRAIN_CONFIG } from "../behavior_pack/Arcanum_BP/scripts/spells/soul-drain.js";
 import { regenerateNecroticEnergy, MAGIC_REGENERATION, registerMagicSystem } from "../behavior_pack/Arcanum_BP/scripts/systems/magic-system.js";
 
@@ -183,6 +184,39 @@ test("healing never exceeds effective maximum health", () => {
   const result = createSoulDrainService().cast(player, 100);
   assert.equal(result.healed, 1);
   assert.equal(player.health.currentValue, 20);
+});
+
+test("unassigned focus items cannot cast, spend resources, or apply effects", () => {
+  const registered = new Map();
+  const system = {
+    currentTick: 10,
+    beforeEvents: { startup: { subscribe(callback) {
+      callback({ itemComponentRegistry: { registerCustomComponent(id, component) { registered.set(id, component); } } });
+    } } },
+  };
+  registerMagicSystem(system, { getAllPlayers: () => [] });
+  const player = new FakePlayer();
+  registered.get("arcanum:soul_mend_focus_use").onUse({ source: player });
+  assert.equal(getPlayerProgress(player).progress.necroticEnergy, 50);
+  assert.equal(player.health.currentValue, 17);
+  assert.match(player.messages.at(-1), /not equipped/i);
+});
+
+test("equipping a focus in the Grimoire loadout enables its spell service", () => {
+  const registered = new Map();
+  const system = {
+    currentTick: 10,
+    beforeEvents: { startup: { subscribe(callback) {
+      callback({ itemComponentRegistry: { registerCustomComponent(id, component) { registered.set(id, component); } } });
+    } } },
+  };
+  registerMagicSystem(system, { getAllPlayers: () => [] });
+  const player = new FakePlayer();
+  assert.equal(setSpellLoadoutSlot(player, 1, "soul_mend").ok, true);
+  registered.get("arcanum:soul_mend_focus_use").onUse({ source: player });
+  assert.equal(getPlayerProgress(player).progress.necroticEnergy, 32);
+  assert.equal(player.health.currentValue, 20);
+  assert.match(player.messages.at(-1), /Soul Mend restored 3 health/i);
 });
 
 test("startup registers every spell focus component exactly once", () => {
