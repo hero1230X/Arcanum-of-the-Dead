@@ -222,7 +222,7 @@ async function showPlayerChronicle(player, world) {
     loaded.summary.totalAchievementCount + ")\n" + achievementText +
     "\n\nRECENT CHRONICLE\n" + eventText +
     "\n\nPlayer rank remains " + displayPlayerRank(loaded.summary.rank) +
-    ". Rank requirements and promotion rewards are not yet active.";
+    ". Rank eligibility is based on earned milestones; promotion remains a separate confirmed action.";
   const form = new ActionFormData()
     .title("Achievements & Chronicle")
     .body(body)
