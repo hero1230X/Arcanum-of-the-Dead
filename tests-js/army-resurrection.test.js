@@ -34,7 +34,10 @@ class FakeUnit {
   }
   getComponent(id) { return id === "minecraft:tameable" ? this.tameable : undefined; }
   getDynamicProperty(key) { return this.properties.get(key); }
-  setDynamicProperty(key, value) { this.properties.set(key, value); }
+  setDynamicProperty(key, value) {
+    if (this.failProgressionWrite && key === "arcanum:undead_progression") throw new Error("progression write failed");
+    this.properties.set(key, value);
+  }
   addTag(tag) { this.tags.add(tag); return true; }
   hasTag(tag) { return this.tags.has(tag); }
   triggerEvent(eventId) { this.events.push(eventId); return true; }
@@ -51,6 +54,7 @@ class FakeDimension {
   spawnEntity(typeId, location) {
     this.spawnCount += 1;
     const unit = new FakeUnit("resurrected-" + this.spawnCount, this, location);
+    if (this.world.failProgressionWrite) unit.failProgressionWrite = true;
     unit.typeId = typeId;
     this.entities.push(unit);
     return unit;
@@ -65,6 +69,7 @@ class FakeWorld {
     this.properties = new Map();
     this.time = 24000;
     this.memorialWrites = 0;
+    this.failProgressionWrite = false;
     this.failMemorialWriteAt = null;
     this.failRegistryWrites = false;
     this.dimensions = {
@@ -164,6 +169,19 @@ test("resurrection respects the three-unit capacity before spending energy", () 
   assert.equal(world.getDimension("overworld").spawnCount, 0);
   assert.equal(readProfile(player).profile.necroticEnergy, 50);
   assert.equal(listArmyMemorialRecords(world, player.id).records.length, 1);
+});
+
+test("failed progression restoration removes the entity and refunds Necrotic Energy", () => {
+  const world = new FakeWorld();
+  const player = new FakePlayer(world);
+  const fallen = createFallenWarrior(world, player);
+  world.failProgressionWrite = true;
+  const result = resurrectSkeletonWarrior(world, player, fallen.id);
+  assert.equal(result.error, "undead_progression_write_failed");
+  assert.equal(world.getDimension("overworld").spawnCount, 1);
+  assert.equal(world.getDimension("overworld").entities[0].isValid, false);
+  assert.equal(readProfile(player).profile.necroticEnergy, 50);
+  assert.equal(listArmyMemorialRecords(world, player.id).records[0].resurrectionEntityId, null);
 });
 
 test("a failed registry commit preserves a reserved entity and retries without a second charge", () => {
