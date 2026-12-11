@@ -5,6 +5,8 @@ import {
   SOUL_ESSENCE_DAILY_CAP,
   SOUL_ESSENCE_DAILY_LIMIT_PROPERTY,
   SOUL_ESSENCE_ELIGIBILITY_PROPERTY,
+  SOUL_ESSENCE_PENDING_PROPERTY,
+  recoverPendingSoulEssenceRewards,
   awardSoulEssenceForHostileDeath,
   clearSoulEssenceCombatContributions,
   markNaturallySpawnedHostile,
@@ -19,9 +21,13 @@ class FakePlayer {
     this.isValid = true;
     this.properties = new Map([["arcanum:player_profile", JSON.stringify(createDefaultProfile())]]);
     this.messages = [];
+    this.failProfileWrites = false;
   }
   getDynamicProperty(key) { return this.properties.get(key); }
-  setDynamicProperty(key, value) { this.properties.set(key, value); }
+  setDynamicProperty(key, value) {
+    if (key === "arcanum:player_profile" && this.failProfileWrites) throw new Error("simulated profile failure");
+    this.properties.set(key, value);
+  }
   sendMessage(message) { this.messages.push(message); }
 }
 class FakeEntity {
@@ -81,6 +87,44 @@ test("top direct player contributor earns one essence on an eligible hostile dea
   assert.equal(target.getDynamicProperty(SOUL_ESSENCE_CLAIMED_PROPERTY), true);
   assert.equal(player.messages.length, 2);
   assert.equal(player.messages.some((message) => message.includes("First Echo")), true);
+});
+
+test("failed profile credit is queued and recovered exactly once on the next join", () => {
+  clearSoulEssenceCombatContributions();
+  const player = new FakePlayer("player-recovery");
+  player.failProfileWrites = true;
+  const world = new FakeWorld([player]);
+  const target = eligible(new FakeEntity("mob-recovery"));
+  recordPlayerCombatContribution(target, player, 7);
+  const failed = awardSoulEssenceForHostileDeath(world, target);
+  assert.equal(failed.ok, false);
+  assert.equal(failed.error, "soul_essence_credit_pending_recovery");
+  assert.deepEqual(JSON.parse(player.getDynamicProperty(SOUL_ESSENCE_PENDING_PROPERTY)), ["mob-recovery"]);
+  assert.equal(target.getDynamicProperty(SOUL_ESSENCE_CLAIMED_PROPERTY), true);
+  assert.equal(readProfile(player).profile.soulEssence, 0);
+
+  player.failProfileWrites = false;
+  const recovered = recoverPendingSoulEssenceRewards(player);
+  assert.deepEqual(recovered, { ok: true, recovered: 1 });
+  assert.equal(readProfile(player).profile.soulEssence, 1);
+  assert.deepEqual(readProfile(player).profile.soulEssenceReceipts, ["mob-recovery"]);
+  assert.deepEqual(JSON.parse(player.getDynamicProperty(SOUL_ESSENCE_PENDING_PROPERTY)), []);
+  assert.deepEqual(recoverPendingSoulEssenceRewards(player), { ok: true, recovered: 0 });
+  assert.equal(readProfile(player).profile.soulEssence, 1);
+});
+
+test("a committed receipt prevents duplicate credit if pending cleanup is retried", () => {
+  clearSoulEssenceCombatContributions();
+  const player = new FakePlayer("player-cleanup");
+  const world = new FakeWorld([player]);
+  const target = eligible(new FakeEntity("mob-cleanup"));
+  recordPlayerCombatContribution(target, player, 5);
+  const result = awardSoulEssenceForHostileDeath(world, target);
+  assert.equal(result.ok, true);
+  assert.equal(result.awarded, 1);
+  player.setDynamicProperty(SOUL_ESSENCE_PENDING_PROPERTY, JSON.stringify(["mob-cleanup"]));
+  assert.deepEqual(recoverPendingSoulEssenceRewards(player), { ok: true, recovered: 0 });
+  assert.equal(readProfile(player).profile.soulEssence, 1);
 });
 
 test("a hostile death requires at least three points of direct player damage", () => {

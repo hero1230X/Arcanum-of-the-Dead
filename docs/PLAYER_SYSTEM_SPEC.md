@@ -1,28 +1,28 @@
-# Player profile and resource system — v3
+# Player profile and resource system — v4
 
 ## Scope and implementation status
 
 This specification separates persistent player identity from player-rank balance. The profile stores the original resource/rank fields plus a bounded lifetime-stat record, achievement unlocks, and a recent event Chronicle. Player-rank experience thresholds, promotion requirements, Soul Essence costs, and school mastery is now tracked as a separate progression dimension, but rank promotion rules remain inactive.
 
-Implemented: v3 profile persistence; explicit v1-to-v3 and v2-to-v3 migration; centralized Soul Essence and Necrotic Energy mutations; active-player Necrotic Energy regeneration; Soul Focus and Soul Drain; bounded Soul Essence combat rewards; persistent player event statistics; eight achievement definitions; a 32-event Chronicle; six bounded school-mastery tracks; five castable spell actions across four additional focuses plus Soul Drain; and Grimoire Dossier/Chronicle/Spellbook/Mastery navigation.
+Implemented: v4 profile persistence; explicit v1-to-v4, v2-to-v4, and v3-to-v4 migration; centralized Soul Essence and Necrotic Energy mutations; active-player Necrotic Energy regeneration; Soul Focus and Soul Drain; bounded Soul Essence combat rewards; persistent player event statistics; eight achievement definitions; a 32-event Chronicle; six bounded school-mastery tracks; five castable spell actions across four additional focuses plus Soul Drain; and Grimoire Dossier/Chronicle/Spellbook/Mastery navigation.
 
 Not implemented: player-rank experience/requirements, promotion costs/rewards, spell selection/loadouts, mastery-gated spell unlocks, mastery combat bonuses, additional spells beyond the current six school actions, death/recovery gameplay, ritual services, workstations, and structures.
 
 ## Persistent profile
 
 - Storage: one namespaced dynamic property on the player entity, `arcanum:player_profile`.
-- Current schema: `3`. Valid v1 data migrates directly to v3; valid v2 data migrates to v3. Both migrations preserve existing balances and rank, and v2 migration also preserves statistics, achievements, and Chronicle.
-- Fields: `schemaVersion`, `soulEssence`, `necroticEnergy`, `rank`, `stats`, `achievements`, `chronicle`, and `schoolMastery`.
+- Current schema: `4`. Valid v1, v2, and v3 profiles migrate to v4. Migrations preserve all existing supported fields and initialize the bounded Soul Essence reward-receipt ledger.
+- Fields: `schemaVersion`, `soulEssence`, `necroticEnergy`, `rank`, `stats`, `achievements`, `chronicle`, `schoolMastery`, and `soulEssenceReceipts`.
 - Initial values remain Soul Essence `0`, Necrotic Energy `50`, rank `initiate`, zero lifetime statistics, and empty achievement/Chronicle arrays.
 - `stats` contains four non-negative safe-integer counters: total Soul Essence earned, successful Soul Drain casts, Skeleton Warriors raised, and Champion paths chosen.
 - Achievement IDs are allow-listed, unique, and bounded to eight definitions. Chronicle entries are allow-listed event IDs and retain only the latest 32 events.
-- The serialized profile remains limited to 2 KiB. All collections, counters, school IDs, and mastery values are validated on every read/write. Each of the six allow-listed school tracks is a safe integer from 0 to 1,000.
+- The serialized profile remains limited to 2 KiB. All collections, counters, school IDs, mastery values, and up to 16 unique reward receipts (each at most 64 characters) are validated on every read/write. Each of the six allow-listed school tracks is a safe integer from 0 to 1,000.
 - The profile belongs to the player entity, not a display name.
 
 ## Migration and failure policy
 
-- Missing data creates the v3 default once.
-- A valid v1 record migrates directly to v3 by preserving original balances/rank and initializing counters, achievements, Chronicle, and six school tracks. A valid v2 record migrates to v3 while preserving its balances/rank/counters/achievements/Chronicle and initializing six school tracks.
+- Missing data creates the v4 default once.
+- Valid v1 and v2 records migrate directly to v4 while preserving their supported balances, rank, counters, achievements, and Chronicle; school mastery and reward receipts are initialized where absent. A valid v3 record preserves all v3 fields and initializes only the reward-receipt ledger.
 - Malformed v1 data, malformed JSON, wrong field types, extra fields, invalid values, oversized data, invalid event/achievement IDs, and unknown schema versions fail closed.
 - Invalid stored data is never silently replaced with a fresh profile.
 - Mutations use a validated draft; the record is written only after all invariants pass.
@@ -37,9 +37,18 @@ Not implemented: player-rank experience/requirements, promotion costs/rewards, s
 - Necrotic Energy has a provisional cap of `100`; active players regenerate `2` every `40` game ticks.
 - Soul Drain costs `15` Necrotic Energy, targets a valid living non-player entity in line of sight up to 12 blocks, deals 6 damage, restores up to 3 health, and has a 120-tick successful-cast cooldown. Values remain playtest tuning.
 
-The first Soul Essence source remains: natural hostile monster deaths, top direct player contributor, minimum 3 player damage, one Soul Essence per eligible death, and a 10-per-player-per-world-day cap. Only direct damage is currently attributed; projectile attribution remains disabled. The player must be online at death. The daily quota and entity claim are written before the combined profile credit; a later failed write can lose a reward but cannot replay it for duplication. This source still requires live balance testing, so no costs or sinks are active.
+The first Soul Essence source remains: natural hostile monster deaths, top direct player contributor, minimum 3 player damage, one Soul Essence per eligible death, and a 10-per-player-per-world-day cap. Only direct damage is currently attributed; projectile attribution remains disabled. The player must be online at death. The daily quota and entity claim are committed before a bounded pending-credit record is written. Profile credit stores the balance, lifetime statistic, Chronicle event, achievement unlocks, and entity reward receipt in one validated profile transaction. If that profile write fails, the pending reward is retried on player join. The receipt makes retries idempotent if pending-record cleanup fails. Pending records and receipts are bounded; new rewards pause while an earlier pending reward cannot be recovered. This source still requires live balance testing, so no costs or sinks are active.
 
 Command Capacity remains an army-registry cap, not a spendable player resource: 3 owned units per player and 128 registered units per world.
+
+## Soul Essence reward recovery
+
+- Each eligible hostile death uses the engine entity ID as an idempotency key.
+- A bounded player dynamic property stores up to 16 pending reward IDs after the daily quota and target claim are committed.
+- The profile transaction adds one Soul Essence, increments lifetime earnings, appends the Chronicle event, unlocks any achievement, and records the reward receipt atomically.
+- Pending credits are retried at player spawn. A committed receipt prevents a second credit if cleanup of the pending list failed.
+- If pending data is malformed, oversized, or cannot be committed, the system fails closed. It does not invent a replacement balance or silently clear the record.
+- The 16-entry receipt window is protected by pausing new rewards whenever pending recovery is blocked, preventing a still-pending receipt from being evicted.
 
 ## Player Chronicle and achievements
 

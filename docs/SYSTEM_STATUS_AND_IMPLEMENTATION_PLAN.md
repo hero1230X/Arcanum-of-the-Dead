@@ -1,6 +1,6 @@
 # Arcanum of the Dead — implementation status and next sequence
 
-**Baseline:** 0.1.5 merged at `9a66e5f8f2abc469022c003050f03bb1c9c3c509`; 0.1.6 legion-management work is in its feature branch until PR checks pass.  
+**Baseline:** 0.1.6 merged at `5dcb5fbf2847b1ff157c32e501da602d429854ce`; this branch prepares the 0.1.7 Soul Essence recovery release.  
 **Target:** Minecraft Bedrock 1.26.70; stable Script API dependencies only.  
 **Purpose:** prevent design proposals, merged code, and live-game acceptance from being confused.
 
@@ -12,13 +12,13 @@ A status of **implemented** means the feature exists in the repository and is co
 |---|---|---|
 | Public repository, protected main, BP/RP foundation | Implemented | Separate addon repository and pack manifests are present. |
 | Security and release pipeline | Implemented | Static assurance, tests, CodeQL, Creator Tools validation, deterministic packaging, and a downloadable release artifact are configured in CI. |
-| Player profile | Implemented | Version 3 `arcanum:player_profile`; preserves balances/rank, statistics, achievements, Chronicle, and adds six validated school-mastery tracks with v1/v2 migrations. |
+| Player profile | Implemented | Version 4 `arcanum:player_profile`; preserves balances/rank, statistics, achievements, Chronicle, six validated school-mastery tracks, and a bounded idempotent Soul Essence reward-receipt ledger with v1/v2/v3 migrations. |
 | Shared resource ledger | Implemented | Soul Essence and Necrotic Energy mutations use the central ledger. |
 | Player rank promotion helper | Partial | One-rank-forward transitions exist. Earn thresholds, prerequisites, costs, respec, death rules, and a player-facing promotion flow are not designed. |
-| Soul Essence economy | First source implemented; balance pending | Naturally spawned hostile kills reward 1 Soul Essence to the top direct player damage contributor (minimum 3 damage), capped at 10 per player per world day. No sinks or progression costs exist; live rates are untested. |
+| Soul Essence economy | First source implemented; balance pending | Naturally spawned hostile kills reward 1 Soul Essence to the top direct player damage contributor (minimum 3 damage), capped at 10 per player per world day. Failed profile credits are queued and retried on join; profile receipts make retries idempotent. No sinks or progression costs exist; live rates are untested. |
 | Necrotic Energy loop | Implemented prototype | Starting balance 50, cap 100, passive 2 per 40 ticks for active players. No offline regeneration. Values remain playtest values. |
 | Soul Focus and Soul Drain | Implemented prototype | Soul Focus item and recipe; Soul Drain spell with server-side target validation, cost, damage, healing, cooldown, and refund/failure handling. Item icon remains a temporary vanilla texture. |
-| Six magic schools and mastery | Implemented foundation | Six independent v3 profile tracks, each 0–1,000, five mastery tiers, and successful-action hooks for Soulcraft, Necromancy, Death Magic, Blood Magic, Curses, and Dominion. Mastery does not yet unlock spells or grant combat bonuses. |
+| Six magic schools and mastery | Implemented foundation | Six independent v4 profile tracks, each 0–1,000, five mastery tiers, and successful-action hooks for Soulcraft, Necromancy, Death Magic, Blood Magic, Curses, and Dominion. Mastery does not yet unlock spells or grant combat bonuses. |
 | Grimoire | Expanded prototype | Working Legion pages, summon, inspection, branch selection, targeted and group Follow/Guard/Assault, Recall All (Follow), confirmed individual dismissal, six-school spellbook, and school-mastery page. Ritual execution and loadouts remain future work. |
 | Army ownership and registry | Implemented | Server-owned identity checks, persistent registry, 3 units per player, 128 units per world, and death cleanup. |
 | Skeleton Warrior summon and orders | Implemented prototype | Raise Dead uses the Grimoire; no separate craftable summoning/command tokens. AI, home behavior, pathing, and animation still require live validation. |
@@ -63,7 +63,7 @@ See `ARMY_SYSTEM_SPEC.md`, `UNDEAD_BATTLE_MERIT.md`, `UNDEAD_LEGION_BONUSES.md`,
 
 ### Step 1 — player-facing information and Grimoire integration
 
-Completed in 0.1.4: v2 profile migration, successful-action statistics, eight achievements, a 32-event Chronicle, and Dossier/Chronicle navigation. 0.1.5 adds v3 mastery migration, six school tracks, a five-tier mastery ladder, four additional craftable spell foci, and spellbook/mastery navigation. 0.1.6 adds multi-unit commands, Recall All (Follow), and confirmed individual dismissal. The journal grants no player-rank XP and introduces no costs.
+Completed in 0.1.4: v2 profile migration, successful-action statistics, eight achievements, a 32-event Chronicle, and Dossier/Chronicle navigation. 0.1.5 adds v3 mastery migration, six school tracks, a five-tier mastery ladder, four additional craftable spell foci, and spellbook/mastery navigation. 0.1.6 adds multi-unit commands, Recall All (Follow), and confirmed individual dismissal. 0.1.7 upgrades profiles to v4 and adds recoverable, idempotent Soul Essence credits. The journal grants no player-rank XP and introduces no costs.
 
 The Dossier now exposes rank, Soul Essence, Necrotic Energy, registered army count, four lifetime counters, eight achievements, and the latest 12 events. Rank progress remains unavailable until its requirements and sources are balanced. Extend Grimoire navigation incrementally; preserve the working Legion flow and keep unavailable sections informational until functional.
 
@@ -86,7 +86,7 @@ Acceptance conditions:
 
 ### Step 3 — player progression and magic mastery
 
-The 0.1.5 feature branch implements v3 schema migration, six independent school tracks, five mastery tiers, and six school actions (Soul Mend, Raise Dead, Soul Drain, Sanguine Bolt, Withering Hex, and Legion Rally). It leaves mastery-gated unlocks and combat bonuses disabled. Next define player-rank requirements and promotion rewards, then balance the existing spell roster and design a loadout system.
+The 0.1.5 release implements v3 schema migration, six independent school tracks, five mastery tiers, and six school actions (Soul Mend, Raise Dead, Soul Drain, Sanguine Bolt, Withering Hex, and Legion Rally). It leaves mastery-gated unlocks and combat bonuses disabled. Next define player-rank requirements and promotion rewards, then balance the existing spell roster and design a loadout system.
 
 Acceptance conditions:
 - Player rank and school mastery remain separate dimensions.

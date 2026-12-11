@@ -1,6 +1,8 @@
 import { creditSoulEssenceReward } from "./player-chronicle.js";
 
 export const SOUL_ESSENCE_ELIGIBILITY_PROPERTY = "arcanum:soul_essence_eligible";
+export const SOUL_ESSENCE_PENDING_PROPERTY = "arcanum:soul_essence_pending";
+export const SOUL_ESSENCE_MAX_PENDING_REWARDS = 16;
 export const SOUL_ESSENCE_CLAIMED_PROPERTY = "arcanum:soul_essence_claimed";
 export const SOUL_ESSENCE_DAILY_LIMIT_PROPERTY = "arcanum:soul_essence_daily";
 export const SOUL_ESSENCE_REWARD_PER_KILL = 1;
@@ -123,6 +125,50 @@ function writeDailyLimit(player, record) {
   }
 }
 
+function readPendingRewards(player) {
+  let stored;
+  try { stored = player.getDynamicProperty(SOUL_ESSENCE_PENDING_PROPERTY); }
+  catch { return { ok: false, error: "soul_essence_pending_read_failed" }; }
+  if (stored === undefined) return { ok: true, rewards: [] };
+  if (typeof stored !== "string" || stored.length > 4096) {
+    return { ok: false, error: "soul_essence_pending_storage_invalid" };
+  }
+  let rewards;
+  try { rewards = JSON.parse(stored); }
+  catch { return { ok: false, error: "soul_essence_pending_json_invalid" }; }
+  if (!Array.isArray(rewards) || rewards.length > SOUL_ESSENCE_MAX_PENDING_REWARDS ||
+      rewards.some((id) => typeof id !== "string" || id.length === 0 || id.length > 64) ||
+      new Set(rewards).size !== rewards.length) {
+    return { ok: false, error: "soul_essence_pending_record_invalid" };
+  }
+  return { ok: true, rewards };
+}
+
+function writePendingRewards(player, rewards) {
+  const serialized = JSON.stringify(rewards);
+  try {
+    player.setDynamicProperty(SOUL_ESSENCE_PENDING_PROPERTY, serialized);
+    return player.getDynamicProperty(SOUL_ESSENCE_PENDING_PROPERTY) === serialized;
+  } catch { return false; }
+}
+
+export function recoverPendingSoulEssenceRewards(player) {
+  const pending = readPendingRewards(player);
+  if (!pending.ok) return pending;
+  let recovered = 0;
+  for (const rewardId of pending.rewards) {
+    const credit = creditSoulEssenceReward(player, rewardId);
+    if (!credit.ok) return { ok: false, error: "soul_essence_recovery_credit_failed", cause: credit.error, recovered };
+    const remaining = pending.rewards.filter((id) => id !== rewardId);
+    if (!writePendingRewards(player, remaining)) {
+      return { ok: false, error: "soul_essence_recovery_cleanup_failed", recovered };
+    }
+    pending.rewards = remaining;
+    if (!credit.duplicate) recovered += 1;
+  }
+  return { ok: true, recovered };
+}
+
 function findOnlinePlayer(world, playerId) {
   try {
     return world.getAllPlayers().find((player) =>
@@ -173,12 +219,17 @@ export function awardSoulEssenceForHostileDeath(world, target) {
   const day = Math.floor(absoluteTime / TICKS_PER_DAY);
   const daily = readDailyLimit(player, day);
   if (!daily.ok) return daily;
+  const recovery = recoverPendingSoulEssenceRewards(player);
+  if (!recovery.ok) return { ok: false, error: "soul_essence_pending_recovery_required", cause: recovery.error };
+  const remainingPending = readPendingRewards(player);
+  if (!remainingPending.ok || remainingPending.rewards.length > 0) {
+    return { ok: false, error: "soul_essence_pending_recovery_required" };
+  }
   if (daily.count >= SOUL_ESSENCE_DAILY_CAP) {
     return { ok: true, awarded: 0, capped: true };
   }
 
-  // Fail closed: reserve the daily slot and claim the entity before crediting.
-  // If a later write fails, the reward can be lost but can never be duplicated.
+  // Reserve the daily slot and entity claim before queuing an idempotent profile credit.
   const nextDaily = { day, count: daily.count + 1 };
   if (!writeDailyLimit(player, nextDaily)) {
     return { ok: false, error: "soul_essence_daily_write_failed" };
@@ -187,15 +238,35 @@ export function awardSoulEssenceForHostileDeath(world, target) {
     return { ok: false, error: "soul_essence_claim_write_failed" };
   }
 
-  const credit = creditSoulEssenceReward(player);
-  if (!credit.ok) return { ok: false, error: "soul_essence_credit_failed", cause: credit.error };
-
-  try {
-    player.sendMessage("§5You recovered 1 Soul Essence from the fallen hostile.");
-  } catch {
-    // The reward is already committed; notification failure is non-fatal.
+  const pending = remainingPending;
+  if (!pending.rewards.includes(target.id)) {
+    if (pending.rewards.length >= SOUL_ESSENCE_MAX_PENDING_REWARDS) {
+      return { ok: false, error: "soul_essence_pending_capacity_reached" };
+    }
+    pending.rewards.push(target.id);
+    if (!writePendingRewards(player, pending.rewards)) {
+      return { ok: false, error: "soul_essence_pending_write_failed" };
+    }
   }
-  return { ok: true, awarded: SOUL_ESSENCE_REWARD_PER_KILL, playerId: player.id, dailyCount: nextDaily.count };
+
+  const credit = creditSoulEssenceReward(player, target.id);
+  if (!credit.ok) {
+    return { ok: false, error: "soul_essence_credit_pending_recovery", cause: credit.error };
+  }
+  const remaining = pending.rewards.filter((id) => id !== target.id);
+  if (!writePendingRewards(player, remaining)) {
+    // The profile receipt makes a later retry safe; leave the pending ID for cleanup.
+    return { ok: false, error: "soul_essence_pending_cleanup_failed", awarded: credit.duplicate ? 0 : 1 };
+  }
+
+  if (!credit.duplicate) {
+    try {
+      player.sendMessage("§5You recovered 1 Soul Essence from the fallen hostile.");
+    } catch {
+      // The reward is already committed; notification failure is non-fatal.
+    }
+  }
+  return { ok: true, awarded: credit.duplicate ? 0 : SOUL_ESSENCE_REWARD_PER_KILL, duplicate: credit.duplicate === true, playerId: player.id, dailyCount: nextDaily.count };
 }
 
 export function clearSoulEssenceCombatContributions() {
