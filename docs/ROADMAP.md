@@ -63,7 +63,7 @@ This roadmap distinguishes implemented code from design-only features and live-g
 - [ ] Design mastery-gated spell unlocks after playtesting the current spell roster.
 - [x] Implement the first bounded Soul Essence source: natural hostile kills, top direct player contributor, one reward per target, and a 10-per-player-per-world-day cap.
 - [ ] Playtest and balance Soul Essence acquisition before introducing costs or sinks.
-- [x] Implement the first Ritual Chamber at an Enchanting Table with Soul Convergence and Crypt Ward, ingredient validation, cooldowns, and in-session rollback.\n- [ ] Add persistent ritual cooldowns, crash-recovery journals, ritual tiers, interruption/cancellation behavior, and durable transaction guarantees.
+- [x] Implement the first Ritual Chamber at an Enchanting Table with Soul Convergence and Crypt Ward, ingredient validation, cooldowns, and in-session rollback.\n- [x] Persist per-player ritual cooldowns and reserve them before ingredient consumption.\n- [ ] Add crash-recovery journals, ritual tiers, interruption/cancellation behavior, and durable transaction guarantees.
 - [ ] Design original Arcanum workstation blocks with dedicated high-fantasy assets, distinct functions, recipes, progression gates, and mobile-safe UI.
 - [x] Implement player-facing resource status, lifetime statistics, achievements, and Chronicle navigation.
 - [x] Implement the first player-rank progress and promotion prototype; threshold balance remains open.
