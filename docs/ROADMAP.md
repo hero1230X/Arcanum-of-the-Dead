@@ -34,7 +34,8 @@ This roadmap is ordered to prevent gameplay work from being built on an unstable
 ## Stage 5 — evolution and army management
 
 - [ ] Implement rank evolution with transactional safeguards.
-- [x] Implement initial Follow/Guard/Assault orders, a three-unit per-player capacity, owner verification, and death cleanup.\n- [x] Replace craft-item summoning and commands with the non-craftable Grimoire interface and Raise Dead rite.
+- [x] Implement initial Follow/Guard/Assault orders, a three-unit per-player capacity, owner verification, and death cleanup.
+- [x] Replace craft-item summoning and commands with the non-craftable Grimoire interface and Raise Dead rite.
 - [ ] Add recall/despawn, recruit research unlocks, evolution, and richer ownership recovery.
 - [ ] Verify persistence and multiplayer edge cases.
 
