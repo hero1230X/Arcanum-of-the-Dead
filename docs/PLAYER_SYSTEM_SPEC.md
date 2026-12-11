@@ -21,7 +21,7 @@ Not implemented: player-rank experience/requirements, promotion costs/rewards, s
 
 ## Migration and failure policy
 
-- Missing data creates the v2 default once.
+- Missing data creates the v3 default once.
 - A valid v1 record migrates directly to v3 by preserving original balances/rank and initializing counters, achievements, Chronicle, and six school tracks. A valid v2 record migrates to v3 while preserving its balances/rank/counters/achievements/Chronicle and initializing six school tracks.
 - Malformed v1 data, malformed JSON, wrong field types, extra fields, invalid values, oversized data, invalid event/achievement IDs, and unknown schema versions fail closed.
 - Invalid stored data is never silently replaced with a fresh profile.
