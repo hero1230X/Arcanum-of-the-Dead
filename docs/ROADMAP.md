@@ -54,7 +54,9 @@ This roadmap distinguishes implemented code from design-only features and live-g
 
 - [x] Implement the initial Soul Drain spell and Soul Focus casting item.
 - [x] Add a Grimoire spellbook index with the six school actions, costs, effects, and a separate school-mastery page.
-- [x] Implement six independent school-mastery tracks, five tiers, and successful-action integration across the six school actions.\n- [x] Add Soul Mend, Sanguine Bolt, Withering Hex, and Legion Rally as castable focus-item services alongside Soul Drain.\n- [ ] Design mastery-gated spell unlocks and spell slots/loadouts after playtesting the current spell roster.
+- [x] Implement six independent school-mastery tracks, five tiers, and successful-action integration across the six school actions.
+- [x] Add Soul Mend, Sanguine Bolt, Withering Hex, and Legion Rally as castable focus-item services alongside Soul Drain.
+- [ ] Design mastery-gated spell unlocks and spell slots/loadouts after playtesting the current spell roster.
 - [x] Implement the first bounded Soul Essence source: natural hostile kills, top direct player contributor, one reward per target, and a 10-per-player-per-world-day cap.
 - [ ] Playtest and balance Soul Essence acquisition before introducing costs or sinks.
 - [ ] Specify ritual tiers, interruption/cancellation behavior, and transaction guarantees.
