@@ -1,4 +1,3 @@
-import { LiquidType } from "@minecraft/server";
 import { MAX_ARMY_ENTRIES, registerArmyUnit, readArmyRegistry, countOwnedUndead, unregisterArmyUnit, isRegisteredArmyUnit } from "./army-registry.js";
 import { bindUndeadOwner, isUndeadOwnedBy } from "./army-ownership.js";
 import { setArmyCommand } from "./army-commands.js";
@@ -23,7 +22,7 @@ function isSafeSpawnPosition(dimension, location) {
     const head = dimension.getBlock({ x: blockX, y: blockY + 1, z: blockZ });
     const support = dimension.getBlock({ x: blockX, y: blockY - 1, z: blockZ });
     return Boolean(feet && head && support && feet.isAir && head.isAir &&
-      support.isLiquidBlocking(LiquidType.Water) && !support.isLiquid);
+      support.isLiquidBlocking("Water") && !support.isLiquid);
   } catch {
     return false;
   }
