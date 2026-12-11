@@ -129,7 +129,7 @@ test("Crypt Ward applies Resistance I and consumes its ingredients", () => {
     options: { amplifier: 0, showParticles: true },
   });
   assert.equal(player.inventory.count("minecraft:soul_sand"), 0);
-  assert.equal(JSON.parse(player.properties.get("arcanum:ritual_state")).cooldowns.crypt_ward, 1000);
+  assert.equal(JSON.parse(player.properties.get("arcanum:ritual_state")).cooldowns.crypt_ward, 1400);
 });
 
 test("explicit effect rejection restores ritual ingredients", () => {
@@ -148,6 +148,7 @@ test("ambiguous effect exception does not refund ingredients or allow a free ret
   assert.equal(result.error, "ritual_effect_ambiguous");
   assert.equal(result.ingredientsSpent, true);
   assert.equal(player.inventory.count("minecraft:soul_sand"), 0);
+  assert.equal(JSON.parse(player.properties.get("arcanum:ritual_state")).cooldowns.crypt_ward, 1600);
 });
 
 test("failed inventory writes roll back earlier ingredient mutations", () => {
