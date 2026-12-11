@@ -11,7 +11,7 @@ This roadmap is ordered to prevent gameplay work from being built on an unstable
 
 ## Stage 2 — design specifications
 
-- [x] Lock the v1 player-profile schema, resource identities, rank order, persistence policy, and mutation invariants.
+- [x] Document the v1 player-profile schema, resource identities, persistence policy, and mutation invariants; keep rank ordering provisional until progression design is approved.
 - [ ] Finalize resource caps, regeneration, spell costs, progression unlock costs, and death/recovery rules.
 - [ ] Specify command capacity, ownership, and multiplayer recovery rules.
 - [ ] Create complete entity design sheets before modeling or behavior implementation.
