@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: security-assurance-\${{ github.workflow }}-\${{ github.ref }}
+  group: security-assurance-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -56,7 +56,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Set up Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v4.4.0
         with:
           node-version: '22'
       - name: Prepare standard Creator Tools project layout
@@ -82,14 +82,14 @@ jobs:
       - name: Initialize CodeQL
         uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
-          languages: \${{ matrix.language }}
+          languages: ${{ matrix.language }}
           queries: security-extended
       - name: Perform CodeQL analysis
         uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
 
   release-security-gate:
     name: release-security-gate
-    if: \${{ always() }}
+    if: ${{ always() }}
     needs: [security-audit, creator-tools-validation, codeql]
     runs-on: ubuntu-latest
     permissions:
@@ -97,9 +97,9 @@ jobs:
     steps:
       - name: Require every assurance layer to succeed
         env:
-          AUDIT_RESULT: \${{ needs.security-audit.result }}
-          CREATOR_TOOLS_RESULT: \${{ needs.creator-tools-validation.result }}
-          CODEQL_RESULT: \${{ needs.codeql.result }}
+          AUDIT_RESULT: ${{ needs.security-audit.result }}
+          CREATOR_TOOLS_RESULT: ${{ needs.creator-tools-validation.result }}
+          CODEQL_RESULT: ${{ needs.codeql.result }}
         run: |
           set -euo pipefail
           test "$AUDIT_RESULT" = success
