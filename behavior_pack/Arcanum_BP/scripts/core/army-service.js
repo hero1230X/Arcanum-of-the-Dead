@@ -1,4 +1,4 @@
-import { registerArmyUnit, readArmyRegistry, countOwnedUndead, unregisterArmyUnit, isRegisteredArmyUnit } from "./army-registry.js";
+import { MAX_ARMY_ENTRIES, registerArmyUnit, readArmyRegistry, countOwnedUndead, unregisterArmyUnit, isRegisteredArmyUnit } from "./army-registry.js";
 import { bindUndeadOwner, isUndeadOwnedBy } from "./army-ownership.js";
 import { setArmyCommand } from "./army-commands.js";
 
@@ -39,7 +39,7 @@ export function summonSkeletonWarrior(world, player) {
   const ownedCount = countOwnedUndead(world, player.id);
   if (!ownedCount.ok) return ownedCount;
   if (ownedCount.count >= 3) return { ok: false, error: "army_capacity_reached" };
-  if (roster.registry.units.length >= 512) {
+  if (roster.registry.units.length >= MAX_ARMY_ENTRIES) {
     return { ok: false, error: "army_world_capacity_reached" };
   }
 
