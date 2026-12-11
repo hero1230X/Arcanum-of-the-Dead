@@ -81,24 +81,24 @@ Static analysis cannot reliably infer gameplay authorization, so each feature mu
 - Log invariant/security failures without printing secrets or sensitive world data.
 
 ### Forbidden/high-risk APIs
-No \`eval\`, \`new Function\`, dynamic imports, \`require\`, Node built-ins, arbitrary network requests, remote code execution, external script loading, hidden telemetry, credential collection, or arbitrary file access in pack scripts. Command execution APIs are discouraged and require documented necessity, fully validated arguments, malicious-input tests, and explicit review.
+No `eval`, `new Function`, dynamic imports, `require`, Node built-ins, arbitrary network requests, remote code execution, external script loading, hidden telemetry, credential collection, or arbitrary file access in pack scripts. Command execution APIs are discouraged and require documented necessity, fully validated arguments, malicious-input tests, and explicit review.
 
 ## 4. Repository and supply-chain controls
 
 Keep these controls enabled:
-- \`Protect-main\`: pull request required, force pushes blocked, deletions restricted, no bypass actors.
-- Require the \`release-security-gate\` status check before merge (one owner-side ruleset edit is still required; section 9).
-- CI token is read-only by default; only CodeQL receives \`security-events: write\`.
+- `Protect-main`: pull request required, force pushes blocked, deletions restricted, no bypass actors.
+- Require the `release-security-gate` status check before merge (one owner-side ruleset edit is still required; section 9).
+- CI token is read-only by default; only CodeQL receives `security-events: write`.
 - Pin every third-party GitHub Action to a full 40-character commit SHA; let Dependabot propose reviewed updates.
 - Run CodeQL for JavaScript/TypeScript and Python.
 - Keep GitHub secret scanning and push protection enabled; never place secrets in this public repository.
 - Enable Dependabot alerts/security updates and private vulnerability reporting where available.
-- Never use \`pull_request_target\` to execute pull-request code.
+- Never use `pull_request_target` to execute pull-request code.
 - Treat workflow changes as security-sensitive code.
 
 ## 5. Automated assurance pipeline
 
-\`.github/workflows/security-assurance.yml\` runs on PRs, pushes to main, manual dispatch, and weekly schedule. It has three independent analyses and one aggregate gate.
+`.github/workflows/security-assurance.yml` runs on PRs, pushes to main, manual dispatch, and weekly schedule. It has three independent analyses and one aggregate gate.
 
 ### A. Project-specific static audit
 Checks:
@@ -115,19 +115,19 @@ Checks:
 This is project-specific consistency/policy analysis, not a full Minecraft JSON schema implementation or formal proof.
 
 ### B. Minecraft Creator Tools CLI
-The official \`@minecraft/creator-tools\` CLI runs against a staged project with standard \`behavior_packs/\` and \`resource_packs/\` folders. It validates content using Minecraft-oriented rules. CI pins the package version to keep validator behavior reproducible. Review findings; do not blindly mass-auto-fix. Full reports should be preserved for release candidates.
+The official `@minecraft/creator-tools` CLI runs against a staged project with standard `behavior_packs/` and `resource_packs/` folders. It validates content using Minecraft-oriented rules. CI pins the package version to keep validator behavior reproducible. Review findings; do not blindly mass-auto-fix. Full reports should be preserved for release candidates.
 
 ### C. CodeQL
 CodeQL analyzes JavaScript/TypeScript and Python with security-extended queries. Alerts must be triaged. A green CodeQL job means the analysis completed; it does **not** mean no alerts were found. GitHub code-scanning merge protection can additionally block selected severities.
 
 ### D. Aggregate gate
-\`release-security-gate\` passes only if the static audit/tests, Creator Tools validation, and CodeQL analyses all pass. Make it required in \`Protect-main\`.
+`release-security-gate` passes only if the static audit/tests, Creator Tools validation, and CodeQL analyses all pass. Make it required in `Protect-main`.
 
 ## 6. Local commands
 
 Prerequisites: Python 3.10+, Node.js 22+, npm 10+.
 
-\`\`\`bash
+```bash
 python tools/validate_project.py
 python tools/security_audit.py
 python -m unittest discover -s tests -v
@@ -135,7 +135,7 @@ node --check behavior_pack/Arcanum_BP/scripts/main.js
 python tools/prepare_creator_tools_project.py --output ./build/creator-tools-project
 npx --yes @minecraft/creator-tools@0.23.1 validate addon -i ./build/creator-tools-project --json
 python tools/package_addon.py
-\`\`\`
+```
 
 Packaging is not a substitute for validation. The package builder runs structural validation; CI runs the broader security assurance workflow.
 
@@ -174,17 +174,17 @@ Never describe an Android build as Android-verified until it has actually been i
 
 The connected GitHub tool can inspect rulesets but cannot edit them. In GitHub open:
 
-\`Settings → Rules → Rulesets → Protect-main → Edit\`
+`Settings → Rules → Rulesets → Protect-main → Edit`
 
 Add **Require status checks to pass** and select the check:
 
-\`release-security-gate\`
+`release-security-gate`
 
 Enable **Require branches to be up to date before merging** if offered, save, and keep the bypass list empty.
 
 Also review:
-- \`Settings → Code security and analysis\`: confirm secret scanning, push protection, Dependabot alerts, and Dependabot security updates.
-- Repository \`Security\` tab: enable private vulnerability reporting.
-- \`Settings → Actions → General\`: set default \`GITHUB_TOKEN\` permission to read-only; jobs may request narrowly scoped extra permissions.
+- `Settings → Code security and analysis`: confirm secret scanning, push protection, Dependabot alerts, and Dependabot security updates.
+- Repository `Security` tab: enable private vulnerability reporting.
+- `Settings → Actions → General`: set default `GITHUB_TOKEN` permission to read-only; jobs may request narrowly scoped extra permissions.
 
 Until the required check is added, CI runs but the ruleset does not yet force it to pass before merge.
