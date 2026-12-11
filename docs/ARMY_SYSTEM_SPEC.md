@@ -12,7 +12,7 @@ Do not treat these Skeleton Warrior-specific mechanics as a completed universal 
 - The Grimoire opens **Raise and Evolve Legion** and **Rituals, Schools & Spells**.
 - The Legion section supports Raise Dead, inspection/evolution, individual dismissal with irreversible-loss confirmation, targeted Follow/Guard/Assault orders, group Guard/Assault orders, and Recall All (sets every loaded registered owned unit to Follow).
 - Orders require the player to look at an owned Skeleton Warrior within 10 blocks.
-- The second section is currently an informational index: it lists Soul Drain and the six planned disciplines. It is not yet a functional school-mastery, spell-loadout, or ritual-crafting interface.
+- The second section is a functional six-school spellbook and separate mastery view. It describes the current Soul Drain, Soul Mend, Sanguine Bolt, Withering Hex, Raise Dead, and Legion Rally actions and their provisional costs/effects. Spell loadouts and ritual crafting remain unimplemented.
 - No per-undead crafting tokens or separate command items are used. Soul Focus remains the separate Soul Drain casting item.
 
 ## Ownership contract
