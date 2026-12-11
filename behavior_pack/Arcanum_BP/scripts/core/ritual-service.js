@@ -97,6 +97,7 @@ function consumeIngredients(container, plan) {
   const applied = [];
   try {
     for (const entry of plan) {
+      applied.push(entry);
       const remaining = entry.stack.amount - entry.amount;
       if (remaining < 0) throw new Error("inventory_changed");
       if (remaining === 0) container.setItem(entry.slot, undefined);
@@ -104,7 +105,6 @@ function consumeIngredients(container, plan) {
         entry.stack.amount = remaining;
         container.setItem(entry.slot, entry.stack);
       }
-      applied.push(entry);
     }
     return { ok: true };
   } catch {
@@ -114,7 +114,7 @@ function consumeIngredients(container, plan) {
   }
 }
 
-export function getRitualReadiness(player, ritualId) {
+export function getRitualReadiness(player, ritualId, currentTick = -1) {
   const ritual = RITUALS[ritualId];
   if (!ritual) return { ok: false, error: "ritual_unknown" };
   if (!isNearRitualTable(player)) return { ok: false, error: "ritual_table_required" };
@@ -133,7 +133,9 @@ export function getRitualReadiness(player, ritualId) {
     missingIngredients: plan.ok ? [] : [plan],
     energy: progress.progress.necroticEnergy,
     energyAfter: ritual.energyRestored ? progress.progress.necroticEnergy + ritual.energyRestored : null,
-    cooldown: cooldowns.get(ritualId).isCoolingDown(player.id, player.dimension?.world?.getTime?.() ?? -1),
+    cooldown: Number.isSafeInteger(currentTick) && currentTick >= 0
+      ? cooldowns.get(ritualId).isCoolingDown(player.id, currentTick)
+      : false,
   };
 }
 
