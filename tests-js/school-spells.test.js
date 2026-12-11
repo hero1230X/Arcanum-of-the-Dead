@@ -24,6 +24,7 @@ class FakePlayer {
     this.properties = new Map([["arcanum:player_profile", JSON.stringify(profile)]]);
     this.messages = [];
     this.armyEntities = [];
+    this.location = { x: 0, y: 64, z: 0 };
     this.health = {
       currentValue: 12,
       effectiveMax: 20,
