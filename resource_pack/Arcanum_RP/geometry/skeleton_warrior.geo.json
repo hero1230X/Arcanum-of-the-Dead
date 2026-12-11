@@ -3,7 +3,7 @@
   "minecraft:geometry": [
     {
       "description": {
-        "identifier": "geometry.arcanum.skeleton_warrior",
+        "identifier": "geometry.hero1230x_arcanum_of_the_dead.skeleton_warrior",
         "texture_width": 64,
         "texture_height": 64,
         "visible_bounds_width": 2.0,
