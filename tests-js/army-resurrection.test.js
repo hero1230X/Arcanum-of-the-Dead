@@ -166,17 +166,26 @@ test("resurrection respects the three-unit capacity before spending energy", () 
   assert.equal(listArmyMemorialRecords(world, player.id).records.length, 1);
 });
 
-test("a failed registry commit removes the new entity and refunds the energy cost", () => {
+test("a failed registry commit preserves a reserved entity and retries without a second charge", () => {
   const world = new FakeWorld();
   const player = new FakePlayer(world);
   const fallen = createFallenWarrior(world, player);
   world.failRegistryWrites = true;
-  const result = resurrectSkeletonWarrior(world, player, fallen.id);
-  assert.equal(result.error, "army_registry_write_failed");
+  const first = resurrectSkeletonWarrior(world, player, fallen.id);
+  assert.equal(first.error, "army_resurrection_recovery_pending");
   assert.equal(world.getDimension("overworld").spawnCount, 1);
-  assert.equal(world.getDimension("overworld").entities[0].isValid, false);
-  assert.equal(readProfile(player).profile.necroticEnergy, 50);
-  assert.equal(listArmyMemorialRecords(world, player.id).records[0].resurrectionEntityId, null);
+  assert.equal(world.getDimension("overworld").entities[0].isValid, true);
+  assert.equal(readProfile(player).profile.necroticEnergy, 50 - SKELETON_WARRIOR_RESURRECTION_COST);
+  assert.equal(listArmyMemorialRecords(world, player.id).records[0].resurrectionEntityId, "resurrected-1");
+
+  world.failRegistryWrites = false;
+  const second = resurrectSkeletonWarrior(world, player, fallen.id);
+  assert.equal(second.ok, true);
+  assert.equal(second.recovered, true);
+  assert.equal(world.getDimension("overworld").spawnCount, 1);
+  assert.equal(countOwnedUndead(world, player.id).count, 1);
+  assert.equal(readProfile(player).profile.necroticEnergy, 50 - SKELETON_WARRIOR_RESURRECTION_COST);
+  assert.equal(listArmyMemorialRecords(world, player.id).records.length, 0);
 });
 
 test("a failed memorial cleanup is reconciled without spawning or charging twice", () => {
