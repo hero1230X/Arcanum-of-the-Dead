@@ -15,7 +15,7 @@ test("Champion and Legendary visual forms are selected by the permanent evolutio
   assert.equal(getUndeadVisualRank("standard"), "standard");
   assert.equal(getUndeadVisualRank("advanced"), "advanced");
   assert.equal(getUndeadVisualRank("elite"), "elite");
-  assert.equal(getUndeadVisualRank("champion"), undefined);
+  assert.equal(getUndeadVisualRank("champion"), "elite");
   assert.equal(getUndeadVisualRank("champion", "oathbound_bulwark"), "champion_oathbound_bulwark");
   assert.equal(getUndeadVisualRank("champion", "grave_reaver"), "champion_grave_reaver");
   assert.equal(getUndeadVisualRank("legendary", "oathbound_bulwark"), "legendary_sepulchral_warden");
@@ -32,7 +32,7 @@ test("visual dispatch validates rank and entity", () => {
   assert.deepEqual(applyUndeadVisualRank(entity, "advanced"), {
     ok: true, event: "arcanum:visual_rank_advanced", visualRank: "advanced",
   });
-  assert.equal(applyUndeadVisualRank(entity, "champion").error, "undead_visual_rank_invalid");
+  assert.equal(applyUndeadVisualRank(entity, "champion").visualRank, "elite");
   assert.equal(applyUndeadVisualRank(entity, "champion", "oathbound_bulwark").visualRank, "champion_oathbound_bulwark");
   assert.equal(applyUndeadVisualRank(entity, "champion", "grave_reaver").visualRank, "champion_grave_reaver");
   assert.equal(applyUndeadVisualRank(entity, "legendary", "oathbound_bulwark").visualRank, "legendary_sepulchral_warden");
