@@ -22,7 +22,7 @@ function isSafeSpawnPosition(dimension, location) {
     const head = dimension.getBlock({ x: blockX, y: blockY + 1, z: blockZ });
     const support = dimension.getBlock({ x: blockX, y: blockY - 1, z: blockZ });
     return Boolean(feet && head && support && feet.isAir && head.isAir &&
-      support.isSolid && !support.isLiquid);
+      support.isLiquidBlocking("Water") && !support.isLiquid);
   } catch {
     return false;
   }

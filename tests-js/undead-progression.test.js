@@ -88,8 +88,8 @@ class FakePlayer {
     this.spawned = [];
     this.dimension = {
       getBlock: ({ y }) => y < 64
-        ? { isAir: false, isSolid: true, isLiquid: false }
-        : { isAir: true, isSolid: false, isLiquid: false },
+        ? { isAir: false, isLiquid: false, isLiquidBlocking: () => true }
+        : { isAir: true, isLiquid: false, isLiquidBlocking: () => false },
       spawnEntity: (_typeId, _location) => {
         const unit = new FakeUnit("summoned-" + (this.spawned.length + 1));
         if (this.failProgressionWrite) unit.failProgressionWrite = true;
