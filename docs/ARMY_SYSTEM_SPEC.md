@@ -49,7 +49,7 @@ A Grimoire order is accepted only when:
 - **Guard:** keep random wandering close to the original summoning point and return toward that point when outside its home radius; still defend the summoner.
 - **Assault:** follow the summoner and proactively attack nearby hostile monsters.
 
-Players are excluded from all unit acquisition filters. Order requests and registry writes run in the server script.
+Unprovoked players are not generic targets. Hostile-player targeting is limited to three cases: a player attacks the summoner (`owner_hurt_by_target`), the summoner attacks a player (`owner_hurt_target`), or a player attacks the undead unit (`hurt_by_target`). Every player filter excludes the unit's owner with `is_owner: false`. Assault and Guard's proactive target scans remain restricted to hostile monsters. Order requests and registry writes run in the server script.
 
 ## Skeleton Warrior prototype
 
