@@ -7,15 +7,15 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/entity/arcanum/skeleton_warrior"
+        "default": "textures/hero1230x/arcanum_of_the_dead/entities/skeleton_warrior"
       },
       "geometry": {
-        "default": "geometry.arcanum.skeleton_warrior"
+        "default": "geometry.hero1230x_arcanum_of_the_dead.skeleton_warrior"
       },
       "animations": {
-        "idle": "animation.arcanum.skeleton_warrior.idle",
+        "idle": "animation.hero1230x_arcanum_of_the_dead.skeleton_warrior.idle",
         "walk": "animation.arcanum.skeleton_warrior.walk",
-        "controller": "controller.animation.arcanum.skeleton_warrior"
+        "controller": "controller.animation.hero1230x_arcanum_of_the_dead.skeleton_warrior"
       },
       "scripts": {
         "animate": [
@@ -23,7 +23,7 @@
         ]
       },
       "render_controllers": [
-        "controller.render.arcanum.skeleton_warrior"
+        "controller.render.hero1230x_arcanum_of_the_dead.skeleton_warrior"
       ],
       "spawn_egg": {
         "base_color": "#38334f",
