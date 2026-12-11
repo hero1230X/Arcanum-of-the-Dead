@@ -1,0 +1,54 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Arcanum of the Dead — Behavior Pack",
+    "description": "Server-side gameplay foundation for Arcanum of the Dead.",
+    "uuid": "1fa21df0-f22a-44f2-bc38-ccc0db66114b",
+    "version": [
+      0,
+      1,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      70
+    ]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "802d1c20-ba50-4299-bed5-407a9713bd1f",
+      "version": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "type": "script",
+      "language": "javascript",
+      "entry": "scripts/main.js",
+      "uuid": "94ee2cc4-aa03-4d06-bdb4-bb20ad16e877",
+      "version": [
+        0,
+        1,
+        0
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.12.0"
+    },
+    {
+      "uuid": "f03ef838-5481-40ac-8c32-62bc2a52f64a",
+      "version": [
+        0,
+        1,
+        0
+      ]
+    }
+  ]
+}
