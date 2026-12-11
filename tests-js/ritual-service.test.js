@@ -25,9 +25,11 @@ class FakeContainer {
   }
 }
 
+let nextPlayerId = 0;
 class FakePlayer {
   constructor(items = [], energy = 50) {
-    this.id = "ritual-player";
+    nextPlayerId += 1;
+    this.id = "ritual-player-" + nextPlayerId;
     this.isValid = true;
     this.location = { x: 0.5, y: 64, z: 0.5 };
     this.table = true;
