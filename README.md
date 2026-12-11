@@ -21,8 +21,10 @@ A high-fantasy Minecraft Bedrock necromancy add-on built around a hybrid Necroma
 - Use the Soul Focus while looking at a living non-player target within 12 blocks to cast **Soul Drain**.
 - Soul Drain costs 15 energy, deals 6 magic damage, restores up to 3 health, and has a 6-second cooldown.
 - These are initial playtest values, not final balance decisions.
-- Craft a **Bone Sigil** (amethyst shard + bone + iron ingot vertically) to summon one Skeleton Warrior. Maximum three per player.
-- Craft a **Command Seal** (amethyst shard + compass + gold ingot vertically); use it while looking at your Skeleton Warrior within 10 blocks to cycle Follow → Guard → Assault.
+- Receive the **Grimoire of the Grave** as a non-craftable starter artifact. Open it to access **Raise and Evolve Legion** or **Rituals, Schools & Spells**.
+- Perform the **Raise Dead** rite from the Grimoire to summon the unlocked Skeleton Warrior. The verified limit is three owned undead per player.
+- Issue **Follow**, **Guard**, or **Assault** directly from the Grimoire while looking at one of your warriors within 10 blocks.
+- Soul Essence is not charged for summoning until a real earning loop exists; the introductory rite is free.
 - Summons and command changes are server-authoritative; the owner is verified against both Bedrock's tame-owner ID and the persistent army registry.
 - The Skeleton Warrior's model, texture, and animations are a first-pass original Arcanum asset set. In-game AI and animation behavior still need testing.
 
