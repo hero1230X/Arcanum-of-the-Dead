@@ -1,6 +1,7 @@
 # Undead rank and evolution progression
 
 **Status:** Design proposal — no gameplay implementation in this document.  
+**Implementation roadmap:** [Undead Progression Implementation Plan](UNDEAD_PROGRESSION_IMPLEMENTATION_PLAN.md)  
 **Scope:** Universal undead progression rules, with the Tier 1 Skeleton Warrior as the first complete example.
 
 ## 1. Core model: tier, rank, and evolution are separate
@@ -195,6 +196,8 @@ The future implementation must include:
 Android/Minecraft testing remains the final validation stage, after the automated and static gates pass.
 
 ## 8. Decisions still open for design review
+
+The staged code, UI, asset, validation, and release sequence is defined in the [implementation roadmap](UNDEAD_PROGRESSION_IMPLEMENTATION_PLAN.md).
 
 1. Confirm the two branch names: Oathbound Bulwark / Sepulchral Warden and Grave Reaver / Soulrender Knight.
 2. Tune Battle Merit thresholds and awards through a pacing target for normal survival play.
