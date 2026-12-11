@@ -18,12 +18,12 @@ export function adjustResource(player, resource, amount, operation) {
   return transactProfile(player, (draft) => {
     const current = draft[field];
     if (operation === "spend") {
-      if (current < amount) throw new Error("insufficient_resource");
+      if (current < amount) return { ok: false, error: "insufficient_resource" };
       draft[field] = current - amount;
       return;
     }
     if (current > Number.MAX_SAFE_INTEGER - amount) {
-      throw new Error("resource_overflow");
+      return { ok: false, error: "resource_overflow" };
     }
     draft[field] = current + amount;
   });
