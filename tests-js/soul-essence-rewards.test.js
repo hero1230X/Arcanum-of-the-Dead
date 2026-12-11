@@ -79,7 +79,8 @@ test("top direct player contributor earns one essence on an eligible hostile dea
   assert.equal(readProfile(player).profile.chronicle.at(-1), "soul_essence_earned");
   assert.equal(readProfile(other).profile.soulEssence, 0);
   assert.equal(target.getDynamicProperty(SOUL_ESSENCE_CLAIMED_PROPERTY), true);
-  assert.equal(player.messages.length, 1);
+  assert.equal(player.messages.length, 2);
+  assert.equal(player.messages.some((message) => message.includes("Achievement unlocked: First Echo")), true);
 });
 
 test("a hostile death requires at least three points of direct player damage", () => {
