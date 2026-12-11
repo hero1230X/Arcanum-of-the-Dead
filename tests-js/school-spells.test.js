@@ -1,4 +1,5 @@
 import test from "node:test";
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { createDefaultProfile, readProfile } from "../behavior_pack/Arcanum_BP/scripts/core/player-profile.js";
 import { getPlayerProgress } from "../behavior_pack/Arcanum_BP/scripts/core/economy.js";
@@ -219,4 +220,23 @@ test("Legion Rally costs nothing and grants no mastery without a registered ally
   assert.equal(createLegionRallyService().cast(world, player, 100).error, "no_owned_undead_in_range");
   assert.equal(getPlayerProgress(player).progress.necroticEnergy, 50);
   assert.equal(readProfile(player).profile.schoolMastery.dominion, 0);
+});
+
+test("each spell focus JSON declares the registered server component and its recipe", () => {
+  const definitions = [
+    ["soul_mend_focus", "arcanum:soul_mend_focus_use", "arcanum_soul_mend_focus"],
+    ["sanguine_bolt_focus", "arcanum:sanguine_bolt_focus_use", "arcanum_sanguine_bolt_focus"],
+    ["withering_hex_focus", "arcanum:withering_hex_focus_use", "arcanum_withering_hex_focus"],
+    ["legion_rally_focus", "arcanum:legion_rally_focus_use", "arcanum_legion_rally_focus"],
+  ];
+  for (const [itemId, componentId, iconId] of definitions) {
+    const item = JSON.parse(readFileSync(new URL("../behavior_pack/Arcanum_BP/items/" + itemId + ".json", import.meta.url), "utf8"));
+    const recipe = JSON.parse(readFileSync(new URL("../behavior_pack/Arcanum_BP/recipes/" + itemId + ".json", import.meta.url), "utf8"));
+    assert.equal(item["minecraft:item"].description.identifier, "arcanum:" + itemId);
+    assert.ok(item["minecraft:item"].components[componentId]);
+    assert.equal(item["minecraft:item"].components["minecraft:icon"], iconId);
+    assert.equal(recipe["minecraft:recipe_shaped"].description.identifier, "arcanum:" + itemId);
+    assert.equal(recipe["minecraft:recipe_shaped"].result.item, "arcanum:" + itemId);
+    assert.ok(recipe["minecraft:recipe_shaped"].unlock.some((entry) => entry.context === "AlwaysUnlocked"));
+  }
 });
