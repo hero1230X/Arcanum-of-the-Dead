@@ -4,22 +4,25 @@ This roadmap is ordered to prevent gameplay work from being built on an unstable
 
 ## Stage 1 — foundation
 
-- [x] Create separate public repository and protect \`main\` with an active ruleset.
+- [x] Create separate public repository and protect `main` with an active ruleset.
 - [x] Establish BP/RP manifests, UUID relationships, stable Script API pin, and project layout.
 - [x] Add repeatable structural validation, regression tests, and packaging tooling.
-- [ ] Confirm the initial foundation pull request is merged.
+- [x] Merge the initial foundation pull request.
 
 ## Stage 2 — design specifications
 
-- [ ] Lock the resource economy, progression ranks, spell list, and command-capacity rules.
-- [ ] Specify ownership, persistence, multiplayer behavior, and death/recovery rules.
+- [x] Lock the v1 player-profile schema, resource identities, rank order, persistence policy, and mutation invariants.
+- [ ] Finalize resource caps, regeneration, spell costs, progression unlock costs, and death/recovery rules.
+- [ ] Specify command capacity, ownership, and multiplayer recovery rules.
 - [ ] Create complete entity design sheets before modeling or behavior implementation.
 
 ## Stage 3 — player systems
 
-- [ ] Implement shared persistence and player state.
-- [ ] Implement soul/resource and progression services.
-- [ ] Implement the first complete spell loop and UI only after API validation.
+- [x] Implement versioned player profile persistence.
+- [x] Implement centralized Soul Essence and Necrotic Energy ledger operations.
+- [x] Implement guarded one-rank progression transitions.
+- [ ] Implement resource sources, regeneration, and the first complete spell loop.
+- [ ] Add player-facing status UI after the gameplay loop and API are validated.
 
 ## Stage 4 — first undead roster
 
