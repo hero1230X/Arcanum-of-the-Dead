@@ -1,6 +1,6 @@
 # Undead Progression — Implementation Roadmap
 
-**Status:** Implementation plan; gameplay implementation has not started.  
+**Status:** Staged implementation in progress. PR A adds the progression data foundation; PRs B–F remain planned.  
 **Design source:** [Undead Rank and Evolution Progression](UNDEAD_PROGRESSION_SPEC.md)  
 **First reference unit:** Tier 1 Skeleton Warrior  
 **Runtime target:** Minecraft Bedrock 26.70, stable `@minecraft/server` 2.12.0 and `@minecraft/server-ui` 2.4.0.
@@ -33,8 +33,8 @@ Proposed payload:
 - `battleMerit` (bounded cumulative integer, 0–1000)
 - `evolutionPath` (null before the Champion choice, then one immutable branch ID)
 - `pendingNotifications` (bounded list of rank-transition notices not yet delivered)
-- `encounterLedger` (bounded deduplication/contribution state for hostile target encounters)
-- `abilityState` (only cooldown/once-per-encounter state that cannot be safely derived)
+- `encounterLedger` (to be added in PR B for bounded deduplication/contribution state)
+- `abilityState` (to be added with the abilities that need persistent cooldown/once-per-encounter state)
 
 Do not persist derived values such as max health or damage as independent truth. Rank and branch configuration is the source of truth; current stats are applied from that configuration. This prevents stored stats drifting away from rank.
 
@@ -183,10 +183,17 @@ The Skeleton Warrior requires eight presentation states: Standard, Advanced, Eli
 ## 8. Planned implementation pull requests
 
 ### PR A — Progression data foundation
-- Add versioned progression read/validate/write/init helpers and configuration constants.
-- Initialize new Skeleton Warriors safely and initialize legacy no-record units to Tier 1 / Standard.
-- Preserve the current army registry as ownership/capacity source.
-- Add pure unit tests for defaults, valid/invalid states, bounds, corruption, write failures, and no-reset behavior.
+
+**Implementation branch:** `feature/undead-progression-data`
+
+**Implemented in this PR:**
+- Add `core/undead-progression.js` with a versioned per-entity dynamic-property schema, exact-shape validation, rank/merit consistency checks, bounded serialized size, read/write verification, and safe initialization.
+- Store base tier, individual rank, cumulative Merit, optional immutable evolution path, and bounded pending rank notices.
+- Initialize newly summoned Skeleton Warriors as Tier 1 / Standard after ownership binding and before army registry commit. If initialization or write verification fails, remove the new entity and do not register it.
+- Keep the existing army registry unchanged as the ownership/capacity authority.
+- Add automated tests for defaults, valid/invalid states, bounds, unsupported versions, malformed/oversized storage, read/write failures, existing-record preservation, and summon rollback.
+
+**Deliberately deferred to later PRs:** legacy loaded-entity migration hooks, Merit/encounter ledgers, automatic rank transitions, chat notice delivery, and branch selection. PR A does not award Merit or change ranks during gameplay.
 
 ### PR B — Battle Merit and automatic rank-ups
 - Add hostile type-family policy and hurt/death attribution.
