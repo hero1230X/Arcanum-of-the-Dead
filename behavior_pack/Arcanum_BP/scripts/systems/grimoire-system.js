@@ -103,7 +103,7 @@ async function showDossier(player, world) {
     "\nRegeneration: 2 every 2 seconds while online. No offline regeneration." +
     "\n\nLEGION\n" + armyText +
     "\n\nSOUL ESSENCE SOURCE\nEarn 1 from an eligible naturally spawned hostile monster when you are the top direct player damage contributor and deal at least 3 damage. Daily limit: 10. " +
-    "\n\nPROGRESSION\nPlayer-rank requirements, school mastery, and spending costs are not implemented. No costs or rank changes are applied by this page.";
+    "\n\nPROGRESSION\nPlayer-rank requirements, school mastery, and spending costs are not implemented; no costs or rank changes are applied by this page."
 
   const form = new ActionFormData()
     .title("Necromancer Dossier")
