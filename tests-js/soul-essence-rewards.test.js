@@ -100,7 +100,7 @@ test("failed profile credit is queued and recovered exactly once on the next joi
   assert.equal(failed.ok, false);
   assert.equal(failed.error, "soul_essence_credit_pending_recovery");
   assert.deepEqual(JSON.parse(player.getDynamicProperty(SOUL_ESSENCE_PENDING_PROPERTY)), ["mob-recovery"]);
-  assert.equal(player.getDynamicProperty(SOUL_ESSENCE_CLAIMED_PROPERTY), undefined);
+  assert.equal(target.getDynamicProperty(SOUL_ESSENCE_CLAIMED_PROPERTY), true);
   assert.equal(readProfile(player).profile.soulEssence, 0);
 
   player.failProfileWrites = false;
