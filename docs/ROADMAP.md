@@ -35,7 +35,8 @@ This roadmap is ordered to prevent gameplay work from being built on an unstable
 
 - [ ] Implement rank evolution with transactional safeguards.
 - [x] Implement initial Follow/Guard/Assault orders, a three-unit per-player capacity, owner verification, and death cleanup.
-- [ ] Add recall/despawn, evolution, and richer ownership recovery.
+- [x] Replace craft-item summoning and commands with the non-craftable Grimoire interface and Raise Dead rite.
+- [ ] Add recall/despawn, recruit research unlocks, evolution, and richer ownership recovery.
 - [ ] Verify persistence and multiplayer edge cases.
 
 ## Stage 6 — world content and release

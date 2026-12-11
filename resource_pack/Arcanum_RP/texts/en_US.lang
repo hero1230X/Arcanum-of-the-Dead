@@ -1,4 +1,3 @@
 ## Arcanum of the Dead — English localization
 entity.arcanum:skeleton_warrior.name=Skeleton Warrior
-item.arcanum:bone_sigil.name=Bone Sigil
-item.arcanum:command_seal.name=Command Seal
+item.hero1230x_arcanum_of_the_dead:grimoire.name=Grimoire of the Grave

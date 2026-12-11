@@ -2,29 +2,29 @@
   "format_version": "1.26.70",
   "minecraft:item": {
     "description": {
-      "identifier": "arcanum:bone_sigil",
+      "identifier": "hero1230x_arcanum_of_the_dead:grimoire",
       "menu_category": {
         "category": "equipment"
       }
     },
     "components": {
-      "minecraft:icon": "hero1230x_arcanum_of_the_dead_bone_sigil",
+      "minecraft:icon": "hero1230x_arcanum_of_the_dead_grimoire",
       "minecraft:display_name": {
-        "value": "item.arcanum:bone_sigil.name"
+        "value": "item.hero1230x_arcanum_of_the_dead:grimoire.name"
       },
       "minecraft:max_stack_size": 1,
-      "minecraft:hand_equipped": true,
+      "minecraft:hand_equipped": false,
       "minecraft:use_animation": "none",
       "minecraft:use_modifiers": {
         "use_duration": 0.1,
         "movement_modifier": 1.0
       },
       "minecraft:cooldown": {
-        "category": "arcanum:bone_sigil",
-        "duration": 8.0,
+        "category": "hero1230x_arcanum_of_the_dead:grimoire",
+        "duration": 0.5,
         "type": "use"
       },
-      "arcanum:bone_sigil_summon": {}
+      "hero1230x_arcanum_of_the_dead:grimoire_use": {}
     }
   }
 }

@@ -1,9 +1,9 @@
 import { registerArmyUnit, readArmyRegistry, countOwnedUndead, unregisterArmyUnit, isRegisteredArmyUnit } from "./army-registry.js";
 import { bindUndeadOwner, isUndeadOwnedBy } from "./army-ownership.js";
-import { cycleArmyCommand } from "./army-commands.js";
+import { cycleArmyCommand, setArmyCommand } from "./army-commands.js";
 
 export const SKELETON_WARRIOR_ID = "arcanum:skeleton_warrior";
-export const COMMAND_SEAL_RANGE = 10;
+export const COMMAND_TARGET_RANGE = 10;
 
 function isValidPlayer(player) {
   return Boolean(player && typeof player.id === "string" && player.isValid !== false &&
@@ -80,12 +80,12 @@ export function summonSkeletonWarrior(world, player) {
   };
 }
 
-export function commandNearestSkeletonWarrior(world, player) {
+export function commandNearestSkeletonWarrior(world, player, nextCommand = undefined) {
   if (!isValidPlayer(player)) return { ok: false, error: "commander_invalid" };
 
   let hits;
   try {
-    hits = player.getEntitiesFromViewDirection({ maxDistance: COMMAND_SEAL_RANGE });
+    hits = player.getEntitiesFromViewDirection({ maxDistance: COMMAND_TARGET_RANGE });
   } catch {
     return { ok: false, error: "command_target_query_failed" };
   }
@@ -93,7 +93,7 @@ export function commandNearestSkeletonWarrior(world, player) {
 
   const candidates = hits
     .filter((hit) => hit && hit.entity && hit.entity.typeId === SKELETON_WARRIOR_ID &&
-      Number.isFinite(hit.distance) && hit.distance >= 0 && hit.distance <= COMMAND_SEAL_RANGE)
+      Number.isFinite(hit.distance) && hit.distance >= 0 && hit.distance <= COMMAND_TARGET_RANGE)
     .sort((left, right) => left.distance - right.distance);
 
   for (const hit of candidates) {
@@ -105,7 +105,9 @@ export function commandNearestSkeletonWarrior(world, player) {
     const registered = isRegisteredArmyUnit(world, unit.id, player.id);
     if (!registered.ok) return registered;
     if (!registered.registered) return { ok: false, error: "army_unit_not_registered" };
-    return cycleArmyCommand(world, unit, player);
+    return nextCommand === undefined
+      ? cycleArmyCommand(world, unit, player)
+      : setArmyCommand(world, unit, player, nextCommand);
   }
   return { ok: false, error: "army_no_vanguard_in_sight" };
 }

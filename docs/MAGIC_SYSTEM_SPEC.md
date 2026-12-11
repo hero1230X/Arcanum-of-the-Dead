@@ -51,8 +51,8 @@ An exception during damage resolution is treated as ambiguous: the cost is not r
 - No HUD or visible resource bar.
 - No spell selection wheel or multiple spell slots.
 - No player-versus-player targeting.
-- No Soul Essence rewards, spell progression, or rank unlocks.
-- No undead-specific interactions or army support.
+- No Soul Essence earning loop, spell progression, or rank unlocks.
+- Undead summoning and orders are accessed through the Grimoire; evolution and additional recruits remain unimplemented.
 - No final Soul Focus art; the icon is a temporary vanilla-texture placeholder.
 - Values require in-game balance testing after automated checks pass.
 
