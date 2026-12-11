@@ -219,6 +219,12 @@ export function awardSoulEssenceForHostileDeath(world, target) {
   const day = Math.floor(absoluteTime / TICKS_PER_DAY);
   const daily = readDailyLimit(player, day);
   if (!daily.ok) return daily;
+  const recovery = recoverPendingSoulEssenceRewards(player);
+  if (!recovery.ok) return { ok: false, error: "soul_essence_pending_recovery_required", cause: recovery.error };
+  const remainingPending = readPendingRewards(player);
+  if (!remainingPending.ok || remainingPending.rewards.length > 0) {
+    return { ok: false, error: "soul_essence_pending_recovery_required" };
+  }
   if (daily.count >= SOUL_ESSENCE_DAILY_CAP) {
     return { ok: true, awarded: 0, capped: true };
   }
