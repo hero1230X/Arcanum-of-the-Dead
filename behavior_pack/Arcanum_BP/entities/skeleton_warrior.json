@@ -1,33 +1,152 @@
 {
-  "description": {
-    "identifier": "arcanum:skeleton_warrior",
-    "is_spawnable": false,
-    "is_summonable": true,
-    "is_experimental": false
-  },
-  "component_groups": {
-    "arcanum:command_follow": {
-      "minecraft:behavior.follow_owner": {
-        "priority": 5,
-        "speed_multiplier": 1.1,
-        "start_distance": 6,
-        "stop_distance": 2,
-        "max_distance": 60,
-        "can_teleport": true,
-        "post_teleport_distance": 3
+  "format_version": "1.26.70",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "arcanum:skeleton_warrior",
+      "is_spawnable": false,
+      "is_summonable": true,
+      "is_experimental": false
+    },
+    "component_groups": {
+      "arcanum:command_follow": {
+        "minecraft:behavior.follow_owner": {
+          "priority": 5,
+          "speed_multiplier": 1.1,
+          "start_distance": 6,
+          "stop_distance": 2,
+          "max_distance": 60,
+          "can_teleport": true,
+          "post_teleport_distance": 3
+        }
+      },
+      "arcanum:command_guard": {
+        "minecraft:behavior.move_towards_home_restriction": {
+          "priority": 6,
+          "speed_multiplier": 1
+        },
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 3,
+          "must_see": true,
+          "reselect_targets": true,
+          "within_radius": 12,
+          "scan_interval": 10,
+          "entity_types": [
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "monster"
+                  },
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "operator": "!=",
+                    "value": "arcanum_undead"
+                  }
+                ]
+              },
+              "max_dist": 10
+            }
+          ]
+        }
+      },
+      "arcanum:command_assault": {
+        "minecraft:behavior.follow_owner": {
+          "priority": 5,
+          "speed_multiplier": 1.1,
+          "start_distance": 6,
+          "stop_distance": 2,
+          "max_distance": 60,
+          "can_teleport": true,
+          "post_teleport_distance": 3
+        },
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 3,
+          "must_see": true,
+          "reselect_targets": true,
+          "within_radius": 24,
+          "scan_interval": 10,
+          "entity_types": [
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "monster"
+                  },
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "operator": "!=",
+                    "value": "arcanum_undead"
+                  }
+                ]
+              },
+              "max_dist": 16
+            }
+          ]
+        }
       }
     },
-    "arcanum:command_guard": {
-      "minecraft:behavior.move_towards_home_restriction": {
-        "priority": 6,
-        "speed_multiplier": 1
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "arcanum_undead",
+          "mob"
+        ]
       },
-      "minecraft:behavior.nearest_attackable_target": {
-        "priority": 3,
-        "must_see": true,
-        "reselect_targets": true,
-        "within_radius": 12,
-        "scan_interval": 10,
+      "minecraft:nameable": {},
+      "minecraft:persistent": {},
+      "minecraft:home": {
+        "restriction_radius": 12,
+        "restriction_type": "random_movement"
+      },
+      "minecraft:fire_immune": {},
+      "minecraft:health": {
+        "value": 32,
+        "max": 32
+      },
+      "minecraft:attack": {
+        "damage": 6
+      },
+      "minecraft:movement": {
+        "value": 0.25
+      },
+      "minecraft:follow_range": {
+        "value": 28
+      },
+      "minecraft:collision_box": {
+        "width": 0.65,
+        "height": 1.95
+      },
+      "minecraft:movement.basic": {
+        "max_turn": 30
+      },
+      "minecraft:navigation.walk": {
+        "can_path_over_water": false,
+        "avoid_water": true,
+        "avoid_damage_blocks": true,
+        "can_pass_doors": true,
+        "can_open_doors": false
+      },
+      "minecraft:jump.static": {},
+      "minecraft:can_climb": {},
+      "minecraft:physics": {},
+      "minecraft:pushable": {
+        "is_pushable": true,
+        "is_pushable_by_piston": true
+      },
+      "minecraft:tameable": {
+        "probability": 1
+      },
+      "minecraft:behavior.float": {
+        "priority": 0
+      },
+      "minecraft:behavior.owner_hurt_by_target": {
+        "priority": 1,
         "entity_types": [
           {
             "filters": {
@@ -45,27 +164,31 @@
                 }
               ]
             },
-            "max_dist": 10
+            "max_dist": 24,
+            "must_see": true
+          },
+          {
+            "filters": {
+              "all_of": [
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "player"
+                },
+                {
+                  "test": "is_owner",
+                  "subject": "other",
+                  "value": false
+                }
+              ]
+            },
+            "max_dist": 24,
+            "must_see": true
           }
         ]
-      }
-    },
-    "arcanum:command_assault": {
-      "minecraft:behavior.follow_owner": {
-        "priority": 5,
-        "speed_multiplier": 1.1,
-        "start_distance": 6,
-        "stop_distance": 2,
-        "max_distance": 60,
-        "can_teleport": true,
-        "post_teleport_distance": 3
       },
-      "minecraft:behavior.nearest_attackable_target": {
-        "priority": 3,
-        "must_see": true,
-        "reselect_targets": true,
-        "within_radius": 24,
-        "scan_interval": 10,
+      "minecraft:behavior.owner_hurt_target": {
+        "priority": 2,
         "entity_types": [
           {
             "filters": {
@@ -83,259 +206,139 @@
                 }
               ]
             },
-            "max_dist": 16
+            "max_dist": 24,
+            "must_see": true
+          },
+          {
+            "filters": {
+              "all_of": [
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "player"
+                },
+                {
+                  "test": "is_owner",
+                  "subject": "other",
+                  "value": false
+                }
+              ]
+            },
+            "max_dist": 24,
+            "must_see": true
           }
         ]
-      }
-    }
-  },
-  "components": {
-    "minecraft:type_family": {
-      "family": [
-        "arcanum_undead",
-        "mob"
-      ]
-    },
-    "minecraft:nameable": {},
-    "minecraft:persistent": {},
-    "minecraft:home": {
-      "restriction_radius": 12,
-      "restriction_type": "random_movement"
-    },
-    "minecraft:fire_immune": {},
-    "minecraft:health": {
-      "value": 32,
-      "max": 32
-    },
-    "minecraft:attack": {
-      "damage": 6
-    },
-    "minecraft:movement": {
-      "value": 0.25
-    },
-    "minecraft:follow_range": {
-      "value": 28
-    },
-    "minecraft:collision_box": {
-      "width": 0.65,
-      "height": 1.95
-    },
-    "minecraft:movement.basic": {
-      "max_turn": 30
-    },
-    "minecraft:navigation.walk": {
-      "can_path_over_water": false,
-      "avoid_water": true,
-      "avoid_damage_blocks": true,
-      "can_pass_doors": true,
-      "can_open_doors": false
-    },
-    "minecraft:jump.static": {},
-    "minecraft:can_climb": {},
-    "minecraft:physics": {},
-    "minecraft:pushable": {
-      "is_pushable": true,
-      "is_pushable_by_piston": true
-    },
-    "minecraft:tameable": {
-      "probability": 1
-    },
-    "minecraft:behavior.float": {
-      "priority": 0
-    },
-    "minecraft:behavior.owner_hurt_by_target": {
-      "priority": 1,
-      "entity_types": [
-        {
-          "filters": {
-            "all_of": [
-              {
-                "test": "is_family",
-                "subject": "other",
-                "value": "monster"
-              },
-              {
-                "test": "is_family",
-                "subject": "other",
-                "operator": "!=",
-                "value": "arcanum_undead"
-              }
-            ]
+      },
+      "minecraft:behavior.hurt_by_target": {
+        "priority": 3,
+        "entity_types": [
+          {
+            "filters": {
+              "all_of": [
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "monster"
+                },
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "operator": "!=",
+                  "value": "arcanum_undead"
+                }
+              ]
+            },
+            "max_dist": 24,
+            "must_see": true
           },
-          "max_dist": 24,
-          "must_see": true
-        },
-        {
-          "filters": {
-            "all_of": [
-              {
-                "test": "is_family",
-                "subject": "other",
-                "value": "player"
-              },
-              {
-                "test": "is_owner",
-                "subject": "other",
-                "value": false
-              }
-            ]
-          },
-          "max_dist": 24,
-          "must_see": true
-        }
-      ]
-    },
-    "minecraft:behavior.owner_hurt_target": {
-      "priority": 2,
-      "entity_types": [
-        {
-          "filters": {
-            "all_of": [
-              {
-                "test": "is_family",
-                "subject": "other",
-                "value": "monster"
-              },
-              {
-                "test": "is_family",
-                "subject": "other",
-                "operator": "!=",
-                "value": "arcanum_undead"
-              }
-            ]
-          },
-          "max_dist": 24,
-          "must_see": true
-        },
-        {
-          "filters": {
-            "all_of": [
-              {
-                "test": "is_family",
-                "subject": "other",
-                "value": "player"
-              },
-              {
-                "test": "is_owner",
-                "subject": "other",
-                "value": false
-              }
-            ]
-          },
-          "max_dist": 24,
-          "must_see": true
-        }
-      ]
-    },
-    "minecraft:behavior.hurt_by_target": {
-      "priority": 3,
-      "entity_types": [
-        {
-          "filters": {
-            "all_of": [
-              {
-                "test": "is_family",
-                "subject": "other",
-                "value": "monster"
-              },
-              {
-                "test": "is_family",
-                "subject": "other",
-                "operator": "!=",
-                "value": "arcanum_undead"
-              }
-            ]
-          },
-          "max_dist": 24,
-          "must_see": true
-        },
-        {
-          "filters": {
-            "all_of": [
-              {
-                "test": "is_family",
-                "subject": "other",
-                "value": "player"
-              },
-              {
-                "test": "is_owner",
-                "subject": "other",
-                "value": false
-              }
-            ]
-          },
-          "max_dist": 24,
-          "must_see": true
-        }
-      ]
-    },
-    "minecraft:behavior.random_stroll": {
-      "priority": 8,
-      "speed_multiplier": 0.65
-    },
-    "minecraft:behavior.look_at_player": {
-      "priority": 9,
-      "target_distance": 8,
-      "probability": 0.02
-    },
-    "minecraft:behavior.random_look_around": {
-      "priority": 10
-    },
-    "minecraft:behavior.delayed_attack": {
-      "priority": 4,
-      "attack_duration": 1.2,
-      "hit_delay_pct": 0.42,
-      "speed_multiplier": 1.15,
-      "track_target": true,
-      "reach_multiplier": 1.5,
-      "sound_event": "attack.strong"
-    }
-  },
-  "events": {
-    "minecraft:entity_spawned": {
-      "add": {
-        "component_groups": [
-          "arcanum:command_follow"
-        ]
-      }
-    },
-    "arcanum:command_follow": {
-      "remove": {
-        "component_groups": [
-          "arcanum:command_guard",
-          "arcanum:command_assault"
+          {
+            "filters": {
+              "all_of": [
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "player"
+                },
+                {
+                  "test": "is_owner",
+                  "subject": "other",
+                  "value": false
+                }
+              ]
+            },
+            "max_dist": 24,
+            "must_see": true
+          }
         ]
       },
-      "add": {
-        "component_groups": [
-          "arcanum:command_follow"
-        ]
+      "minecraft:behavior.random_stroll": {
+        "priority": 8,
+        "speed_multiplier": 0.65
+      },
+      "minecraft:behavior.look_at_player": {
+        "priority": 9,
+        "target_distance": 8,
+        "probability": 0.02
+      },
+      "minecraft:behavior.random_look_around": {
+        "priority": 10
+      },
+      "minecraft:behavior.delayed_attack": {
+        "priority": 4,
+        "attack_duration": 1.2,
+        "hit_delay_pct": 0.42,
+        "speed_multiplier": 1.15,
+        "track_target": true,
+        "reach_multiplier": 1.5,
+        "sound_event": "attack.strong"
       }
     },
-    "arcanum:command_guard": {
-      "remove": {
-        "component_groups": [
-          "arcanum:command_follow",
-          "arcanum:command_assault"
-        ]
+    "events": {
+      "minecraft:entity_spawned": {
+        "add": {
+          "component_groups": [
+            "arcanum:command_follow"
+          ]
+        }
       },
-      "add": {
-        "component_groups": [
-          "arcanum:command_guard"
-        ]
-      }
-    },
-    "arcanum:command_assault": {
-      "remove": {
-        "component_groups": [
-          "arcanum:command_follow",
-          "arcanum:command_guard"
-        ]
+      "arcanum:command_follow": {
+        "remove": {
+          "component_groups": [
+            "arcanum:command_guard",
+            "arcanum:command_assault"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "arcanum:command_follow"
+          ]
+        }
       },
-      "add": {
-        "component_groups": [
-          "arcanum:command_assault"
-        ]
+      "arcanum:command_guard": {
+        "remove": {
+          "component_groups": [
+            "arcanum:command_follow",
+            "arcanum:command_assault"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "arcanum:command_guard"
+          ]
+        }
+      },
+      "arcanum:command_assault": {
+        "remove": {
+          "component_groups": [
+            "arcanum:command_follow",
+            "arcanum:command_guard"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "arcanum:command_assault"
+          ]
+        }
       }
     }
   }
