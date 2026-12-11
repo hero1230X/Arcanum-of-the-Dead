@@ -78,7 +78,7 @@ export function recordPlayerEvent(player, eventId) {
 }
 
 export function creditSoulEssenceReward(player, rewardId) {
-  if (typeof rewardId !== "string" || rewardId.length === 0 || rewardId.length > 128) {
+  if (typeof rewardId !== "string" || rewardId.length === 0 || rewardId.length > 64) {
     return { ok: false, error: "soul_essence_reward_id_invalid" };
   }
   const loaded = readProfile(player);
