@@ -1,6 +1,6 @@
 # Arcanum of the Dead — implementation status and next sequence
 
-**Baseline:** repository state reconciled against the 0.1.4 player Chronicle merge; 0.1.5 spell-school work is on its feature branch until its PR gates pass.  
+**Baseline:** 0.1.5 merged at `9a66e5f8f2abc469022c003050f03bb1c9c3c509`; 0.1.6 legion-management work is in its feature branch until PR checks pass.  
 **Target:** Minecraft Bedrock 1.26.70; stable Script API dependencies only.  
 **Purpose:** prevent design proposals, merged code, and live-game acceptance from being confused.
 
@@ -19,7 +19,7 @@ A status of **implemented** means the feature exists in the repository and is co
 | Necrotic Energy loop | Implemented prototype | Starting balance 50, cap 100, passive 2 per 40 ticks for active players. No offline regeneration. Values remain playtest values. |
 | Soul Focus and Soul Drain | Implemented prototype | Soul Focus item and recipe; Soul Drain spell with server-side target validation, cost, damage, healing, cooldown, and refund/failure handling. Item icon remains a temporary vanilla texture. |
 | Six magic schools and mastery | Implemented foundation | Six independent v3 profile tracks, each 0–1,000, five mastery tiers, and successful-action hooks for Soulcraft, Necromancy, Death Magic, Blood Magic, Curses, and Dominion. Mastery does not yet unlock spells or grant combat bonuses. |
-| Grimoire | Expanded prototype | Working Legion pages, summon, inspection, branch selection, Follow/Guard/Assault, a spellbook listing six school actions, and a separate school-mastery page. Ritual execution and loadouts remain future work. |
+| Grimoire | Expanded prototype | Working Legion pages, summon, inspection, branch selection, targeted and group Follow/Guard/Assault, Recall All (Follow), confirmed individual dismissal, six-school spellbook, and school-mastery page. Ritual execution and loadouts remain future work. |
 | Army ownership and registry | Implemented | Server-owned identity checks, persistent registry, 3 units per player, 128 units per world, and death cleanup. |
 | Skeleton Warrior summon and orders | Implemented prototype | Raise Dead uses the Grimoire; no separate craftable summoning/command tokens. AI, home behavior, pathing, and animation still require live validation. |
 | Skeleton Warrior Battle Merit | Implemented | Per-unit progression record, thresholds, capped damage/kill/defense awards, notification persistence, and hostile-target exclusions. |
@@ -28,7 +28,7 @@ A status of **implemented** means the feature exists in the repository and is co
 | Legion Resonance and recovery | Implemented prototype | Same-owner registered allies improve recovery and grant bounded effects. This does not generate or multiply Merit. |
 | Soulrender cleave | Implemented prototype | Bounded secondary-target sweep; excludes players and Arcanum undead; recursion guard and cooldown. |
 | Additional undead recruits | Not implemented | No ranged, caster, or defensive recruit beyond Skeleton Warrior. Do not revive or import the previous addon's roster. |
-| Recall, resurrection, equipment, multi-unit orders | Not implemented | These remain future army-management systems. |
+| Recall, group orders, individual dismissal | Implemented prototype | Recall All is a server-validated Follow order; group commands affect only loaded registered same-owner Skeleton Warriors; individual dismissal confirms permanent loss and rolls back registry removal when entity removal fails. |\n| Resurrection and equipment upgrades | Not implemented | Future army-management systems; not yet represented as working UI options. |
 | Player HUD, Dossier, status/progression UI | Partial | The Grimoire displays rank, resources, army count, lifetime activity counters, eight achievements, and the latest 12 Chronicle events. No HUD or rank progress/requirements are active. |
 | Ritual tiers and ritual framework | Not implemented | Spell foci are direct cast items; the Grimoire exposes the spellbook. Transactional ritual stages/catalysts are not implemented. |
 | Workstations and expanded crafting | Not implemented | No dedicated forge/altar/crucible/spire station ecosystem. Soul Focus has one crafting recipe. |
@@ -62,7 +62,7 @@ See `ARMY_SYSTEM_SPEC.md`, `UNDEAD_BATTLE_MERIT.md`, `UNDEAD_LEGION_BONUSES.md`,
 
 ### Step 1 — player-facing information and Grimoire integration
 
-Completed in 0.1.4: v2 profile migration, successful-action statistics, eight achievements, a 32-event Chronicle, and Dossier/Chronicle navigation. 0.1.5 adds v3 mastery migration, six school tracks, four additional craftable spell foci, and spellbook/mastery navigation. 0.1.5 adds v3 mastery migration, six school tracks, a five-tier mastery ladder, four additional craftable spell foci, and a spellbook/mastery interface. The journal grants no player-rank XP and introduces no costs.
+Completed in 0.1.4: v2 profile migration, successful-action statistics, eight achievements, a 32-event Chronicle, and Dossier/Chronicle navigation. 0.1.5 adds v3 mastery migration, six school tracks, a five-tier mastery ladder, four additional craftable spell foci, and spellbook/mastery navigation. 0.1.6 adds multi-unit commands, Recall All (Follow), and confirmed individual dismissal. The journal grants no player-rank XP and introduces no costs.
 
 The Dossier now exposes rank, Soul Essence, Necrotic Energy, registered army count, four lifetime counters, eight achievements, and the latest 12 events. Rank progress remains unavailable until its requirements and sources are balanced. Extend Grimoire navigation incrementally; preserve the working Legion flow and keep unavailable sections informational until functional.
 
