@@ -52,7 +52,8 @@ This roadmap distinguishes implemented code from design-only features and live-g
 - [x] Implement the initial Soul Drain spell and Soul Focus casting item.
 - [x] Add an informational Grimoire index for the known spell and six planned magical disciplines.
 - [ ] Design school mastery, spell unlocks, spell slots/loadouts, and additional spells.
-- [ ] Design a validated Soul Essence earning loop before introducing costs or sinks.
+- [x] Implement the first bounded Soul Essence source: natural hostile kills, top direct player contributor, one reward per target, and a 10-per-player-per-world-day cap.
+- [ ] Playtest and balance Soul Essence acquisition before introducing costs or sinks.
 - [ ] Specify ritual tiers, interruption/cancellation behavior, and transaction guarantees.
 - [ ] Design original Arcanum workstations with distinct functions, recipes, progression gates, and mobile-safe UI.
 - [ ] Implement player-facing resource/rank status and Dossier navigation.
@@ -70,7 +71,7 @@ This roadmap distinguishes implemented code from design-only features and live-g
 The next work must first reconcile documentation and close the design gaps. Then proceed in this order:
 
 1. Extend the read-only Dossier with accurate milestone/rank information as its underlying systems are implemented, and continue Grimoire integration without charging new resources.
-2. Player rank requirements and a tested Soul Essence source; only then add progression costs.
+2. Playtest the bounded Soul Essence combat source, then design player-rank requirements and progression sinks; only then add costs.
 3. School mastery and the next spell loop using the existing server-authoritative ledger.
 4. Ritual and workstation specifications, then one transactional station at a time.
 5. One structure family at a time, with bounded generation and discovery tracking.

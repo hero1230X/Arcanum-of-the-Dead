@@ -4,9 +4,9 @@
 
 This document describes the current player profile, resource ledger, and first playable magic loop. It is not a final progression-balance specification.
 
-Implemented: versioned player persistence, centralized resource mutations, guarded one-rank promotion, active-player Necrotic Energy regeneration, Soul Focus, and Soul Drain.
+Implemented: versioned player persistence, centralized resource mutations, guarded one-rank promotion, active-player Necrotic Energy regeneration, Soul Focus, Soul Drain, a read-only Grimoire Dossier, and bounded Soul Essence combat rewards.
 
-Not implemented: a player HUD/Dossier, an in-world Soul Essence earning loop, rank unlock requirements or costs, school mastery, a spell-selection interface, and death/recovery gameplay.
+Not implemented: rank unlock requirements or costs, school mastery, a spell-selection interface, and death/recovery gameplay.
 
 ## Persistent profile
 
@@ -36,7 +36,11 @@ Not implemented: a player HUD/Dossier, an in-world Soul Essence earning loop, ra
 - Active players regenerate `2` Necrotic Energy every `40` game ticks. Offline regeneration is not implemented.
 - Soul Drain costs `15` Necrotic Energy. These values are playtest tuning, not final balance commitments.
 
-**Soul Essence is not yet a usable progression economy.** The profile and ledger can store and mutate it, but Arcanum does not yet have a validated in-world earning source or designed progression sinks. Do not add Soul Essence costs to summons, rituals, stations, or unlocks until a real source, reward deduplication, and transaction tests exist.
+**Soul Essence earning is now implemented as a limited first source, but its economy is not fully balanced.** A hostile entity is eligible only when the stable Script API spawn event reports cause `Spawned` (natural world spawn), it matches the `monster` family, and it is not in the `arcanum_undead` family. A player must directly contribute at least 3 damage and be the top direct player damage contributor when the entity dies. That player receives 1 Soul Essence. Each player is limited to 10 such rewards per Minecraft world day.
+
+Entities created by events (including player-triggered spawn events), bred entities, passive mobs, PvP, and Arcanum undead are excluded. Only direct player damage is credited; projectile attribution is not enabled until separately validated. The top contributor must be online when the target dies. Entities already present before the reward system observes their natural spawn are not eligible.
+
+Eligibility and per-entity claim state are stored on the hostile entity; the per-player daily counter is stored separately from the profile balance. The daily counter and target claim are committed before the resource credit. This is deliberately fail-closed: if a later persistence or profile write fails, the reward may be lost, but the same death cannot be replayed to duplicate it. Malformed tracking data is not overwritten. No Soul Essence costs or progression sinks are introduced by this source; acquisition rates still require live-game testing.
 
 **Command Capacity is not a player-profile currency.** The current army limit is enforced by the army registry (3 owned units per player and 128 registered units per world). Do not add a spendable Command Capacity balance or a second capacity store without a separate approved design.
 
@@ -65,7 +69,7 @@ See `MAGIC_SYSTEM_SPEC.md` for its full targeting, cooldown, and failure behavio
 
 - Player status UI/Dossier with rank, Soul Essence, Necrotic Energy, progression state, and milestone history.
 - Approved player-rank requirements and promotion feedback.
-- A tested Soul Essence reward source and balanced sinks.
+- Balance the implemented Soul Essence combat source against future sinks using live playtest data.
 - School mastery and spell unlock progression.
 - Explicit death/recovery design, if introduced.
 

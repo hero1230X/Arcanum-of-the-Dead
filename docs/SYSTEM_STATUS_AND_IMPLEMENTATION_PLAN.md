@@ -15,7 +15,7 @@ A status of **implemented** means the feature exists in the repository and is co
 | Player profile | Implemented | Versioned `arcanum:player_profile`; fields are schema version, Soul Essence, Necrotic Energy, and player rank. |
 | Shared resource ledger | Implemented | Soul Essence and Necrotic Energy mutations use the central ledger. |
 | Player rank promotion helper | Partial | One-rank-forward transitions exist. Earn thresholds, prerequisites, costs, respec, death rules, and a player-facing promotion flow are not designed. |
-| Soul Essence economy | Partial / blocked | Balance storage and ledger operations exist, but there is no validated in-world earning source or designed set of sinks. Do not charge Soul Essence yet. |
+| Soul Essence economy | First source implemented; balance pending | Naturally spawned hostile kills reward 1 Soul Essence to the top direct player damage contributor (minimum 3 damage), capped at 10 per player per world day. No sinks or progression costs exist; live rates are untested. |
 | Necrotic Energy loop | Implemented prototype | Starting balance 50, cap 100, passive 2 per 40 ticks for active players. No offline regeneration. Values remain playtest values. |
 | Soul Focus and Soul Drain | Implemented prototype | Soul Focus item and recipe; Soul Drain spell with server-side target validation, cost, damage, healing, cooldown, and refund/failure handling. Item icon remains a temporary vanilla texture. |
 | Six magic schools | Designed taxonomy only | Soulcraft, Necromancy, Death Magic, Blood Magic, Curses, and Dominion appear in the Grimoire information page. There is no school mastery or spell progression yet. |
@@ -41,7 +41,7 @@ A status of **implemented** means the feature exists in the repository and is co
 
 ### Player resources
 
-- Soul Essence is a persistent player-profile balance but has no validated earning source yet.
+- Soul Essence is a persistent player-profile balance. The first bounded source is 1 per eligible natural hostile kill, with a 10-per-world-day player cap. No sinks or costs exist yet.
 - Necrotic Energy is the active spellcasting resource, with the current prototype values documented in `MAGIC_SYSTEM_SPEC.md`.
 - The current 3-unit/player and 128-unit/world limits are registry-enforced army caps. They are not a spendable Command Capacity field in the player profile.
 - All future costs must use the shared ledger. No parallel resource stores or direct balance mutation.
@@ -71,9 +71,9 @@ Acceptance conditions:
 - Opening, browsing, and cancelling never spend resources.
 - Unavailable features are clearly labeled and cannot be activated as fake options.
 
-### Step 2 — Soul Essence source and economy specification
+### Step 2 — Soul Essence source and economy balancing
 
-Choose a real, repeatable but bounded Soul Essence earning loop (eligible combat, exploration, and/or challenge rewards), with hostile-target validation, per-target caps, reward deduplication, and clear feedback. Define sinks only after the source and expected acquisition rate are tested. Make every purchase a validated, server-authoritative ledger transaction.
+The first bounded source is implemented: natural hostile kills, direct player damage participation, top-contributor attribution, one reward per entity, and a 10-per-player-per-world-day cap. The next work is live testing of reward rates and edge cases, then deciding progression sinks. Do not add costs until acquisition rates are measured. All future purchases must use validated server-authoritative ledger transactions.
 
 Acceptance conditions:
 - No PvP, passive-mob, self-generated, duplicate-death, or multi-trigger reward exploits.
