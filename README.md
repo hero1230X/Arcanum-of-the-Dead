@@ -37,6 +37,7 @@ Requires Python 3.10 or newer. No third-party Python packages are required.
 ```bash
 python tools/validate_project.py
 python -m unittest discover -s tests -v
+npm test
 ```
 
 Build a package only after validation succeeds:
