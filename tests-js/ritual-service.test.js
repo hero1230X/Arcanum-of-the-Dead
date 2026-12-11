@@ -40,7 +40,8 @@ class FakePlayer {
     };
     this.inventory = new FakeContainer(items);
     this.properties = new Map([["arcanum:player_profile", JSON.stringify({ ...createDefaultProfile(), necroticEnergy: energy })]]);
-    this.failWrites = false;
+    this.failProfileWrites = false;
+    this.failRitualStateWrites = false;
     this.effects = [];
     this.effectResult = true;
     this.throwEffect = false;
@@ -48,7 +49,8 @@ class FakePlayer {
   getComponent(id) { return id === "minecraft:inventory" ? { container: this.inventory } : undefined; }
   getDynamicProperty(key) { return this.properties.get(key); }
   setDynamicProperty(key, value) {
-    if (this.failWrites) throw new Error("profile write failed");
+    if (key === "arcanum:player_profile" && this.failProfileWrites) throw new Error("profile write failed");
+    if (key === "arcanum:ritual_state" && this.failRitualStateWrites) throw new Error("ritual state write failed");
     this.properties.set(key, value);
   }
   addEffect(effect, duration, options) {
@@ -107,12 +109,13 @@ test("missing ingredients and missing Ritual Table do not mutate inventory", () 
 
 test("failed profile credit restores all consumed ingredients", () => {
   const player = new FakePlayer(materials(), 50);
-  player.failWrites = true;
+  player.failProfileWrites = true;
   assert.equal(performRitual(player, "soul_convergence", 100).error, "profile_write_failed");
   assert.equal(player.inventory.count("minecraft:ghast_tear"), 1);
   assert.equal(player.inventory.count("minecraft:amethyst_shard"), 2);
   assert.equal(player.inventory.count("minecraft:bone"), 4);
   assert.equal(readProfile(player).profile.necroticEnergy, 50);
+  assert.equal(JSON.parse(player.properties.get("arcanum:ritual_state")).cooldowns.soul_convergence, 0);
 });
 
 test("Crypt Ward applies Resistance I and consumes its ingredients", () => {
@@ -155,11 +158,30 @@ test("failed inventory writes roll back earlier ingredient mutations", () => {
   assert.equal(player.inventory.count("minecraft:bone"), 4);
 });
 
-test("ritual cooldowns are per player and per ritual", () => {
+test("ritual cooldowns persist per player and remain independent per ritual", () => {
   const player = new FakePlayer(materials());
   assert.equal(performRitual(player, "soul_convergence", 600).ok, true);
   assert.equal(performRitual(player, "soul_convergence", 601).error, "ritual_cooldown");
   assert.equal(performRitual(player, "crypt_ward", 601).ok, true);
+  const reloaded = new FakePlayer(materials());
+  reloaded.properties = player.properties;
+  assert.equal(performRitual(reloaded, "soul_convergence", 602).error, "ritual_cooldown");
+});
+
+test("failed ritual-state persistence blocks execution before consuming ingredients", () => {
+  const player = new FakePlayer(materials());
+  player.failRitualStateWrites = true;
+  assert.equal(performRitual(player, "soul_convergence", 800).error, "ritual_state_write_failed");
+  assert.equal(player.inventory.count("minecraft:ghast_tear"), 1);
+  assert.equal(player.inventory.count("minecraft:bone"), 4);
+});
+
+test("corrupt ritual state fails closed without overwriting the saved value", () => {
+  const player = new FakePlayer(materials());
+  player.properties.set("arcanum:ritual_state", "{broken");
+  assert.equal(performRitual(player, "soul_convergence", 900).error, "ritual_state_json_invalid");
+  assert.equal(player.properties.get("arcanum:ritual_state"), "{broken");
+  assert.equal(player.inventory.count("minecraft:ghast_tear"), 1);
 });
 
 test("unknown rituals are rejected without inventory changes", () => {
