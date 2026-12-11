@@ -1,59 +1,81 @@
-# Magic system — first playable loop
+# Magic system — current implementation and design boundaries
 
-## Current prototype values
+## Implemented spell loop
 
-These are initial playtest values, not final balance decisions.
+Soul Focus (arcanum:soul_focus) is the first non-consumed casting item. It currently casts Soul Drain.
 
-| Rule | Prototype value |
+| Rule | Current prototype |
 |---|---:|
 | Starting Necrotic Energy | 50 |
 | Maximum Necrotic Energy | 100 |
-| Passive regeneration | 2 energy every 40 ticks (2 seconds) |
+| Passive regeneration | 2 every 40 ticks (2 seconds) |
 | Soul Drain cost | 15 Necrotic Energy |
 | Soul Drain range | 12 blocks |
 | Soul Drain damage | 6 health points |
 | Soul Drain healing | Up to 3 health points |
-| Soul Drain cooldown | 120 ticks (6 seconds) |
+| Successful-cast cooldown | 120 ticks (6 seconds) |
+
+The values are initial playtest values, not final balance commitments.
 
 ## Soul Focus
 
-- Item identifier: `arcanum:soul_focus`.
-- Use the Soul Focus to cast Soul Drain at the nearest valid living entity in the player's line of sight.
-- The focus is not consumed.
-- The item has a six-second use cooldown, with a matching server-side cooldown after a successful hit.
-- Crafting recipe: one amethyst shard, one bone, and one stick in a vertical column.
-- The initial icon temporarily reuses the vanilla stick texture; a dedicated high-fantasy icon remains an art task.
+- Identifier: arcanum:soul_focus.
+- Non-consumed casting item with an item cooldown and matching server-side cooldown.
+- Recipe: one amethyst shard, one bone, and one stick in a vertical column.
+- Its icon still temporarily uses a vanilla stick texture; dedicated high-fantasy art is outstanding.
 
-## Soul Drain behavior
+## Soul Drain server contract
 
-1. Validate the caster and server-side cooldown.
-2. Read the player's server-side profile.
-3. Require the full Necrotic Energy cost before attempting the spell.
-4. Raycast up to 12 blocks and select the nearest valid entity with a living health component.
-5. Players are excluded from targeting in this first pass. This prevents accidental PvP while multiplayer ownership and consent rules are not yet designed.
-6. Deduct energy through the shared economy ledger.
-7. Apply 6 magic damage. If the target rejects the damage, refund the cost through the same ledger.
-8. On a successful hit, restore up to 3 health points to the caster, capped by their effective maximum health.
-9. Start the server-side cooldown only after a successful hit.
-
-An exception during damage resolution is treated as ambiguous: the cost is not refunded automatically, to avoid duplicating value if the engine applied damage before throwing. The player receives an explicit failure message.
+1. Validate caster, profile, cooldown, and full energy cost.
+2. Raycast up to 12 blocks and select the nearest valid living entity.
+3. Exclude players from targeting; PvP spell targeting is not designed.
+4. Deduct through the shared resource ledger only after target validation.
+5. Apply 6 magic damage. Refund through the same ledger if damage is rejected.
+6. On a successful hit, heal the caster by up to 3, capped at effective maximum health.
+7. Start the server cooldown only after a successful hit.
+8. Treat an exception during damage resolution as ambiguous; do not automatically refund because damage may already have applied.
 
 ## Regeneration and persistence
 
-- Regeneration runs on the server at a fixed 40-tick interval.
-- Only active players regenerate; offline regeneration is not implemented.
-- The central ledger clamps Necrotic Energy credits and refunds at 100.
-- Corrupt profiles are skipped and never replaced with default data.
-- The profile remains attached to the player entity and survives ordinary respawn behavior.
+- Server-side regeneration: 2 Necrotic Energy every 40 ticks for active players only.
+- No offline regeneration.
+- Necrotic Energy is capped at 100 by the shared ledger.
+- Corrupt player profiles fail closed and are never silently replaced.
+- Future spells must use the same profile, ledger, validation, cooldown, and server-authoritative execution patterns.
 
-## Current limitations
+## Soul Essence — implemented acquisition source
 
-- No HUD or visible resource bar.
-- No spell selection wheel or multiple spell slots.
-- No player-versus-player targeting.
-- No Soul Essence earning loop, spell progression, or rank unlocks.
-- Undead summoning and orders are accessed through the Grimoire; evolution and additional recruits remain unimplemented.
-- No final Soul Focus art; the icon is a temporary vanilla-texture placeholder.
-- Values require in-game balance testing after automated checks pass.
+Soul Essence is separate from Necrotic Energy. It is a long-term progression/ritual candidate resource; no costs or sinks are active.
 
-New spells must use the same profile, resource ledger, cooldown/validation pattern, and server-authoritative execution path. Do not create parallel resource stores or client-authoritative spell damage.
+- Eligible target: a hostile entity matching the monster family and not arcanum_undead, marked only when the stable spawn event reports natural cause Spawned.
+- Player must deal at least 3 direct damage and be the top direct player damage contributor when the eligible hostile dies.
+- Reward: 1 Soul Essence.
+- Daily limit: 10 per player per Minecraft world day.
+- Exclusions: passive mobs, player entities/PvP, Arcanum undead, event-created/player-triggered spawns, bred entities, and entities that existed before the reward system observed their natural spawn.
+- Projectile attribution is not enabled until its damage-source attribution is separately validated.
+- The top contributor must be online when the target dies.
+- Per-target eligibility/claim and per-player daily count are persisted separately from the player-profile balance. Daily quota and target claim are committed before credit; failure may lose a reward but cannot replay it for duplicate credit. Corrupt state fails closed.
+
+The rate and target mix require retail Bedrock playtesting. Do not introduce progression costs until measured acquisition rates and a complete reward/sink budget are reviewed.
+
+## Six magical disciplines — taxonomy, not yet mechanics
+
+| Discipline | Intended domain | Current state |
+|---|---|---|
+| Soulcraft | Soul refinement, binding, imprints, relic crafting | Design only |
+| Necromancy | Raising, sustaining, and shaping undead | Grimoire Raise Dead currently summons the unlocked Skeleton Warrior; broader school mastery is not implemented |
+| Death Magic | Direct damage, execution, decay, life-drain spells | Soul Drain is the only implemented spell and is not yet gated by school mastery |
+| Blood Magic | Health-for-power exchanges, sacrifice, risk/reward rites | Design only; no health-cost mechanics implemented |
+| Curses | Debuffs, marks, weakening, area denial | Design only |
+| Dominion | Command, formations, army-wide enhancements | Current Follow/Guard/Assault orders are army commands, not a Dominion mastery system |
+
+## Remaining systems
+
+- School mastery, spell unlock requirements, spell slots/loadouts, and additional spells.
+- Spell-specific targeting and multiplayer consent rules.
+- Ritual tiers, interruption/cancellation, catalysts, and transactional guarantees.
+- Resource HUD and richer spellbook navigation.
+- Dedicated Soul Focus art and spell VFX/audio.
+- Balance testing for energy regeneration, spell costs, and Soul Essence acquisition.
+
+No preview APIs, parallel resource stores, client-authoritative damage, or unvalidated costs are permitted.
