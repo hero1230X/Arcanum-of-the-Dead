@@ -4,7 +4,7 @@ A high-fantasy Minecraft Bedrock necromancy add-on built around a hybrid Necroma
 
 ## Project status
 
-**Early gameplay prototype — not a complete add-on yet.** The repository now includes versioned player profiles, a centralized resource ledger, passive Necrotic Energy regeneration, and the first castable spell. The undead roster, army command, progression unlocks, HUD, world content, and final art are still outstanding.
+**Early gameplay prototype — not a complete add-on yet.** The repository now includes versioned player profiles, a centralized resource ledger, passive Necrotic Energy regeneration, and the first castable spell. The first frontline undead prototype and basic army commands are now in development; ranged/defensive units, progression unlocks, HUD, world content, and final polish remain outstanding.
 
 ## Accepted direction
 
@@ -21,6 +21,10 @@ A high-fantasy Minecraft Bedrock necromancy add-on built around a hybrid Necroma
 - Use the Soul Focus while looking at a living non-player target within 12 blocks to cast **Soul Drain**.
 - Soul Drain costs 15 energy, deals 6 magic damage, restores up to 3 health, and has a 6-second cooldown.
 - These are initial playtest values, not final balance decisions.
+- Craft a **Bone Sigil** (amethyst shard + bone + iron ingot vertically) to summon one Skeleton Warrior. Maximum three per player.
+- Craft a **Command Seal** (amethyst shard + compass + gold ingot vertically); use it while looking at your Skeleton Warrior within 10 blocks to cycle Follow → Guard → Assault.
+- Summons and command changes are server-authoritative; the owner is verified against both Bedrock's tame-owner ID and the persistent army registry.
+- The Skeleton Warrior's model, texture, and animations are a first-pass original Arcanum asset set. In-game AI and animation behavior still need testing.
 
 ## Repository layout
 
