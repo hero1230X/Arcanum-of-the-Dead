@@ -1,76 +1,85 @@
-# Player profile and resource system — v1
+# Player profile and resource system — v2
 
 ## Scope and implementation status
 
-This document describes the current player profile, resource ledger, and first playable magic loop. It is not a final progression-balance specification.
+This specification separates persistent player identity from player-rank balance. The profile stores the original resource/rank fields plus a bounded lifetime-stat record, achievement unlocks, and a recent event Chronicle. Player-rank experience thresholds, promotion requirements, Soul Essence costs, and school mastery remain inactive.
 
-Implemented: versioned player persistence, centralized resource mutations, guarded one-rank promotion, active-player Necrotic Energy regeneration, Soul Focus, Soul Drain, a read-only Grimoire Dossier, and bounded Soul Essence combat rewards.
+Implemented: v2 profile persistence; explicit v1-to-v2 migration; centralized Soul Essence and Necrotic Energy mutations; active-player Necrotic Energy regeneration; Soul Focus and Soul Drain; bounded Soul Essence combat rewards; persistent player event statistics; eight achievement definitions; a 32-event Chronicle; and Grimoire Dossier/Chronicle navigation.
 
-Not implemented: rank unlock requirements or costs, school mastery, a spell-selection interface, and death/recovery gameplay.
+Not implemented: player-rank experience/requirements, promotion costs/rewards, school mastery, spell selection/loadouts, additional castable spells, death/recovery gameplay, rituals, workstations, and structures.
 
 ## Persistent profile
 
 - Storage: one namespaced dynamic property on the player entity, `arcanum:player_profile`.
-- Schema version: `1`.
-- Fields: `schemaVersion`, `soulEssence`, `necroticEnergy`, and `rank`.
-- Initial values: Soul Essence `0`, Necrotic Energy `50`, and rank `initiate`. Starting energy is a provisional playtest reserve.
-- Resource values are non-negative safe integers. The serialized record is limited to 2 KiB.
+- Current schema: `2`. The v1 schema is migrated once, preserving Soul Essence, Necrotic Energy, and rank.
+- Fields: `schemaVersion`, `soulEssence`, `necroticEnergy`, `rank`, `stats`, `achievements`, and `chronicle`.
+- Initial values remain Soul Essence `0`, Necrotic Energy `50`, rank `initiate`, zero lifetime statistics, and empty achievement/Chronicle arrays.
+- `stats` contains four non-negative safe-integer counters: total Soul Essence earned, successful Soul Drain casts, Skeleton Warriors raised, and Champion paths chosen.
+- Achievement IDs are allow-listed, unique, and bounded to eight definitions. Chronicle entries are allow-listed event IDs and retain only the latest 32 events.
+- The serialized profile remains limited to 2 KiB. All collections and counters are validated on every read/write.
 - The profile belongs to the player entity, not a display name.
-- Ordinary death/respawn does not intentionally reset the profile. No death penalty or recovery mechanic is implemented.
 
-## Failure and migration policy
+## Migration and failure policy
 
-- Missing data creates the v1 default once.
-- Malformed JSON, wrong field types, extra fields, invalid values, oversized data, and unknown schema versions fail closed.
+- Missing data creates the v2 default once.
+- A valid v1 record migrates by preserving the original balances/rank and initializing new counters/collections to empty values.
+- Malformed v1 data, malformed JSON, wrong field types, extra fields, invalid values, oversized data, invalid event/achievement IDs, and unknown schema versions fail closed.
 - Invalid stored data is never silently replaced with a fresh profile.
-- Schema changes require an explicit migration and tests for valid, partial, corrupt, and unknown-version inputs.
-- Mutations use a validated draft and write one serialized property only after preconditions pass.
+- Mutations use a validated draft; the record is written only after all invariants pass.
+- Chronicle growth is capped at 32 records; oldest entries are discarded first. Achievement unlocks are permanent and unique.
 
 ## Resource ledger
 
-- Canonical player-profile resources: Soul Essence (`soulEssence`) and Necrotic Energy (`necroticEnergy`).
-- Credits and spends go through the shared `adjustResource` operation. Feature code must not edit balances directly.
+- Canonical resources remain Soul Essence (`soulEssence`) and Necrotic Energy (`necroticEnergy`).
+- General credits and spends use the shared `adjustResource` operation. Soul Essence death rewards use a combined profile transaction that increments both the spendable balance and lifetime-earned statistic together.
 - Amounts must be positive safe integers. Spending cannot produce a negative balance.
-- Soul Essence has no configured cap, but credits cannot overflow JavaScript's safe-integer range.
-- Necrotic Energy has a provisional cap of `100`; credits and refunds clamp to that cap.
-- Active players regenerate `2` Necrotic Energy every `40` game ticks. Offline regeneration is not implemented.
-- Soul Drain costs `15` Necrotic Energy. These values are playtest tuning, not final balance commitments.
+- Soul Essence has no configured cap; credits cannot overflow JavaScript's safe-integer range.
+- Necrotic Energy has a provisional cap of `100`; active players regenerate `2` every `40` game ticks.
+- Soul Drain costs `15` Necrotic Energy, targets a valid living non-player entity in line of sight up to 12 blocks, deals 6 damage, restores up to 3 health, and has a 120-tick successful-cast cooldown. Values remain playtest tuning.
 
-**Soul Essence earning is now implemented as a limited first source, but its economy is not fully balanced.** A hostile entity is eligible only when the stable Script API spawn event reports cause `Spawned` (natural world spawn), it matches the `monster` family, and it is not in the `arcanum_undead` family. A player must directly contribute at least 3 damage and be the top direct player damage contributor when the entity dies. That player receives 1 Soul Essence. Each player is limited to 10 such rewards per Minecraft world day.
+The first Soul Essence source remains: natural hostile monster deaths, top direct player contributor, minimum 3 player damage, one Soul Essence per eligible death, and a 10-per-player-per-world-day cap. Only direct damage is currently attributed; projectile attribution remains disabled. The player must be online at death. The daily quota and entity claim are written before the combined profile credit; a later failed write can lose a reward but cannot replay it for duplication. This source still requires live balance testing, so no costs or sinks are active.
 
-Entities created by events (including player-triggered spawn events), bred entities, passive mobs, PvP, and Arcanum undead are excluded. Only direct player damage is credited; projectile attribution is not enabled until separately validated. The top contributor must be online when the target dies. Entities already present before the reward system observes their natural spawn are not eligible.
+Command Capacity remains an army-registry cap, not a spendable player resource: 3 owned units per player and 128 registered units per world.
 
-Eligibility and per-entity claim state are stored on the hostile entity; the per-player daily counter is stored separately from the profile balance. The daily counter and target claim are committed before the resource credit. This is deliberately fail-closed: if a later persistence or profile write fails, the reward may be lost, but the same death cannot be replayed to duplicate it. Malformed tracking data is not overwritten. No Soul Essence costs or progression sinks are introduced by this source; acquisition rates still require live-game testing.
+## Player Chronicle and achievements
 
-**Command Capacity is not a player-profile currency.** The current army limit is enforced by the army registry (3 owned units per player and 128 registered units per world). Do not add a spendable Command Capacity balance or a second capacity store without a separate approved design.
+Events are recorded only after the associated action succeeds:
+- Eligible Soul Essence reward: increments lifetime recovered essence and adds a Chronicle event in the same profile transaction as the balance credit.
+- Successful Soul Drain: increments the successful-cast counter after damage succeeds.
+- Successful Skeleton Warrior summon: increments the raised-warrior counter after ownership, progression initialization, and registry registration succeed.
+- Successful permanent Champion path choice: increments the evolution-path counter after the selection service succeeds.
 
-## Player rank
+Implemented achievements:
+- First Echo — recover your first Soul Essence.
+- Tenfold Tithe — recover 10 total Soul Essence.
+- Keeper of Fifty — recover 50 total Soul Essence.
+- First Siphon — successfully cast Soul Drain once.
+- Adept of the Siphon — successfully cast Soul Drain 25 times.
+- First Vanguard — raise a Skeleton Warrior.
+- Triumvirate — raise three Skeleton Warriors over time.
+- A Chosen Oath — choose a permanent Champion path.
 
-The current profile rank values are Initiate → Gravecaller → Necromancer → Deathweaver → Lich Lord → Death Sovereign. The promotion API accepts only a one-rank forward transition.
+The Chronicle stores the latest 32 event IDs and the Grimoire displays the latest 12 in reverse chronological order. Lifetime counters and unlocked achievements persist after older event rows roll off. These achievements do not grant player-rank XP or auto-promote players.
 
-The names and order remain provisional. The code does not yet define experience thresholds, Soul Essence costs, unlock prerequisites, respec rules, or a player-facing promotion flow. A valid API transition is not proof that the player has earned an in-game promotion; callers must enforce approved progression conditions before invoking it.
+## Player rank and magic-school separation
 
-## Implemented magic loop
+Rank names remain Initiate → Gravecaller → Necromancer → Deathweaver → Lich Lord → Death Sovereign. The guarded one-rank promotion helper still exists, but rank requirements, costs, rewards, respec rules, and a player-facing promotion flow are not active. The Dossier labels this honestly; the Chronicle does not auto-advance rank.
 
-Soul Focus (`arcanum:soul_focus`) is a non-consumed cast item. Its current recipe uses one amethyst shard, one bone, and one stick in a vertical column. The initial item icon still uses a temporary vanilla texture.
-
-Soul Drain is the first castable spell. It costs 15 Necrotic Energy, targets the nearest valid living non-player entity in line of sight up to 12 blocks, deals 6 damage, restores up to 3 health, and has a 120-tick successful-cast cooldown. The shared ledger is charged only after the cast preconditions pass; rejected damage is refunded, while an ambiguous engine exception is not automatically refunded to avoid duplicating value.
-
-See `MAGIC_SYSTEM_SPEC.md` for its full targeting, cooldown, and failure behavior.
+The six schools remain Soulcraft, Necromancy, Death Magic, Blood Magic, Curses, and Dominion. They are taxonomy/lore only; no mastery values or extra spell unlocks are active.
 
 ## Multiplayer and authority
 
-- The server creates or loads the profile on player spawn.
-- Each player's record is attached to that player; no display-name-keyed shared map or client-supplied owner key is used.
-- Resource mutation and rank transition APIs execute in server-side script code only.
-- Corrupt data is preserved for diagnosis rather than overwritten. A player is notified that their profile could not be loaded.
+- Profile creation/migration and all mutations are server-side.
+- Counters record successful server-validated actions, not UI clicks.
+- Failed spell casts, failed summon attempts, declined menus, and failed evolution transactions do not record achievements.
+- If Chronicle persistence fails after a completed cast, summon, or evolution, the already-completed gameplay action is not reversed. The relevant service reports the journal-write status where available.
+- Corrupt profile data remains untouched and is reported to the player.
 
 ## Remaining work
 
-- Player status UI/Dossier with rank, Soul Essence, Necrotic Energy, progression state, and milestone history.
-- Approved player-rank requirements and promotion feedback.
-- Balance the implemented Soul Essence combat source against future sinks using live playtest data.
-- School mastery and spell unlock progression.
-- Explicit death/recovery design, if introduced.
-
-New features must use this profile and shared ledger rather than create parallel player-resource storage.
+- Finalize rank requirements and progression pacing from live playtesting.
+- Balance Soul Essence source rates against future sinks before adding costs.
+- Add mastery and spell unlocks as separate progression dimensions.
+- Add a ritual framework and original Arcanum stations.
+- Add structures, exploration records, relics, titles, and broader collection systems.
+- Validate the exact packaged artifact in retail Bedrock on Android; automated gates do not constitute runtime acceptance.
