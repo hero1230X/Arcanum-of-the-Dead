@@ -33,7 +33,7 @@ test("new player receives a versioned profile with the initial magic reserve", (
   assert.equal(result.ok, true);
   assert.equal(result.created, true);
   assert.deepEqual(result.profile, createDefaultProfile());
-  assert.equal(JSON.parse(player.properties.get("arcanum:player_profile")).schemaVersion, 1);
+  assert.equal(JSON.parse(player.properties.get("arcanum:player_profile")).schemaVersion, 2);
 });
 
 test("existing profile loads without being rewritten", () => {
