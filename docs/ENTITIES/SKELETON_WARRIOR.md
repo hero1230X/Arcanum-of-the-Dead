@@ -41,7 +41,7 @@ These are the authored baseline values. Final balance still requires gameplay te
 
 - Standard remains the original 14-cube geometry; Advanced contains 82 cubes; Elite contains 111 cubes. The two Champion branch models and their Legendary final forms are four separate meshes.
 - Champion and Legendary meshes currently reuse the Elite 128×128 atlas; dedicated branch-specific texture painting remains outstanding.
-- The Champion choice is permanent. Oathbound Bulwark always advances to Sepulchral Warden; Grave Reaver always advances to Soulrender Knight. There is no generic Champion model.
+- The Champion choice is permanent. Oathbound Bulwark always advances to Sepulchral Warden; Grave Reaver always advances to Soulrender Knight. There is no generic Champion model: until the player chooses, the unit retains its Elite appearance.
 - The branch-specific meshes preserve the shared animated body/limb/equipment bone names. Final Legendary forms add distinct geometry to their selected Champion branch.
 - A server-side rank event updates `minecraft:variant`; the render controller selects the matching geometry and texture.
 - Geometry and atlas variants do not modify health, melee damage, movement speed, collision dimensions, attack timing, or AI.
