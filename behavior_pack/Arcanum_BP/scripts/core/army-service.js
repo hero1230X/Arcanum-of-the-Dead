@@ -247,16 +247,24 @@ function rollbackResurrection(world, player, record, unit, cause) {
     removed = unit.isValid === false;
   }
   if (!removed) {
-    const reserved = setArmyResurrectionEntity(world, player.id, record.recordId, unit.id);
-    const registered = registerArmyUnit(world, unit.id, player.id);
-    return {
-      ok: false,
-      error: "army_resurrection_rollback_incomplete",
-      cause,
-      reservationSaved: reserved.ok,
-      registrationSaved: registered.ok,
-      entityId: unit.id,
-    };
+    let recoverable = false;
+    try {
+      recoverable = unit.getDynamicProperty(ARMY_MEMORIAL_RESURRECTION_PROPERTY) === record.recordId &&
+        isUndeadOwnedBy(unit, player) && readUndeadProgression(unit).ok;
+    } catch { /* Do not register an entity whose ownership or progression cannot be verified. */ }
+    if (recoverable) {
+      const reserved = setArmyResurrectionEntity(world, player.id, record.recordId, unit.id);
+      const registered = reserved.ok ? registerArmyUnit(world, unit.id, player.id) : reserved;
+      return {
+        ok: false,
+        error: "army_resurrection_rollback_incomplete",
+        cause,
+        reservationSaved: reserved.ok,
+        registrationSaved: registered.ok,
+        entityId: unit.id,
+      };
+    }
+    return { ok: false, error: "army_resurrection_rollback_incomplete", cause, entityId: unit.id };
   }
   clearArmyResurrectionEntity(world, player.id, record.recordId, unit.id);
   const refund = adjustResource(player, "necrotic_energy", SKELETON_WARRIOR_RESURRECTION_COST, "credit");
