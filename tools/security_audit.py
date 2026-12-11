@@ -72,6 +72,8 @@ def scan_javascript(source: str):
     for pattern, code, message in rules:
         if re.search(pattern, source, flags=re.IGNORECASE):
             findings.append(("ERROR", code, message))
+    if re.search(r"\.\s*isSolid\b", source):
+        findings.append(("ERROR", "API-JS-011", "Block.isSolid is pre-release; use stable block APIs"))
     if re.search(r"\.\s*runCommand(?:Async)?\s*\(", source):
         findings.append(("WARNING", "SEC-JS-010",
                          "Command API detected; justify typed-API exception and test every argument"))
