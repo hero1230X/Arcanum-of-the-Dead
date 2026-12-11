@@ -202,7 +202,9 @@ export function recordSummonerDefense(world, owner, attacker) {
     const amount = Math.min(SUMMONER_DEFENSE_MERIT, Math.max(0, remaining));
     if (amount === 0) continue;
     const result = awardUndeadBattleMerit(contribution.entity, amount);
-    results.push(result);
+    results.push(result.ok
+      ? { ...result, creditedEntity: contribution.entity, ownerId: contribution.ownerId }
+      : result);
     if (result.ok) {
       contribution.bonusMerit += result.awarded;
       totalAwarded += result.awarded;
