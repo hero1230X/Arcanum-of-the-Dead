@@ -5,10 +5,12 @@ import { initializeSystems } from "./core/registry.js";
 import { registerPlayerSystem } from "./systems/player-system.js";
 import { registerMagicSystem } from "./systems/magic-system.js";
 import { registerArmySystem } from "./systems/army-system.js";
+import { registerGrimoireSystem } from "./systems/grimoire-system.js";
 
 registerPlayerSystem();
 registerMagicSystem(system);
 registerArmySystem(system, world);
+registerGrimoireSystem(system, world);
 
 system.run(() => {
   logger.info("Script entry loaded; player profile persistence is active.", {
