@@ -33,7 +33,8 @@ This roadmap distinguishes implemented code from design-only features and live-g
 ## Stage 4 — first undead and shared army services
 
 - [x] Implement the original Skeleton Warrior frontline entity and its BP/RP assets.
-- [x] Implement Grimoire Raise Dead, Follow/Guard/Assault orders, owner verification, a three-unit per-player limit, a 128-unit world registry limit, and death cleanup.
+- [x] Implement Grimoire Raise Dead, targeted Follow/Guard/Assault orders, owner verification, a three-unit per-player limit, a 128-unit world registry limit, and death cleanup.
+- [x] Implement multi-unit Follow/Guard/Assault orders, Recall All (Follow), and confirmed individual Warrior dismissal with registry rollback on removal failure.
 - [ ] Implement additional Arcanum-native unit roles using the shared ownership/command services.
 - [ ] Expand regression coverage for each later unit's behavior, animation, geometry, texture, identifiers, and references.
 - [ ] Complete in-game validation of Skeleton Warrior AI, pathing, animation playback, and combat behavior.
@@ -45,14 +46,17 @@ This roadmap distinguishes implemented code from design-only features and live-g
 - [x] Implement four branch-specific evolved forms, dedicated render states, stats, abilities, and Grimoire choice/confirmation.
 - [x] Implement persistent rank notifications and same-owner Legion Resonance/recovery.
 - [x] Implement Soulrender's bounded secondary-target sweep with target exclusions and recursion guard.
-- [ ] Implement recall/despawn, resurrection, equipment upgrades, multi-unit orders, and additional recruit unlocks.
+- [x] Implement Recall All as a server-validated group Follow order and confirmed individual dismissal.
+- [ ] Implement formations, resurrection, equipment upgrades, and additional recruit unlocks.
 - [ ] Verify long-session persistence, offline owner behavior, multiplayer edge cases, and live combat progression.
 
 ## Stage 6 — player-facing magic, rituals, economy, and stations
 
 - [x] Implement the initial Soul Drain spell and Soul Focus casting item.
 - [x] Add a Grimoire spellbook index with the six school actions, costs, effects, and a separate school-mastery page.
-- [x] Implement six independent school-mastery tracks, five tiers, and successful-action integration across the six school actions.\n- [x] Add Soul Mend, Sanguine Bolt, Withering Hex, and Legion Rally as castable focus-item services alongside Soul Drain.\n- [ ] Design mastery-gated spell unlocks and spell slots/loadouts after playtesting the current spell roster.
+- [x] Implement six independent school-mastery tracks, five tiers, and successful-action integration across the six school actions.
+- [x] Add Soul Mend, Sanguine Bolt, Withering Hex, and Legion Rally as castable focus-item services alongside Soul Drain.
+- [ ] Design mastery-gated spell unlocks and spell slots/loadouts after playtesting the current spell roster.
 - [x] Implement the first bounded Soul Essence source: natural hostile kills, top direct player contributor, one reward per target, and a 10-per-player-per-world-day cap.
 - [ ] Playtest and balance Soul Essence acquisition before introducing costs or sinks.
 - [ ] Specify ritual tiers, interruption/cancellation behavior, and transaction guarantees.

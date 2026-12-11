@@ -1,6 +1,6 @@
 import { MAX_ARMY_ENTRIES, registerArmyUnit, readArmyRegistry, countOwnedUndead, unregisterArmyUnit, isRegisteredArmyUnit } from "./army-registry.js";
 import { bindUndeadOwner, isUndeadOwnedBy } from "./army-ownership.js";
-import { setArmyCommand } from "./army-commands.js";
+import { ARMY_COMMANDS, setArmyCommand } from "./army-commands.js";
 import { initializeUndeadProgression } from "./undead-progression.js";
 import { recordPlayerEvent } from "./player-chronicle.js";
 import { recordSchoolMastery } from "./school-mastery.js";
@@ -158,4 +158,91 @@ export function recordUndeadDeath(world, entity) {
     return { ok: true, removed: false };
   }
   return unregisterArmyUnit(world, entity.id);
+}
+
+
+export function findLoadedOwnedSkeletonWarriors(world, player) {
+  if (!isValidPlayer(player)) return { ok: false, error: "commander_invalid" };
+  const registry = readArmyRegistry(world);
+  if (!registry.ok) return registry;
+  const registeredIds = new Set(
+    registry.registry.units
+      .filter((record) => record.ownerId === player.id)
+      .map((record) => record.entityId)
+  );
+
+  const found = [];
+  for (const dimensionId of ["overworld", "nether", "the_end"]) {
+    try {
+      const dimension = world.getDimension(dimensionId);
+      const entities = dimension.getEntities({ type: SKELETON_WARRIOR_ID });
+      for (const unit of entities) {
+        if (!unit || unit.isValid === false || !registeredIds.has(unit.id) ||
+            !isUndeadOwnedBy(unit, player)) continue;
+        found.push(unit);
+      }
+    } catch {
+      // An inaccessible dimension contributes no currently selectable units.
+    }
+  }
+  return { ok: true, units: found.slice(0, 3), registeredCount: registeredIds.size };
+}
+
+export function commandAllOwnedSkeletonWarriors(world, player, nextCommand) {
+  if (!ARMY_COMMANDS.includes(nextCommand)) {
+    return { ok: false, error: "army_command_unknown" };
+  }
+  const loaded = findLoadedOwnedSkeletonWarriors(world, player);
+  if (!loaded.ok) return loaded;
+  if (loaded.units.length === 0) {
+    return { ok: false, error: "army_no_loaded_owned_units", registeredCount: loaded.registeredCount };
+  }
+
+  const results = loaded.units.map((unit) => ({
+    entityId: unit.id,
+    result: setArmyCommand(world, unit, player, nextCommand),
+  }));
+  const succeeded = results.filter((entry) => entry.result.ok).length;
+  return {
+    ok: succeeded > 0,
+    command: nextCommand,
+    succeeded,
+    failed: results.length - succeeded,
+    total: results.length,
+    errors: results.filter((entry) => !entry.result.ok).map((entry) => entry.result.error),
+  };
+}
+
+export function recallOwnedSkeletonWarriors(world, player) {
+  return commandAllOwnedSkeletonWarriors(world, player, "follow");
+}
+
+export function dismissOwnedSkeletonWarrior(world, player, unit) {
+  if (!isValidPlayer(player) || !unit || unit.typeId !== SKELETON_WARRIOR_ID ||
+      typeof unit.id !== "string" || unit.isValid === false) {
+    return { ok: false, error: "army_dismiss_input_invalid" };
+  }
+  if (!isUndeadOwnedBy(unit, player)) {
+    return { ok: false, error: "army_owner_mismatch" };
+  }
+  const registered = isRegisteredArmyUnit(world, unit.id, player.id);
+  if (!registered.ok) return registered;
+  if (!registered.registered) return { ok: false, error: "army_unit_not_registered" };
+
+  const removedFromRegistry = unregisterArmyUnit(world, unit.id);
+  if (!removedFromRegistry.ok) return removedFromRegistry;
+
+  try {
+    unit.remove();
+  } catch {
+    if (unit.isValid === false) {
+      return { ok: true, dismissed: true, entityId: unit.id };
+    }
+    const rollback = registerArmyUnit(world, unit.id, player.id);
+    return rollback.ok
+      ? { ok: false, error: "army_dismiss_failed" }
+      : { ok: false, error: "army_dismiss_rollback_failed", cause: rollback.error };
+  }
+
+  return { ok: true, dismissed: true, entityId: unit.id };
 }
