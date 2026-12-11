@@ -213,3 +213,21 @@ Static checks are not Android runtime acceptance. The exact packaged artifact mu
 This blueprint was informed by the non-roster design and engineering material in Gravebound v2.42.31 and its v2.42.14 source archive, including the interface style guide, Grimoire compatibility audit, build instructions, release gate, changelogs and Android acceptance checklist. Creature/roster materials were intentionally excluded from the design transfer.
 
 Arcanum's current player, magic, army and security specifications remain authoritative for already-defined Arcanum behavior. This document extends their design direction; it does not silently supersede existing mechanics or numerical balance decisions.
+
+
+## 16. Reconciliation with the current Arcanum implementation
+
+The companion document `docs/SYSTEM_STATUS_AND_IMPLEMENTATION_PLAN.md` is the implementation-status snapshot and ordered delivery plan. It separates implemented repository behavior from design proposals and from features that still require live Bedrock acceptance.
+
+The current Arcanum specifications are also reconciled to the code:
+- `PLAYER_SYSTEM_SPEC.md` records the actual profile, shared ledger, Necrotic Energy regeneration, Soul Focus, and Soul Drain loop. Player-rank requirements, a Soul Essence earning source, and player status UI remain unfinished.
+- `ARMY_SYSTEM_SPEC.md` records the implemented Skeleton Warrior Battle Merit system, its two permanent Champion branches, four evolved branch forms, Legion Resonance, and current limitations.
+- `ROADMAP.md` marks completed progression work accurately and orders the remaining development.
+- `ARCHITECTURE.md` documents the systems registered by the current script entry point.
+
+Important economy distinction: the current 3-units-per-player and 128-units-per-world limits are registry-enforced capacity rules. There is no spendable Command Capacity field in the player profile. Soul Essence is stored and can be mutated through the ledger, but there is no validated in-world earning source yet. Therefore, no new summon, ritual, station, or unlock costs may depend on Soul Essence until its source and transaction loop are implemented and tested.
+
+The Grimoire's current **Rituals, Schools & Spells** page is informational. The six schools are an established taxonomy, not six implemented mastery trees. Dossier, Soul Vault, Ritual Chamber, full Spellbook, workstations, exploration, structures, relics, achievements, and titles remain planned systems.
+
+Phase A is complete as a documentation reconciliation on this branch. The next implementation order is the companion status document's sequence: player status/Dossier and Grimoire integration; Soul Essence earning economy; player progression and school mastery; rituals and stations; structures and exploration; then collection systems, polish, and exact-artifact Android acceptance. This plan does not authorize changes to working combat, ownership, summoning, branch selection, or asset systems without focused tests.
+
