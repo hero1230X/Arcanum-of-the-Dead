@@ -490,8 +490,8 @@ async function showLegionMemorial(player, world) {
   for (const record of memorial.records) {
     const path = getEvolutionPathLabel(record.evolutionPath);
     form.button(
-      record.name + "\\n" + rankName(record.rank) + " — " + record.battleMerit + "/1000 Merit" +
-      (path ? "\\n" + path : "")
+      record.name + "\n" + rankName(record.rank) + " — " + record.battleMerit + "/1000 Merit" +
+      (path ? "\n" + path : "")
     );
   }
   form.button("Back to Legion");
@@ -515,12 +515,12 @@ async function confirmResurrection(player, world, record) {
   const form = new MessageFormData()
     .title("Restore Fallen Warrior")
     .body(
-      "Restore " + record.name + "?\\n\\n" +
-      "Rank: " + rankName(record.rank) + "\\nBattle Merit: " + record.battleMerit + "/1000" +
-      "\\nPath: " + path +
-      "\\nLast known site: " + record.deathLocation.x + ", " + record.deathLocation.y + ", " +
+      "Restore " + record.name + "?\n\n" +
+      "Rank: " + rankName(record.rank) + "\nBattle Merit: " + record.battleMerit + "/1000" +
+      "\nPath: " + path +
+      "\nLast known site: " + record.deathLocation.x + ", " + record.deathLocation.y + ", " +
       record.deathLocation.z + " (" + record.deathDimension + ")" +
-      "\\n\\nThe warrior will return near you with its recorded progression. " +
+      "\n\nThe warrior will return near you with its recorded progression. " +
       "Cost: " + SKELETON_WARRIOR_RESURRECTION_COST + " Necrotic Energy. This consumes the memorial record."
     )
     .button1("Restore Warrior")
