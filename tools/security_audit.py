@@ -279,7 +279,7 @@ def resource_reference_audit(root: Path, rp: Path, rp_files, bp_files, findings:
         if isinstance(textures, dict):
             for alias, texture in textures.items():
                 if isinstance(texture, str) and texture.startswith("textures/"):
-                    if texture.removeprefix("textures/") not in texture_ids:
+                    if texture not in texture_ids:
                         findings.append(Finding("ERROR", "REF-003", f"Texture {alias} points to missing file {texture}", relative))
         anims = desc.get("animations")
         if isinstance(anims, dict):
